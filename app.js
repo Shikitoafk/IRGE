@@ -127,7 +127,7 @@ function render(){
 }
 function download(s,name,type){const u=URL.createObjectURL(new Blob([s],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 $('brief').addEventListener('submit',e=>{e.preventDefault();regenerate();});
-for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{stopReveal();choose(+b.dataset.v);};
+for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{stopReveal();choose(+b.dataset.v);document.dispatchEvent(new Event('irge:variant-selected'));};
 $('to2d').onclick=()=>selectMode('2d');$('to3d').onclick=()=>selectMode('3d');
 $('roof').onclick=()=>{stopReveal();roof=!roof;$('roof').setAttribute('aria-pressed',String(roof));$('roof').textContent=roof?'Скрыть крышу':'Показать крышу';render();};
 $('reset').onclick=()=>{stopReveal();yaw=-2.38;elevation=.67;zoom=1;render();};

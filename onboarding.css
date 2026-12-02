@@ -264,3 +264,28 @@ body:has(dialog.brief-modal[open]){overflow:hidden}
 .variant-benefit{color:#5a4d3e}
 @media(max-width:420px){.compare-plans .variantbar{gap:4px}.compare-plans .variantbar button{padding-inline:5px}.variantbar strong{font-size:12px}.variant-measures,.variant-benefit{font-size:11px}}
 @media(max-width:480px){.viewport .axis{display:none}}
+#tourDialog{border-radius:10px;padding:clamp(12px,2.3vw,24px);background:#f4eee2}
+#tourDialog h2{letter-spacing:-.05em}
+.tour-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tour-modes{flex:0 1 auto;display:flex;flex-wrap:nowrap;gap:3px;background:#e6dece;border-radius:6px;padding:3px}
+.tour-modes button{background:transparent;min-height:38px;font-weight:700}
+.tour-modes button[aria-pressed=true]{background:#352e25;color:#fff5e7}
+.tour-actions{align-items:center}
+.tour-actions button{background:#e6dece;color:#4f4538;min-height:37px}
+.tour-actions button[aria-pressed=true]{background:#e6dece;color:#4f4538}
+.tour-scene{margin-top:0;border-radius:7px}
+#tourView:focus-visible{outline-offset:-4px}
+#tourBadge{background:#342d24eb}
+.tour-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin:8px 0 4px}
+.tour-foot p{color:#554b3e}
+.key-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;color:#5a4e40}
+.key-legend span{white-space:nowrap}
+.key-legend kbd{display:inline-block;margin-right:3px;padding:3px 5px;border-radius:3px;background:#ebe1cd;color:#33271d;font:700 11px var(--sans)}
+#flightPad{display:none;position:absolute;inset:auto 8px 8px;justify-content:space-between;gap:4px;pointer-events:none}
+.flight-move{display:grid;grid-template-columns:repeat(3,38px);gap:3px}
+.flight-move button:first-child{grid-column:2}.flight-move button:nth-child(2){grid-column:1}
+.flight-rise{display:grid;align-content:end;gap:3px}
+#flightPad button{touch-action:none;pointer-events:auto;min-height:37px;background:#352e25e9;color:#fff5e7;padding:6px 8px;border:1px solid #fff5e784;border-radius:4px;font:700 12px var(--sans)}
+#flightPad button:active{background:#8e4325}
+#tourDialog :is(.tour-actions button,.key-legend,#flightPad)[hidden]{display:none}
+@media(max-width:620px),(pointer:coarse){#flightPad:not([hidden]){display:flex}#tourLock,#tourKeys{display:none}.tour-modes{flex:1}.tour-modes button{flex:1;padding-inline:6px;font-size:12px}}

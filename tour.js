@@ -3,10 +3,13 @@
 const cv=$('tourView'),dlg=$('tourDialog'),rooms=$('tourRooms'),badge=$('tourBadge'),help=$('tourHelp');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let p,mode='orbit',withRoof=true,paused=false,angle=-.86,pos=[0,0],yaw=.2,pitch=0,route=null,frame=0,last=0,grab=null,blocks=[],geometry=[],painter,activeRoom=-1;
-const keys=new Set(), PI=Math.PI, clamp=lim;
+const keys=new Set(), touch=new Map(), PI=Math.PI, clamp=lim;
+let fly=[0,0,2],velocity=[0,0,0],wasLocked=false,unlockedAt=-Infinity;
+const isLocked=()=>document.pointerLockElement===cv;
+const pressed=k=>keys.has(k)||Array.from(touch.values()).includes(k);
 const dirs=[[0,0,-1],[0,0,1],[0,-1,0],[1,0,0],[0,1,0],[-1,0,0]], colors={bed:'#dbc9ae',living:'#cdb694',bath:'#a8aaa1',hall:'#d9c4a4',utility:'#bfb8ab',kitchen:'#c5ab88'};
 function world(){
- const base=mesh(p,mode==='orbit'&&withRoof).filter(b=>mode==='orbit'||!b.name.includes('window-glass')).map(b=>{
+ const base=mesh(p,mode!=='walk'&&withRoof).filter(b=>mode!=='walk'||!b.name.includes('window-glass')).map(b=>{
   let color=b.color;
   if(b.name.startsWith('floor-'))color=colors[b.name.slice(6)]||color;
   if(b.name==='flat-concept-roof')color='#605747';
@@ -17,7 +20,7 @@ function world(){
  box('terrain',-130,-130,-.48,260,260,.19,'#a2997c');
  box('base-ground',-2.5,-2.5,-.34,p.width+5,p.depth+5,.063,'#c0b393');
  box('front-path',p.width/2-.64,-2.5,-.277,1.28,2.55,.035,'#e2d4b8');
- const interior=mode==='walk'||!withRoof;
+ const interior=mode!=='orbit'||!withRoof;
  if(interior)for(const r of p.rooms){
   if(r.t==='hall'||r.w<1.35||r.d<1.35)continue;
   const left=r.x===0,depth=Math.min(r.d*.50,1.85),size=Math.min(r.w*.43,1.57),x=left?r.x+.20:r.x+r.w-size-.20,y=r.y+.19;
@@ -77,7 +80,7 @@ function draw(){
   eye=[p.width/2+Math.sin(angle)*dist,p.depth/2-Math.cos(angle)*dist,dist*(.38+.08*Math.sin(angle-.7))];
   a=Math.atan2(p.width/2-eye[0],p.depth/2-eye[1]);
   e=Math.atan2(1.25-eye[2],dist);
- }else{eye=[...pos,1.53];a=yaw;e=pitch;}
+ }else{eye=mode==='free'?fly:[...pos,1.53];a=yaw;e=pitch;}
  const front=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)],right=[Math.cos(a),-Math.sin(a),0],up=[-Math.sin(a)*Math.sin(e),-Math.cos(a)*Math.sin(e),Math.cos(e)];
  painter.draw(eye,right,up,front);
 }
@@ -110,22 +113,53 @@ function move(dt){
  if(TourRoute.clear(p,blocks,pos[0]+x,pos[1]))pos[0]+=x;
  if(TourRoute.clear(p,blocks,pos[0],pos[1]+y))pos[1]+=y;
 }
+function resetFlight(){
+ fly=[p.width+Math.max(2,p.width*.31),-Math.max(4,p.depth*.62),p.height+1.65];
+ const dx=p.width*.5-fly[0],dy=p.depth*.33-fly[1];
+ velocity=[0,0,0];yaw=Math.atan2(dx,dy);pitch=Math.atan2(1.35-fly[2],Math.hypot(dx,dy));keys.clear();touch.clear();draw();
+}
+function freeMove(dt){
+ const f=+(pressed('w')||pressed('arrowup'))-+(pressed('s')||pressed('arrowdown'));
+ const r=+pressed('d')-+pressed('a'),z=+pressed('space')-+pressed('shift');
+ if(pressed('arrowleft'))yaw-=dt*1.6;if(pressed('arrowright'))yaw+=dt*1.6;
+ const speed=4.1/Math.max(1,Math.hypot(f,r,z));
+ const desired=[(Math.sin(yaw)*Math.cos(pitch)*f+Math.cos(yaw)*r)*speed,(Math.cos(yaw)*Math.cos(pitch)*f-Math.sin(yaw)*r)*speed,(z+Math.sin(pitch)*f)*speed];
+ const smoothing=reduced.matches?1:1-Math.exp(-dt*15);
+ velocity=velocity.map((v,i)=>v+(desired[i]-v)*smoothing);
+ const reach=Math.max(p.width,p.depth)*1.8;
+ fly=fly.map((x,i)=>clamp(x+velocity[i]*dt,i===2?.23:-reach,i===2?reach:(i===0?p.width:p.depth)+reach));
+}
+function lockState(){
+ const locked=isLocked();
+ if(wasLocked&&!locked){unlockedAt=performance.now();keys.clear();velocity=[0,0,0];}
+ wasLocked=locked;
+ $('tourLock').textContent=locked?'Мышь захвачена':'Захватить мышь';
+ if(mode==='free')help.textContent=locked?'Оглядывайтесь мышью. Esc отпускает курсор.':'Перетащите вид или захватите мышь. На телефоне используйте кнопки на экране.';
+}
+document.addEventListener('pointerlockchange',lockState);
+document.addEventListener('pointerlockerror',()=>{if(mode==='free'&&dlg.open)help.textContent='Захват мыши недоступен. Перетаскивайте вид, чтобы оглядываться.';});
+document.addEventListener('mousemove',e=>{if(isLocked()&&mode==='free'){yaw+=e.movementX*.0023;pitch=clamp(pitch-e.movementY*.0023,-1.48,1.48);}});
+dlg.addEventListener('cancel',e=>{if(isLocked()||performance.now()-unlockedAt<220){e.preventDefault();if(isLocked())document.exitPointerLock?.();}});
 function tick(now){
  if(!dlg.open)return;
  const elapsed=Math.max(0,(now-(last||now))/1000),dt=Math.min(.08,elapsed);last=now;
  if(mode==='orbit'){if(!paused&&!grab)angle+=Math.min(elapsed,.25)*(Math.PI/13);}
+ else if(mode==='free')freeMove(dt);
  else{if(route)updateRoute(elapsed);else move(dt);roomUpdate();}
  draw();frame=requestAnimationFrame(tick);
 }
 function setMode(next){
- mode=next;route=null;keys.clear();grab=null;
+ if(isLocked()&&next!=='free')document.exitPointerLock?.();
+ mode=next;route=null;keys.clear();touch.clear();grab=null;dlg.dataset.camera=mode;
  $('tourOrbit').setAttribute('aria-pressed',String(mode==='orbit'));$('tourWalk').setAttribute('aria-pressed',String(mode==='walk'));
- $('tourRoof').disabled=mode==='walk';$('tourPause').hidden=mode==='walk';rooms.hidden=mode!=='walk';
+ $('tourFree').setAttribute('aria-pressed',String(mode==='free'));
+ $('tourRoof').hidden=mode==='walk';$('tourPause').hidden=mode!=='orbit';rooms.hidden=mode!=='walk';
+ $('tourResetCamera').hidden=mode!=='free';$('tourLock').hidden=mode!=='free';$('tourKeys').hidden=mode!=='free';$('flightPad').hidden=mode!=='free';
  if(mode==='walk'){
   const h=p.rooms[TourRoute.hallIndex(p)];
   pos=[h.x+h.w/2,Math.min(.70,h.d/2) ];pitch=-.13;yaw=0;activeRoom=-1;roomUpdate();
-  help.textContent='Нажмите название комнаты, чтобы пройти через дверь. Перетаскивание меняет обзор, W A S D и стрелки управляют движением.';
- }else{badge.textContent='СНАРУЖИ';help.textContent='Камера плавно облетает дом. Можно поставить на паузу, повернуть вручную или снять крышу.';}
+  help.textContent='Выберите комнату или идите сами на WASD. Камера проходит через двери, не сквозь стены.';
+ }else if(mode==='free'){badge.textContent='СВОБОДНЫЙ ПОЛЁТ';resetFlight();lockState();}else{badge.textContent='СНАРУЖИ';help.textContent='Плавный облёт дома. Перетащите вид, чтобы повернуть камеру.';}
  world();draw();
 }
 function pause(v){paused=v;$('tourPause').textContent=v?'Запустить облёт':'Пауза';}
@@ -134,18 +168,34 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
   try{painter??=makePainter();}catch{help.textContent='Браузер не смог открыть 3D-тур. План и обычная 3D-модель остаются доступны.';return;}
   blocks=mesh(p,false).filter(TourRoute.blocking);
   rooms.replaceChildren(...p.rooms.map((r,i)=>{const b=document.createElement('button');b.type='button';b.textContent=r.n;b.onclick=()=>go(i);return b;}));
-  angle=-.86;withRoof=true;$('tourRoof').textContent='Крыша: вкл.';$('tourRoof').setAttribute('aria-pressed','true');pause(reduced.matches);
+  angle=-.86;withRoof=true;$('tourRoof').textContent='Скрыть крышу';$('tourRoof').setAttribute('aria-pressed','true');pause(reduced.matches);
   setMode('orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
  };
  $('tourClose').onclick=()=>dlg.close();
- dlg.addEventListener('close',()=>{cancelAnimationFrame(frame);last=0;keys.clear();route=grab=null;});
+ dlg.addEventListener('close',()=>{cancelAnimationFrame(frame);last=0;keys.clear();touch.clear();route=grab=null;if(isLocked())document.exitPointerLock?.();});
  $('tourOrbit').onclick=()=>{if(painter)setMode('orbit');};
  $('tourWalk').onclick=()=>{if(painter){setMode('walk');cv.focus({preventScroll:true});}};
  $('tourPause').onclick=()=>pause(!paused);
- $('tourRoof').onclick=()=>{withRoof=!withRoof;$('tourRoof').setAttribute('aria-pressed',String(withRoof));$('tourRoof').textContent=withRoof?'Крыша: вкл.':'Крыша: выкл.';world();draw();};
+ $('tourRoof').onclick=()=>{withRoof=!withRoof;$('tourRoof').setAttribute('aria-pressed',String(withRoof));$('tourRoof').textContent=withRoof?'Скрыть крышу':'Показать крышу';world();draw();};
  cv.onpointerdown=e=>{if(!painter)return;cv.focus({preventScroll:true});cv.setPointerCapture(e.pointerId);grab={id:e.pointerId,x:e.clientX,y:e.clientY};route=null;};
  cv.onpointermove=e=>{if(!grab||grab.id!==e.pointerId)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;grab={id:e.pointerId,x:e.clientX,y:e.clientY};if(mode==='orbit')angle+=dx*.008;else{yaw+=dx*.007;pitch=clamp(pitch-dy*.006,-.88,.88);}draw();};
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{grab=null;};
- cv.onkeydown=e=>{const k=e.key.toLowerCase();if(!['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown'].includes(k))return;e.preventDefault();if(mode==='walk'){route=null;keys.add(k);}else if(k==='arrowleft'||k==='arrowright'){angle+=k==='arrowleft'?-.10:.10;draw();}};
- cv.onkeyup=e=>keys.delete(e.key.toLowerCase());cv.onblur=()=>keys.clear();
+ $('tourFree').onclick=()=>{if(painter){setMode('free');cv.focus({preventScroll:true});}};
+ $('tourResetCamera').onclick=()=>{resetFlight();cv.focus({preventScroll:true});};
+ $('tourLock').onclick=()=>{
+  if(mode!=='free'||isLocked())return;cv.focus({preventScroll:true});
+  try{if(!cv.requestPointerLock)throw Error();Promise.resolve(cv.requestPointerLock()).catch(()=>{help.textContent='Захват мыши недоступен. Перетаскивайте вид, чтобы оглядываться.';});}
+  catch{help.textContent='Захват мыши недоступен. Перетаскивайте вид, чтобы оглядываться.';}
+ };
+ for(const b of document.querySelectorAll('[data-flight]')){
+  b.onpointerdown=e=>{if(mode!=='free')return;e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.flight);};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>touch.delete(e.pointerId);
+  b.onclick=e=>{if(e.detail!==0||mode!=='free')return;touch.set(-1,b.dataset.flight);freeMove(.11);touch.delete(-1);velocity=[0,0,0];draw();};
+ }
+ const physical={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:'space',ShiftLeft:'shift',ShiftRight:'shift',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
+ const getKey=e=>physical[e.code]||({ ' ':'space' })[e.key]||e.key.toLowerCase();
+ cv.onkeydown=e=>{const k=getKey(e);if(!Object.values(physical).includes(k)||((k==='space'||k==='shift')&&mode!=='free'))return;e.preventDefault();if(mode!=='orbit'){route=null;keys.add(k);}else if(k==='arrowleft'||k==='arrowright'){angle+=k==='arrowleft'?-.10:.10;draw();}};
+ cv.onkeyup=e=>keys.delete(getKey(e));
+ cv.onblur=()=>{keys.clear();velocity=[0,0,0];};
+ window.addEventListener('blur',()=>{keys.clear();touch.clear();velocity=[0,0,0];});
 })();

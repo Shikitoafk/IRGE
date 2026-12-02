@@ -42,10 +42,17 @@
 
 </div><p class="fineprint">Данные эскиза сохраняются только в этом браузере. В этой версии диалог и эскизы работают по правилам; обученная модель пока не подключена.</p></main>
 <form id="brief" hidden><input id="area" type="number" value="120"><input id="bed" type="number" value="3"><input id="bath" type="number" value="2"><input id="utility" type="checkbox" checked><p id="error"></p></form>
-<dialog id="tourDialog" aria-labelledby="tourTitle"><header><div><span>IRGE / ПРОГУЛКА</span><h2 id="tourTitle">Посмотрите свой дом</h2></div><button type="button" class="plain" id="tourClose">Закрыть</button></header>
-<nav class="tour-controls" aria-label="Камера"><button type="button" id="tourOrbit" aria-pressed="true">Облёт</button><button type="button" id="tourWalk" aria-pressed="false">Внутри</button><button type="button" id="tourRoof" aria-pressed="true">Крыша: вкл.</button><button type="button" id="tourPause">Пауза</button></nav>
-<div class="tour-scene"><canvas id="tourView" tabindex="0" aria-label="3D-тур. Перетащите для обзора. W A S D для движения."></canvas><div id="tourBadge" aria-hidden="true">СНАРУЖИ</div></div>
-<p id="tourHelp" aria-live="polite"></p><div id="tourRooms" aria-label="Комнаты" hidden></div>
+<dialog id="tourDialog" aria-labelledby="tourTitle"><header><div><span>IRGE / 3D-СТУДИЯ</span><h2 id="tourTitle">Ваш дом в 3D</h2></div><button type="button" class="plain" id="tourClose">Закрыть</button></header>
+<div class="tour-toolbar">
+<nav class="tour-controls tour-modes" aria-label="Режим камеры"><button type="button" id="tourOrbit" aria-pressed="true">Облёт</button><button type="button" id="tourWalk" aria-pressed="false">Прогулка</button><button type="button" id="tourFree" aria-pressed="false">Свободный полёт</button></nav>
+<div class="tour-controls tour-actions" role="group" aria-label="Управление камерой"><button type="button" id="tourRoof" aria-pressed="true">Показать крышу</button><button type="button" id="tourPause">Пауза</button><button type="button" id="tourResetCamera" hidden>К дому</button><button type="button" id="tourLock" hidden>Захватить мышь</button></div>
+</div>
+<div class="tour-scene"><canvas id="tourView" tabindex="0" aria-label="3D-вид дома" aria-describedby="tourHelp"></canvas><div id="tourBadge" aria-hidden="true">СНАРУЖИ</div>
+<div id="flightPad" hidden role="group" aria-label="Управление полётом на экране">
+<div class="flight-move"><button type="button" data-flight="w" aria-label="Вперёд">↑</button><button type="button" data-flight="a" aria-label="Влево">←</button><button type="button" data-flight="s" aria-label="Назад">↓</button><button type="button" data-flight="d" aria-label="Вправо">→</button></div>
+<div class="flight-rise"><button type="button" data-flight="space" aria-label="Подняться">Выше</button><button type="button" data-flight="shift" aria-label="Опуститься">Ниже</button></div>
+</div></div>
+<div class="tour-foot"><p id="tourHelp" aria-live="polite"></p><div class="key-legend" id="tourKeys" hidden aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span><kbd>Пробел</kbd> выше</span><span><kbd>Shift</kbd> ниже</span></div></div><div id="tourRooms" aria-label="Комнаты" hidden></div>
 </dialog>
 <dialog id="siteDialog" aria-labelledby="siteTitle"><header><div><span>IRGE / ПРИМЕРКА</span><h2 id="siteTitle">Дом на вашем участке</h2></div><button id="siteClose" type="button" class="plain">Закрыть</button></header>
 <p>Загрузите фото с уровня глаз, на котором видно место для дома. Фото не отправляется на сервер.</p>

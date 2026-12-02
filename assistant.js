@@ -28,10 +28,12 @@
  home.addEventListener('cancel',ev=>{ev.preventDefault();closeIntake();});
  function setChips(labels){chips.replaceChildren(...labels.map(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>receive(s);return b;}));}
  function tags(){const a=[];if(valid('family',project.family))a.push(project.family+' чел.');if(valid('area',project.area))a.push(project.area+' м²');if(valid('bed',project.bed))a.push('Спальни: '+project.bed);if(valid('bath',project.bath))a.push('Санузлы: '+project.bath);if(valid('utility',project.utility))a.push(project.utility?'С котельной':'Без котельной');e('briefStatus').textContent=a.length?a.join(' · '):'Параметры появятся здесь';}
- function showResult(announce=true,animate=false){
+ const persist=()=>safe.write({...project,variant:selected});
+ document.addEventListener('irge:variant-selected',()=>{if(active&&preview)persist();});
+ function showResult(announce=true,animate=false,preferred=preview?selected:0){
   result.hidden=false;e('jumpPlan').hidden=false;e('emptyPlan').hidden=true;
   e('area').value=project.area;e('bed').value=project.bed;e('bath').value=project.bath;e('utility').checked=project.utility;
-  regenerate(preview?selected:0);if(animate)revealPlan();else if(!preview)selectMode('3d');preview=true;
+  regenerate(preferred);if(animate)revealPlan();else if(!preview)selectMode('3d');preview=true;
   if(announce)bubble('assistant','Готовы три одноэтажных эскиза. Сравните варианты в 2D и 3D или измените запрос.');
   setChips(planActions(project));
  }
@@ -46,7 +48,7 @@
    e('chatProgress').textContent='Уточнение площади';bubble('assistant','Для этого набора комнат в демо нужна площадь от '+minArea(project)+' м². Увеличить площадь до '+target+' м² или уменьшить число комнат?');setChips([target+' м²','2 спальни','1 санузел']);return;
   }
   e('chatProgress').textContent='Планировки готовы';showResult();
-  safe.write(project);e('resume').hidden=false;
+  persist();e('resume').hidden=false;
  }
  function start(initial=''){
   project={};history=[];log.replaceChildren();preview=false;result.hidden=true;e('jumpPlan').hidden=true;e('emptyPlan').hidden=false;setStudy(true);
@@ -72,7 +74,7 @@
   project={...p};history=[];preview=false;input.value='';log.replaceChildren();setStudy(true);tags();
   e('chatProgress').textContent='Планировки готовы';
   bubble('assistant','План готов. Можно сравнить три планировки или попросить меня изменить площадь и комнаты.');
-  showResult(false,animate);safe.write(project);e('resume').hidden=false;return true;
+  showResult(false,animate,[0,1,2].includes(p.variant)?p.variant:0);persist();e('resume').hidden=false;return true;
  }
  document.addEventListener('shanyraq:ready',ev=>openBrief(ev.detail,true));
  e('resetProject').onclick=resetToBrief;
