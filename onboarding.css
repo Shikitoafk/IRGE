@@ -249,3 +249,18 @@ body:has(dialog.brief-modal[open]){overflow:hidden}
 .site-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
 #siteSave{font:inherit;font-size:14px;font-weight:700;background:#332b22;color:#fff5e6;border:0;border-radius:5px;padding:11px 14px;min-height:44px;cursor:pointer}
 #siteSave:hover{background:#514130}
+.compare-plans{padding-top:15px}
+.compare-plans h3{margin:0 0 8px;font:700 15px/1.25 var(--sans);color:#302b24}
+.compare-plans .variantbar{padding:0;gap:7px}
+.compare-plans .variantbar button{border:1px solid transparent;background:#eee7d9;color:#392f26;text-align:left;min-width:0;padding:7px 8px 8px;display:grid;gap:2px;align-content:start}
+.compare-plans .variantbar button:hover:not(:disabled){background:#e9ddc7}
+.compare-plans .variantbar button[aria-pressed=true]{background:#e4d3b7;color:#33261c;border-color:#8b4528}
+.compare-plans .variantbar button[aria-pressed=true] strong{color:#713119}
+.mini-plan{display:block;width:min(100%,125px);margin-inline:auto}
+.mini-plan svg{display:block;width:100%;height:auto;max-height:63px}
+.variantbar strong,.variant-measures,.variant-benefit{display:block;line-height:1.35}
+.variantbar strong{font-size:13px}
+.variant-measures,.variant-benefit{font-size:12px}
+.variant-benefit{color:#5a4d3e}
+@media(max-width:420px){.compare-plans .variantbar{gap:4px}.compare-plans .variantbar button{padding-inline:5px}.variantbar strong{font-size:12px}.variant-measures,.variant-benefit{font-size:11px}}
+@media(max-width:480px){.viewport .axis{display:none}}

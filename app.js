@@ -5,10 +5,24 @@ const fmt=(v)=>new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(v);
 function brief(){return {area:Number($('area').value),bed:Number($('bed').value),bath:Number($('bath').value),utility:$('utility').checked};}
 function choose(v){selected=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));render();}
 function regenerate(preferred=0){
- try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
+ try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
  catch(e){$('error').textContent=e.message;}
 }
 const fn=(x)=>x.toFixed(2);
+function renderAlternatives(){
+ const M=7,w=104,h=62,scale=Math.min((w-2*M)/Math.max(...options.map(p=>p.width)),(h-2*M)/Math.max(...options.map(p=>p.depth)));
+ const livingAreas=options.map(p=>p.rooms.find(r=>r.t==='living').area);
+ for(const b of document.querySelectorAll('[data-v]')){
+  const i=Number(b.dataset.v),p=options[i],l=livingAreas[i],beds=p.rooms.filter(r=>r.t==='bed');
+  const sx=(w-p.width*scale)/2,sy=(h-p.depth*scale)/2;
+  const marks=p.rooms.map(r=>'<rect x="'+fn(sx+r.x*scale)+'" y="'+fn(sy+r.y*scale)+'" width="'+fn(r.w*scale)+'" height="'+fn(r.d*scale)+'" fill="'+r.color+'" stroke="#6c6357" stroke-width=".65"/>').join('');
+  b.querySelector('.mini-plan').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false">'+marks+'</svg>';
+  b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
+  const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
+  const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
+  b.querySelector('.variant-benefit').textContent=largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
+ }
+}
 function planFurniture(r,x,y,w,d){
  const icon={
   living:'<rect x="6" y="2" width="27" height="13" rx="3"/><path d="M10 7h19v6M11 3v4m17-4v4"/><rect x="15" y="20" width="12" height="6" rx="2"/><path d="M7 31h25m-21-2h17"/>',
