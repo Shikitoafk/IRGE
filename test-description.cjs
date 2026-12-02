@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),{parseBriefDescription:p,valid,nextQuestion,minArea}=require('./brief');
+const full=p('Нас четверо, 120 м², 3 спальни, 2 санузла, без котельной.');
+assert.deepEqual(full,{family:4,area:120,bed:3,bath:2,utility:false});
+assert.equal(nextQuestion(full),null);assert(full.area>=minArea(full));
+const partial=p('Дом на 150 м², три спальни');
+assert.deepEqual(partial,{area:150,bed:3});assert.equal(nextQuestion(partial)[0],'family');
+assert.equal(p('2-этажный дом 110 м²').unsupportedFloor,true);
+assert.equal(valid('area',p('300 м², 4 спальни').area),false);
+assert.deepEqual(p('Хочу отдельно стоящий дом'),{});
+console.log('Quick start parsing passed');

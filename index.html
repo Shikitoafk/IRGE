@@ -1,0 +1,56 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IRGE — помощник по планировке одноэтажного дома."><title>IRGE · Помощник по планировке</title>
+<link rel="stylesheet" href="onboarding.css"></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brandMark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M4 25c12 0 23-8 26-19M10 34c13-1 23-10 25-20M4 15c12 0 23 8 26 19M10 6c13 1 23 10 25 20" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="sendIcon" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><div class="head-actions"><button type="button" class="plain" id="filmOpen">Фильм IRGE</button><button type="button" class="plain" id="resume" hidden>Мой эскиз</button></div></header>
+</div>
+<dialog id="welcome" class="brief-modal" aria-labelledby="introQuestion" aria-describedby="introHint">
+ <div class="modal-inner">
+  <header class="modal-top"><span class="modal-kicker"><svg aria-hidden="true"><use href="#brandMark"/></svg> Новый проект</span><button type="button" id="introClose" class="modal-close" aria-label="Закрыть опрос и открыть пример">×</button></header>
+  <div class="step-meter" id="stepMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="modal-stage" id="modalStage">
+   <p id="introStep" class="intro-step">1 из 5 · Жители</p>
+   <h1 tabindex="-1" id="introQuestion">Кто будет жить в доме?</h1>
+   <p id="introHint" class="intro-hint">Начнём с жильцов. Дальше выберем площадь и комнаты.</p>
+  </div>
+  <div class="progress-row sr"><progress id="introProgress" max="5" value="1" aria-label="Прогресс опроса"></progress><span id="introCount">1 / 5</span></div>
+  <form id="wizardForm"><div id="introChoices" class="intro-choices" aria-label="Варианты ответа"></div>
+   <label id="introDetailWrap" class="intro-detail" hidden><span id="introDetailLabel">Уточнить</span><input type="number" id="introDetail" step="1"></label>
+   <p id="introError" class="intro-error" role="alert"></p>
+   <div class="wizard-controls"><button id="introBack" class="back" type="button" hidden>Назад</button><button id="introSkip" class="back" type="button">Посмотреть пример</button><button id="introNext" class="next" type="submit" disabled>Далее</button></div>
+  </form>
+   <button id="describeOpen" type="button" aria-expanded="false" aria-controls="describeForm">Описать дом одной фразой</button>
+   <form id="describeForm" hidden>
+    <label for="houseDescription">Ваш дом в нескольких словах</label>
+    <textarea id="houseDescription" rows="3" maxlength="400" placeholder="Нас четверо, 120 м², 3 спальни, 2 санузла, без котельной." aria-describedby="describeHelp describeError"></textarea>
+    <p id="describeHelp">Напишите то, что уже знаете. Остальное IRGE уточнит.</p>
+    <p id="describeError" class="intro-error" role="alert"></p>
+    <div class="wizard-controls"><button id="describeBack" class="back" type="button">К вопросам</button><button type="submit" class="next">Продолжить</button></div>
+   </form>
+ </div>
+</dialog>
+<main class="studio wrap" id="workspace" data-sample="true"><div class="studio-head"><div><h2 id="assistantTitle" tabindex="-1">Студия планировки</h2><small id="briefStatus" aria-live="polite">Параметры появятся здесь</small> <a id="jumpPlan" class="jump" href="#drawing" hidden>К эскизу</a></div><button type="button" class="plain" id="resetProject">Новый проект <span aria-hidden="true">+</span></button></div><div class="study">
+<section id="emptyPlan" class="empty-plan" aria-label="Будущий эскиз" hidden><div><svg aria-hidden="true"><use href="#brandMark"/></svg><p>Здесь появятся план и 3D после нескольких коротких вопросов.</p></div></section>
+<section class="drawing" id="drawing" aria-label="Результат" hidden><div class="toolbar"><span id="drawingKind" class="kind">Пример эскиза</span><div class="tools"><button id="to2d" aria-pressed="false">2D-план</button><button id="to3d" aria-pressed="true">3D-модель</button></div></div>
+<div class="viewport" data-mode="3d"><canvas id="view" tabindex="0" aria-label="3D-модель: стрелки вращают, плюс и минус меняют масштаб"></canvas><div id="plan" style="width:100%;height:100%" hidden></div><span id="sceneLabel" class="scene-label" aria-hidden="true">ОБЪЁМ / ВАРИАНТ 01</span><p id="legend" class="legend">Потяните для вращения.</p><span class="axis" aria-hidden="true">СЕТКА: 1 М</span></div>
+<div class="variantbar" id="variants" aria-label="Варианты планировки"><button data-v="0" aria-pressed="true">Компактный</button><button data-v="1" aria-pressed="false">Широкий</button><button data-v="2" aria-pressed="false">Вытянутый</button></div>
+<div class="result-actions"><button id="tourOpen" type="button">Войти в 3D-тур</button><button id="siteOpen" type="button">Примерить на участке</button></div><div class="exports"><div class="actions"><button id="roof" aria-pressed="false">Показать крышу</button><button id="reset">Сбросить вид</button></div><div class="actions"><button id="svg">Скачать SVG</button><button id="obj">Скачать OBJ</button></div></div><div id="summary" class="summary" aria-live="polite"></div></section>
+<section class="chat" aria-label="Диалог"><div class="chat-head"><strong>Помощник IRGE</strong><span id="chatProgress">Пример</span></div><div class="messages" id="messages" role="log" aria-label="Диалог с IRGE"></div><div class="chips" id="choices" aria-label="Быстрые ответы"></div><form id="chatForm" class="composer"><label for="chatInput" class="sr">Ваш ответ</label><textarea id="chatInput" maxlength="400" placeholder="Ваш ответ или новое пожелание…"></textarea><button class="send" type="submit" aria-label="Отправить ответ"><svg aria-hidden="true"><use href="#sendIcon"/></svg></button></form></section>
+
+</div><p class="fineprint">Данные эскиза сохраняются только в этом браузере. В этой версии диалог и эскизы работают по правилам; обученная модель пока не подключена.</p></main>
+<form id="brief" hidden><input id="area" type="number" value="120"><input id="bed" type="number" value="3"><input id="bath" type="number" value="2"><input id="utility" type="checkbox" checked><p id="error"></p></form>
+<dialog id="tourDialog" aria-labelledby="tourTitle"><header><div><span>IRGE / ПРОГУЛКА</span><h2 id="tourTitle">Посмотрите свой дом</h2></div><button type="button" class="plain" id="tourClose">Закрыть</button></header>
+<nav class="tour-controls" aria-label="Камера"><button type="button" id="tourOrbit" aria-pressed="true">Облёт</button><button type="button" id="tourWalk" aria-pressed="false">Внутри</button><button type="button" id="tourRoof" aria-pressed="true">Крыша: вкл.</button><button type="button" id="tourPause">Пауза</button></nav>
+<div class="tour-scene"><canvas id="tourView" tabindex="0" aria-label="3D-тур. Перетащите для обзора. W A S D для движения."></canvas><div id="tourBadge" aria-hidden="true">СНАРУЖИ</div></div>
+<p id="tourHelp" aria-live="polite"></p><div id="tourRooms" aria-label="Комнаты" hidden></div>
+</dialog>
+<dialog id="siteDialog" aria-labelledby="siteTitle"><header><div><span>IRGE / ПРИМЕРКА</span><h2 id="siteTitle">Дом на вашем участке</h2></div><button id="siteClose" type="button" class="plain">Закрыть</button></header>
+<p>Загрузите фото с уровня глаз, на котором видно место для дома. Фото не отправляется на сервер.</p>
+<div class="site-upload"><label for="siteFile">Фото участка</label><input id="siteFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<p id="siteStatus" role="status"></p>
+<div id="siteResult" hidden><div id="siteScene"><img id="sitePhoto" alt="Загруженное фото участка"><canvas id="siteHouse" aria-hidden="true"></canvas></div>
+<p>Перетащите дом или настройте положение ползунками.</p>
+<div class="site-controls"><label>Горизонталь<input id="siteX" type="range" min="0" max="100" value="51"></label><label>Вертикаль<input id="siteY" type="range" min="0" max="100" value="67"></label><label>Масштаб<input id="siteScale" type="range" min="20" max="160" value="78"></label><label>Поворот<input id="siteAngle" type="range" min="-180" max="180" value="-27"></label><label>Наклон камеры<input id="siteTilt" type="range" min="0" max="45" value="18"></label></div>
+<div class="site-actions"><button id="siteSave" type="button">Скачать примерку PNG</button><button id="siteRemove" type="button" class="plain">Убрать фото</button></div></div>
+<p class="site-note">Примерка по фото, не привязка к границам участка. Масштаб и ракурс настраиваются вручную.</p></dialog>
+<dialog class="film" id="filmDialog" aria-label="Видео проекта"><header><strong>IRGE · архитектурный фильм</strong><button type="button" class="plain" id="filmClose">Закрыть</button></header><video id="film" controls playsinline preload="none" poster="irge-flow-tour.webp" data-src="irge-flow-tour.mp4"></video><p>Фильм о переходе от чертежа к объёму. Вашу планировку можно обойти в 3D-туре.</p></dialog>
+<script src="engine.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="tour.js"></script></body></html>

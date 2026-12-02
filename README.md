@@ -21,6 +21,6 @@ node test-description.cjs
 node test-tour.cjs
 ```
 
-The project uses a deterministic layout engine. Its output is a concept, not a survey, engineering drawing, or construction plan. The 3D tour and plot preview use the selected plan geometry. The architectural short is an illustration, not a render of the user's plan. Photos remain in browser memory and are not uploaded. Brief settings use local browser storage when available.
+The project uses a deterministic layout engine. Its output is a concept, not a survey, engineering drawing, or construction plan. The 3D tour and plot preview use the selected plan geometry. The architectural short is an illustration, not a render of the user's plan. Photos remain in browser memory and are not uploaded. The plot dialog can export the photo and positioned model together as a local PNG. Brief settings use local browser storage when available.
 
 The bundled typeface notice is in `typography-license.txt`.
