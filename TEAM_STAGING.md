@@ -1,18 +1,28 @@
 # IRGE team staging release and verification
 
-Use the unified archive handed off by 3D Engine. Read `RELEASE.json` and verify the owner’s archive checksum before extracting it to a fresh directory. Upload that directory unchanged. Only the hosted verification helper lives on this branch. Keep the frozen Vercel production project, `main`, and the `irge-competition-pbr-22b9c9d` fallback tag in their current state.
+Use the unified archive handed off by 3D Engine. Read `RELEASE.json` and verify the owner’s archive checksum before extracting it to a fresh directory. Upload that directory unchanged. Run the redeploy verification helper from this infrastructure checkout. Keep the frozen Vercel production project, `main`, and the `irge-competition-pbr-22b9c9d` fallback tag in their current state.
+
+## Current deployment
+
+The isolated Railway project `irge-team-staging` serves [IRGE staging](https://irge-rc-production.up.railway.app/) and [service health](https://irge-rc-production.up.railway.app/healthz). It uses the unified source `e236ee904d1cdc47c5faef28457b29cae4ab8735` and backend `87304ccfe31e599b21ed7fe450e45cae627de535`. The exact `IRGE-Unified-RC.zip` SHA-256 is `e492f0676c3ee420dcb785959f1c5060fcd62c6f1a32a69c60003d051c43ba47`. Railway reports the same image digest on both deployments. [3D Engine release handoff](https://github.com/Shikitoafk/IRGE/blob/e236ee904d1cdc47c5faef28457b29cae4ab8735/integration/UNIFIED_RC.md)
+
+On December 3, 2026, the HTTPS smoke run passed the 96, 118 and 160 m² cases, including all 18 asset downloads and digests, both render variants, cache validation, private catalog routes, and offline generation. The public index, app, assistant and viewer files matched the archive byte for byte. The same five-row 118 m² offer survived the Railway redeploy from `f220a66d-18e6-4938-8147-5d4b539e75f3` to `5bb498cb-d1ed-4c60-9849-a3f4207eca84` on the same 500 MB volume, `c5206e0c-1bbe-4ebf-b63c-4cd511310747`. Replay returned `reused: true` and row SHA-256 `2039c13d9f9363ea41e39d190172437f19de5b53caa0475beb60224e999e6d05`.
+
+Chromium 158 on Windows passed desktop and mobile emulation for all three houses against the Railway HTTPS origin. It passed customer brief, exact plan and room selection, the interactive walk-through, the 118 m² workspace, saved version replay and reference fallback. On this connection the first detailed frame took 8.8–12.8 seconds on desktop and 6.7–8.7 seconds in mobile emulation.
 
 ## Deploy over HTTPS
 
 Have the account owner use the platform’s normal access grant or sign-in flow for the approved workspace or server. A single staging service can run the packaged Node container with one writable persistent volume mounted at `/data`. Route the staging domain to port `18789` using the host’s managed HTTPS. The SQLite database is `/data/offers.sqlite`. The release archive contains the checked GLBs, lightmaps and embedded materials for both asset variants.
 
-For an approved, no-charge Railway workspace, link the CLI to the staging project from the extracted archive. Create the service and volume once. The owner can set workspace access to fit the team. [Railway volumes](https://docs.railway.com/volumes)
+For an approved Railway Trial or Free workspace, run the official CLI sign-in and finish it in the browser. From the extracted archive, create the staging project, service and volume once. On later runs, use `railway link` to select the existing staging project and service. [Railway volumes](https://docs.railway.com/volumes)
 
 ```sh
 railway login
-railway link
+railway init --name irge-team-staging
 railway add --service irge-rc --variables PORT=18789 --variables IRGE_DATA_DIR=/data --variables RAILWAY_RUN_UID=0
-railway volume add --mount-path /data --service irge-rc
+railway service link irge-rc
+railway volume add --mount-path /data
+railway volume list --json
 railway up --service irge-rc
 railway domain --service irge-rc --port 18789
 ```
@@ -25,7 +35,7 @@ The health endpoint `/healthz` and the `X-IRGE-Generation: offline` response hea
 
 From the extracted release, run `node smoke.cjs https://<approved-staging-host>`. Keep its output with the exact source commit and archive digest. It verifies the 96, 118 and 160 m² matches, the two variants for each, 18 file digests, cache behavior, unsupported layouts and bad requests.
 
-For the persistence check, save the provider’s first service deployment ID and its attached volume ID. Run the helper from this infrastructure checkout. Then redeploy the same archive using the service redeploy action with the same attached volume. Confirm the second deployment is active and record its ID before replaying the request.
+For the persistence check, save the provider’s first service deployment ID and its attached volume ID. Run the helper from this infrastructure checkout. Then redeploy the same archive using the service redeploy action with the same attached volume. On Railway, use `railway redeploy --service irge-rc` from the linked release directory. Confirm the second deployment is active and record its ID before replaying the request. [Railway redeploy](https://docs.railway.com/cli/redeploy)
 
 ```sh
 node hosted/verify-persistence.cjs seed https://<approved-staging-host> <deployment-A-id> persistence.json
