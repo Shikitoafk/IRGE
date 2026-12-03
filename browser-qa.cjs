@@ -138,9 +138,11 @@ async function inspect(browser, width) {
 
 (async () => {
   fs.mkdirSync(output,{recursive:true});
-  const browser = await chromium.launch({executablePath,args:[
-    '--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-networking',
-  ]});
+  // IRGE_QA_GPU=1 runs the same checks on the hardware GPU: the lightmapped PBR bundle is too heavy for
+  // SwiftShader to finish the timed guide walk; the legacy bundle still runs on SwiftShader by default.
+  const gpu = process.env.IRGE_QA_GPU==='1'
+    ? ['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader','--use-angle=swiftshader'];
+  const browser = await chromium.launch({executablePath,args:[...gpu,'--disable-background-networking']});
   try {
     for (const width of [1280,390]) await inspect(browser,width);
   } finally {

@@ -51,14 +51,16 @@ function workOne(){
  const starter=Date.now();
  let error=null,bytes=null;
  try{
-  cp.execFileSync('blender',['-b','-t','4','--python-exit-code','1','-P',path.join(__dirname,'export.py'),'--','project'],{
-   timeout:13*60*1000,stdio:['ignore',fs.openSync(path.join(dir,'blender.log'),'w'),'ignore'],
+  // IRGE_FACTORY_ENGINE=pbr: lightmapped PBR exporter (export_pbr.py, same three API files, no albedo.png).
+  const pbr=process.env.IRGE_FACTORY_ENGINE==='pbr';
+  cp.execFileSync(process.env.IRGE_BLENDER||'blender',['-b','-t','4','--python-exit-code','1','-P',path.join(__dirname,pbr?'export_pbr.py':'export.py'),'--','project'],{
+   timeout:Number(process.env.IRGE_FACTORY_TIMEOUT_MIN||13)*60*1000,stdio:['ignore',fs.openSync(path.join(dir,'blender.log'),'w'),'ignore'],
    env:{...process.env,BLENDER_USER_CONFIG:path.join(work,'config'),IRGE_SPEC:file,IRGE_OUT:dir,
-       IRGE_ATLAS:process.env.IRGE_FACTORY_ATLAS||'640',IRGE_BAKE_SAMPLES:process.env.IRGE_FACTORY_SAMPLES||'6'}
+       IRGE_ATLAS:process.env.IRGE_FACTORY_ATLAS||(pbr?'2048':'640'),IRGE_BAKE_SAMPLES:process.env.IRGE_FACTORY_SAMPLES||(pbr?'1024':'6')}
   });
-  const result=['baked.glb','roof.glb','illumination.png','albedo.png'].map(n=>[n,fs.statSync(path.join(dir,n)).size]);
+  const result=['baked.glb','roof.glb','illumination.png',...(pbr?[]:['albedo.png'])].map(n=>[n,fs.statSync(path.join(dir,n)).size]);
   for(const [name,size] of result){if(size<256)throw Error('Incomplete render '+name);}
-  bytes={assetFiles:result.map(([name,size])=>({name,size})),manifest:'house-spec.json',renderMs:Date.now()-starter,renderQuality:'proof-low',engineeringReview:false,publish:false};
+  bytes={assetFiles:result.map(([name,size])=>({name,size})),manifest:'house-spec.json',renderMs:Date.now()-starter,renderQuality:pbr?'photoreal-pbr':'proof-low',engineeringReview:false,publish:false};
   db.prepare("UPDATE jobs SET state='built',updated_at=?,lease_until=NULL,error=NULL,output=? WHERE id=?").run(Date.now(),JSON.stringify(bytes),j.id);
  }catch(e){
   error=String(e.message).split('\n')[0].slice(0,350);

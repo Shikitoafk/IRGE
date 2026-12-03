@@ -329,7 +329,8 @@ async function main() {
   if(offlineArg) await pack('html',offlineArg,reference);
   else await fs.access(reference);
   const db=await fs.mkdtemp(path.join(build,'api-qa-'));
-  const assets=verifyFresh?path.join(db,'assets'):path.join(__dirname,'examples');
+  // IRGE_ASSET_ROOT serves staged bundles (stage-assets.cjs) instead of the approved examples.
+  const assets=verifyFresh?path.join(db,'assets'):path.resolve(process.env.IRGE_ASSET_ROOT||path.join(__dirname,'examples'));
   if(verifyFresh) await fs.cp(path.join(factory,'examples'),assets,{recursive:true});
   const api=createServer(path.join(db,'offers.sqlite'),{houseAssetsDir:assets});
   const payloads=new Map();
@@ -357,7 +358,8 @@ async function main() {
   let browser;
   try {
     browser=await chromium.launch({executablePath:process.env.IRGE_CHROME||undefined,
-      args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-networking']});
+      args:[...(process.env.IRGE_QA_GPU==='1'?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']
+        :['--enable-unsafe-swiftshader','--use-angle=swiftshader']),'--disable-background-networking']});
     if(verifyFresh) await verifyFreshFactory(browser,origin,assets,db);
     for(const [area,bed,hash] of cases) {
       await verifySite(browser,origin,area,bed,hash);

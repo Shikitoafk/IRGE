@@ -110,14 +110,93 @@ function addSite(scene,spec) {
   }
 }
 
-function addGlass(scene,spec) {
-  const glass=new T.MeshBasicMaterial({color:'#acbec4',transparent:true,opacity:.1,depthWrite:false});
+function addGlass(scene,spec,physical=false) {
+  // Lightmapped scenes are lit physically: glazing is a thin, nearly clear reflector instead of a tint.
+  const glass=physical
+    ?new T.MeshStandardMaterial({color:'#e9f0f0',roughness:.04,metalness:0,transparent:true,opacity:.16,depthWrite:false,envMapIntensity:1.4})
+    :new T.MeshBasicMaterial({color:'#acbec4',transparent:true,opacity:.1,depthWrite:false});
   for(const b of spec.walls.filter(x=>x.name==='window-glass')) {
     const dimensions=b.d>b.w?[.014,b.h,b.d]:[b.w,b.h,.014];
     const panel=new T.Mesh(new T.BoxGeometry(...dimensions),glass);
     panel.position.set(b.x+b.w/2,b.z+b.h/2,-b.y-b.d/2);
     scene.add(panel);
   }
+}
+
+// Lightmapped PBR bundles (export_pbr.py): the atlas carries baked direct+indirect light only, materials stay
+// physically based. Diffuse ambient from the environment is removed so baked light is not counted twice;
+// the environment still supplies specular reflections.
+const noAmbientIBL=T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );','');
+const MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','aoMap'];
+
+function upward(object,key) {
+  for(let node=object;node;node=node.parent) if(node.userData[key]!==undefined) return node.userData[key];
+  return undefined;
+}
+
+function lightmapMaterial(material,lightMap,scale,anisotropy,done) {
+  if(done.has(material)) return material;
+  done.add(material);
+  material.lightMap=lightMap;
+  material.lightMapIntensity=scale*Math.PI;
+  material.aoMap=null;   // the bake already holds occlusion
+  for(const key of MAPS) if(material[key]) material[key].anisotropy=anisotropy;
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_maps>',noAmbientIBL);
+  };
+  material.customProgramCacheKey=()=>'irge-lightmap-v1';
+  material.needsUpdate=true;
+  return material;
+}
+
+function prepareLightmapped(renderer,scene,roots,light) {
+  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  light.flipY=false;
+  light.channel=1;
+  // Islands are packed tightly; mip levels would blend neighbouring islands into dark seams.
+  light.generateMipmaps=false;
+  light.minFilter=T.LinearFilter;
+  const done=new Set();
+  let sky=null;
+  for(const root of roots) root.traverse(o=>{
+    if(!o.isMesh) return;
+    if(upward(o,'irgeRole')==='sky') {
+      sky={map:o.material.map,scale:upward(o,'irgeSkyScale')??1};
+      o.visible=false;
+      return;
+    }
+    const scale=upward(o,'irgeLightmapScale');
+    if(upward(o,'irgeSurface')!=='lightmap'||!Number.isFinite(scale)) return;
+    if(!o.geometry.attributes.uv1) throw Error('Lightmapped mesh without TEXCOORD_1');
+    o.material=Array.isArray(o.material)?o.material.map(m=>lightmapMaterial(m,light,scale,anisotropy,done))
+      :lightmapMaterial(o.material,light,scale,anisotropy,done);
+  });
+  renderer.toneMapping=T.AgXToneMapping;
+  if(sky?.map) {
+    sky.map.mapping=T.EquirectangularReflectionMapping;
+    sky.map.colorSpace=T.SRGBColorSpace;
+    scene.background=sky.map;
+    scene.backgroundIntensity=sky.scale;
+    scene.environment=sky.map;
+    scene.environmentIntensity=sky.scale;
+  }
+  return sky;
+}
+
+// Interiors are captured once from their own baked light: floors then reflect the room instead of the open
+// sky, and props that carry no lightmap (plants, decor, mirrors) receive light that matches the bake.
+function roomProbes(renderer,scene,spec) {
+  const pmrem=new T.PMREMGenerator(renderer);
+  const target=new T.WebGLCubeRenderTarget(128,{type:T.HalfFloatType});
+  const cube=new T.CubeCamera(.05,60,target);
+  const probes=spec.p.rooms.map(r=>{
+    cube.position.set(r.x+r.w/2,1.35,-(r.y+r.d/2));
+    cube.updateMatrixWorld(true);
+    cube.update(renderer,scene);
+    return {map:pmrem.fromCubemap(target.texture).texture,scale:1};
+  });
+  target.dispose();pmrem.dispose();
+  return probes;
 }
 
 function collidersIn(root) {
@@ -158,13 +237,20 @@ async function sceneAssets(renderer,scene,bundle) {
     scene.environmentIntensity=.42;
   }
   const roles=new Set(glb.nodes?.map(node=>node.extras?.irgeRole));
+  const lightmapped=Boolean(glb.nodes?.some(node=>node.extras?.irgeSurface==='lightmap'));
+  let skyEnv=null;
   if(!roles.has('site')) addSite(scene,house);
-  if(!roles.has('glass')) addGlass(scene,house);
-  scene.add(new T.HemisphereLight('#eef7ff','#625b43',1.65));
-  const sun=new T.DirectionalLight('#ffe8ca',2.1);
-  sun.position.set(4,6,9);
-  scene.add(sun);
-  if(light) {
+  if(!roles.has('glass')) addGlass(scene,house,lightmapped);
+  if(lightmapped) {
+    if(!light) throw Error('Lightmapped bundle without illumination');
+    skyEnv=prepareLightmapped(renderer,scene,[main.scene,cover.scene],light);
+  } else {
+    scene.add(new T.HemisphereLight('#eef7ff','#625b43',1.65));
+    const sun=new T.DirectionalLight('#ffe8ca',2.1);
+    sun.position.set(4,6,9);
+    scene.add(sun);
+  }
+  if(light&&!lightmapped) {
     light.flipY=false;
     light.anisotropy=Math.min(6,renderer.capabilities.getMaxAnisotropy());
     const baked=new T.MeshBasicMaterial({map:light});
@@ -177,10 +263,14 @@ async function sceneAssets(renderer,scene,bundle) {
     });
   }
   scene.add(main.scene,cover.scene);
-  return {roof:cover.scene,colliders};
+  const probes=lightmapped&&skyEnv?.map?roomProbes(renderer,scene,house):null;
+  return {roof:cover.scene,colliders,lightmapped,probes,sky:skyEnv};
 }
 
-function createViewer(renderer,scene,spec,{roof,colliders}) {
+// Eye adaptation for lightmapped scenes: interiors receive a fraction of the daylight outside.
+const EXPOSURE={outside:.92,inside:1.75};
+
+function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky}) {
   const nav=Navigation.createNavigation(spec,colliders);
   const plan=spec.p;
   const w=plan.width,d=plan.depth,h=plan.height;
@@ -341,6 +431,15 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
       camera.position.set(pos[0],eye,-pos[1]);
       camera.rotation.set(pitch,-yaw,0,'YXZ');
     } else if(mode==='aerial') orbit.update();
+    let adapting=false;
+    if(lightmapped) {
+      const target=mode==='walk'&&current>=0?EXPOSURE.inside:EXPOSURE.outside;
+      const now=renderer.toneMappingExposure;
+      renderer.toneMappingExposure=reduced||!frames?target:now+(target-now)*(1-Math.exp(-dt*2.6));
+      adapting=Math.abs(target-renderer.toneMappingExposure)>.004;
+      const env=probes&&mode==='walk'&&current>=0?probes[current]:sky;
+      if(env?.map&&scene.environment!==env.map) {scene.environment=env.map;scene.environmentIntensity=env.scale;}
+    }
     renderer.render(scene,mode==='plan'?ortho:camera);
     frames++;
     if(!ready) {
@@ -350,7 +449,7 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
       loading.hidden=true;
       report('ready');
     }
-    if(mode==='walk'&&(journey||down.size||touch.size||velocity.some(Boolean))) drawSoon();
+    if(adapting||mode==='walk'&&(journey||down.size||touch.size||velocity.some(Boolean))) drawSoon();
     if(!raf) last=0;
   }
 
@@ -459,7 +558,9 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
     clearTimeout(restoreTimer);lost=false;loading.textContent=waitMessage;drawSoon();
   });
   window.__irgeView=()=>({mode,position:[...pos],yaw,pitch,room:nav.roomAt(pos),roofVisible:roof.visible,
-    ready,source:spec.hash,frames,firstFrameMs,camera:camera.position.toArray(),colliderCount:colliders?.length??0});
+    ready,source:spec.hash,frames,firstFrameMs,camera:camera.position.toArray(),colliderCount:colliders?.length??0,
+    lightmapped:Boolean(lightmapped),probes:probes?.length??0,exposure:renderer.toneMappingExposure,memory:{...renderer.info.memory},
+    drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
   setMode(requestedMode??'walk');
   if(!parentOrigin) canvas.focus({preventScroll:true});
   return {setMode(mode){setMode(mode);if(mode==='walk') canvas.focus({preventScroll:true});}};

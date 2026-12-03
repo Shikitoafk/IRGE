@@ -1,0 +1,438 @@
+"""Room-relative furnishing for export_pbr.py.
+
+Every placement is derived from the HouseSpec rooms, openings, windows and fixtures, so the same rules dress
+the 96, 118 and 160 m2 houses. Imported CC0 models (Poly Haven, real-world scale) are only rotated about Z
+and translated, never stretched. A placement is skipped if it would block a door zone, a navigation spawn
+pose, a fixture or another piece, so walkable floor stays as navigation.cjs expects. Footprints of standing
+furniture go to COLLIDERS (exported as irgeCollider boxes).
+
+Groups: PROPS are lightmapped with the shell; DECOR (dense or small props, mirrors) is not lightmapped and
+is lit in the viewer by per-room reflection probes captured from the baked rooms.
+"""
+import bpy, math, os
+from mathutils import Matrix, Vector
+
+REFERENCE = '1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406'   # navigation.cjs
+DECOR = []
+_cache = {}
+# Poly Haven models face -Y; rotation about Z that turns that front toward a plan direction.
+FACE = {'-y': 0.0, '+x': math.pi / 2, '+y': math.pi, '-x': -math.pi / 2}
+
+
+def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng):
+    p = spec['p']
+    W, D, H = p['width'], p['depth'], p['height']
+    rooms = p['rooms']
+    windows = [g for g in spec['walls'] if g['name'] == 'window-glass']
+    placed = []   # occupied plan rects (x0, y0, x1, y1)
+
+    F = {
+        # Fabric scans lend relief only; their printed colours (plaid boucle, dark linen) would fight the palette.
+        'boucle': pbr('Oat boucle upholstery', 'wool_boucle', .45, lin('CFC4B2'), .95, normal=1.0, albedo=False),
+        'linen': pbr('Natural linen', 'rough_linen', .6, lin('B8A58C'), .9, normal=.8, albedo=False),
+        'curtain': pbr('Sheer linen curtain', 'rough_linen', .5, lin('EDE8DF'), .9, normal=.5, albedo=False),
+        'cotton': pbr('Waffle cotton bedding', 'waffle_pique_cotton', .35, lin('F3F1EC'), .9, normal=.8, albedo=False),
+        'rug': pbr('Wool herringbone rug', 'poly_wool_herringbone', .9, lin('CFC6B8'), .95, normal=.8),
+        'oak': pbr('Oiled oak furniture', 'oak_veneer_01', .9, lin('F6EEE4'), .5),
+        'cabinet': pbr('Oak veneer kitchen fronts', 'oak_veneer_01', .8, lin('FFF8F0'), .45),
+        'worktop': pbr('Honed marble worktop', 'marble_01', 1.2, None, .18),
+        'ceramic': pbr('Glazed sanitary ceramic', None, 1, lin('F4F3EF'), .08),
+        'water': pbr('Bowl interior', None, 1, lin('DCE2E2'), .05),
+        'chrome': pbr('Polished chrome', None, 1, lin('E8E8E8'), .08, metal=1.0),
+        'steel': pbr('Brushed steel', None, 1, lin('BDBDB8'), .3, metal=1.0),
+        'hob': pbr('Black ceramic glass', None, 1, lin('0B0B0C'), .06),
+        'burner': pbr('Hob ring print', None, 1, lin('2A2A2B'), .3),
+        'plinth': pbr('Graphite plinth', None, 1, lin('3A3A3A'), .6),
+        'lacquer': pbr('White lacquer', None, 1, lin('EEECE7'), .3),
+        'mirror': pbr('Silvered mirror', None, 1, lin('F4F4F4'), .02, metal=1.0),
+        'fridge': pbr('Stainless appliance', None, 1, lin('C9C9C4'), .35, metal=.9),
+        'shade': pbr('Linen lamp shade', 'rough_linen', .3, lin('F1EADF'), .9, normal=.3, albedo=False),
+    }
+    duvets = [lin('E9E4DA'), lin('B9C2B5'), lin('C9B8A6'), lin('AEB8C2')]
+
+    # ------------------------------------------------------------ plan queries
+    def inner(r):
+        """Finished interior faces: outer walls are 145 mm, inner 115 mm, both centred on the room line."""
+        x0, y0, x1, y1 = r['x'], r['y'], r['x'] + r['w'], r['y'] + r['d']
+        e = lambda v, edge: .0725 if abs(v - edge) < 1e-6 else .0575
+        return x0 + e(x0, 0), y0 + e(y0, 0), x1 - e(x1, W), y1 - e(y1, D)
+
+    def pose(i):   # mirrors navigation.cjs pose()
+        r = rooms[i]
+        x, y = r['x'] + r['w'] / 2, r['y'] + r['d'] / 2
+        if spec['hash'] == REFERENCE:
+            x, y = {'living': (3.3, 3.41), 'bed': (r['x'] + r['w'] - .46, r['y'] + 1.38),
+                    'kitchen': (r['x'] + .82, r['y'] + r['d'] * .54),
+                    'bath': (r['x'] + r['w'] * .44, r['y'] + r['d'] * .46)}.get(r['t'], (x, y))
+        return x, y
+
+    keep = []
+    for o in p['openings']:   # door swing and passage zone, both sides
+        a, b, f = o['from'] - .12, o['to'] + .12, o['fixed']
+        keep.append((a, f - .95, b, f + .95) if o['axis'] == 'x' else (f - .95, a, f + .95, b))
+    for i in range(len(rooms)):
+        x, y = pose(i)
+        keep.append((x - .3, y - .3, x + .3, y + .3))
+    solid = [(f['x'], f['y'], f['x'] + f['w'], f['y'] + f['d']) for f in spec['fixtures']]
+
+    def overlaps(a, b, pad=0.0):
+        return a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad
+
+    def free(rect, room, tall=False):
+        ix0, iy0, ix1, iy1 = inner(room)
+        if rect[0] < ix0 - 1e-3 or rect[1] < iy0 - 1e-3 or rect[2] > ix1 + 1e-3 or rect[3] > iy1 + 1e-3:
+            return False
+        if any(overlaps(rect, k) for k in keep) or any(overlaps(rect, s, .02) for s in solid + placed):
+            return False
+        for g in windows if tall else ():   # tall pieces never stand in front of glazing
+            gr = (g['x'] - .1, g['y'] - .6, g['x'] + g['w'] + .1, g['y'] + g['d'] + .6) if g['w'] >= g['d'] else \
+                 (g['x'] - .6, g['y'] - .1, g['x'] + g['w'] + .6, g['y'] + g['d'] + .1)
+            if overlaps(rect, gr):
+                return False
+        return True
+
+    def claim(rect, collide=True):
+        placed.append(rect)
+        if collide:
+            COLLIDERS.append((rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]))
+
+    def windows_of(r):
+        x0, y0, x1, y1 = r['x'], r['y'], r['x'] + r['w'], r['y'] + r['d']
+        return [g for g in windows if x0 - .1 < g['x'] + g['w'] / 2 < x1 + .1 and y0 - .1 < g['y'] + g['d'] / 2 < y1 + .1]
+
+    def adopt(o, group):
+        for coll in list(o.users_collection):
+            coll.objects.unlink(o)
+        bpy.context.scene.collection.objects.link(o)
+        group.append(o)
+        return o
+
+    # ------------------------------------------------------------ CC0 model instancing
+    def source(asset, max_tris=None, tex=1024, drop=()):
+        """Import a Poly Haven glTF once as one hidden master mesh (metres, transforms applied)."""
+        key = (asset, max_tris, tex)
+        if key in _cache:
+            return _cache[key]
+        path = os.path.join(ASSETS, asset, f'{asset}_1k.gltf')
+        if not os.path.exists(path):
+            print('[furnish] missing asset', asset, flush=True)
+            _cache[key] = None
+            return None
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        new = [o for o in bpy.data.objects if o not in before]
+        meshes = [o for o in new if o.type == 'MESH']
+        bpy.context.view_layer.update()
+        for o in meshes:
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+        for o in new:
+            if o.type != 'MESH':
+                bpy.data.objects.remove(o)
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        if len(meshes) > 1:
+            bpy.ops.object.join()
+        master = bpy.context.view_layer.objects.active
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        if drop:   # e.g. picture-frame glass: an opaque export of it hides the artwork
+            import bmesh
+            bm = bmesh.new()
+            bm.from_mesh(master.data)
+            names = [m.name if m else '' for m in master.data.materials]
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(k in names[f.material_index] for k in drop)], context='FACES')
+            bm.to_mesh(master.data)
+            bm.free()
+        tris = sum(len(f.vertices) - 2 for f in master.data.polygons)
+        if max_tris and tris > max_tris:
+            dm = master.modifiers.new('decimate', 'DECIMATE')
+            dm.ratio = max_tris / tris
+            bpy.ops.object.modifier_apply(modifier=dm.name)
+        while len(master.data.uv_layers) > 1:
+            master.data.uv_layers.remove(master.data.uv_layers[-1])
+        for mat in master.data.materials:   # web budget: small props do not need 1k maps
+            for n in (mat.node_tree.nodes if mat and mat.use_nodes else []):
+                if n.type == 'TEX_IMAGE' and n.image and max(n.image.size) > tex:
+                    n.image.scale(tex, tex)
+        for coll in list(master.users_collection):
+            coll.objects.unlink(master)
+        co = [v.co for v in master.data.vertices]
+        lo = Vector([min(c[k] for c in co) for k in range(3)])
+        hi = Vector([max(c[k] for c in co) for k in range(3)])
+        _cache[key] = (master, lo, hi)
+        return _cache[key]
+
+    def model(asset, x, y, z=0.0, rot=0.0, group=None, max_tris=None, tex=1024, room=None, collide=True,
+              tall=False, anchor='base', check=True):
+        """Place a model with its footprint centred on (x, y) and its base (or top, for hanging) at z."""
+        src = source(asset, max_tris, tex, ('glass',) if 'picture_frame' in asset else ())
+        if not src:
+            return None
+        master, lo, hi = src
+        c = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z if anchor == 'base' else hi.z))
+        sx, sy = hi.x - lo.x, hi.y - lo.y
+        cs, sn = abs(math.cos(rot)), abs(math.sin(rot))
+        fw, fd = sx * cs + sy * sn, sx * sn + sy * cs
+        rect = (x - fw / 2, y - fd / 2, x + fw / 2, y + fd / 2)
+        if check and room is not None and not free(rect, room, tall):
+            return None
+        o = bpy.data.objects.new(asset, master.data.copy())
+        o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Translation(-c)
+        o['irgeModel'] = True
+        adopt(o, PROPS if group is None else group)
+        if check:
+            claim(rect, collide)
+        return o, rect
+
+    def on_wall(asset, wall, along, z, depth=.033, **kw):
+        """Hang a thin model (picture frame) flat on an interior wall face; wall = (axis side, face coordinate)."""
+        side, face = wall
+        off = depth / 2 + .003
+        if side == '+x':
+            return model(asset, face + off, along, z, FACE['+x'], anchor='top', check=False, **kw)
+        if side == '-x':
+            return model(asset, face - off, along, z, FACE['-x'], anchor='top', check=False, **kw)
+        if side == '+y':
+            return model(asset, along, face + off, z, FACE['+y'], anchor='top', check=False, **kw)
+        return model(asset, along, face - off, z, FACE['-y'], anchor='top', check=False, **kw)
+
+    # ------------------------------------------------------------ procedural pieces
+    def soft(name, x, y, z, w, d, h, mat, bevel=.03, group=None):
+        return box(name, x, y, z, w, d, h, mat, PROPS if group is None else group, bevel=bevel)
+
+    def sofa(x0, y0, length, depth=.92):
+        """Low modern sofa in boucle facing +x: oak plinth, base, back, arms and loose cushions."""
+        soft('Sofa plinth', x0 + .05, y0 + .05, .0, depth - .1, length - .1, .1, F['oak'], .01)
+        soft('Sofa base', x0, y0, .1, depth, length, .28, F['boucle'], .05)
+        soft('Sofa back', x0, y0 + .02, .38, .2, length - .04, .40, F['boucle'], .08)
+        soft('Sofa arm', x0 + .2, y0, .38, depth - .22, .2, .22, F['boucle'], .08)
+        soft('Sofa arm', x0 + .2, y0 + length - .2, .38, depth - .22, .2, .22, F['boucle'], .08)
+        seats = 3 if length > 2.1 else 2
+        span = (length - .4) / seats
+        for i in range(seats):
+            soft('Sofa cushion', x0 + .21, y0 + .2 + i * span + .01, .382, depth - .23, span - .02, .14, F['boucle'], .06)
+            soft('Back cushion', x0 + .205, y0 + .2 + i * span + .03, .524, .19, span - .06, .34, F['boucle'], .08)
+
+    def bed(x0, yc, length, width, duvet):
+        """Upholstered bed, headboard on the wall at x0, length along +x."""
+        y0 = yc - width / 2
+        soft('Bed headboard', x0, y0 - .04, .0, .09, width + .08, 1.05, F['boucle'], .03)
+        soft('Bed frame', x0 + .09, y0, .0, length - .09, width, .32, F['boucle'], .03)
+        soft('Mattress', x0 + .11, y0 + .02, .32, length - .13, width - .04, .2, F['cotton'], .05)
+        mat = pbr(f'Duvet {duvet[0]:.3f}', 'waffle_pique_cotton', .35, duvet, .92, normal=.9, albedo=False)
+        soft('Duvet', x0 + .62, y0 - .01, .46, length - .64, width + .02, .1, mat, .05)
+        soft('Throw', x0 + length - .62, y0 - .03, .53, .42, width + .06, .05, F['linen'], .02)
+        for k in (0, 1):
+            soft('Pillow', x0 + .14, y0 + .06 + k * (width / 2), .52, .38, width / 2 - .12, .16, F['cotton'], .07)
+
+    def cone(name, x, y, z, r1, r2, depth, mat, group):
+        bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=r1, radius2=r2, depth=depth, location=(x, y, z))
+        o = bpy.context.object
+        o.name = name
+        o.data.materials.append(mat)
+        return adopt(o, group)
+
+    def table_lamp(x, y, z):
+        soft('Lamp base', x - .07, y - .07, z, .14, .14, .26, F['ceramic'], .06)
+        cone('Lamp shade', x, y, z + .38, .17, .13, .24, F['shade'], PROPS)
+
+    def curtains(g, inward):
+        """Two gathered linen panels beside a window on a ceiling track; inward = +1 if the room is on +axis."""
+        along_x = g['w'] >= g['d']
+        a0, a1 = (g['x'], g['x'] + g['w']) if along_x else (g['y'], g['y'] + g['d'])
+        face = (g['y'] + g['d'] / 2) if along_x else (g['x'] + g['w'] / 2)
+        off = face + inward * .18
+        for lo, hi in ((a0 - .42, a0 + .06), (a1 - .06, a1 + .42)):
+            n, folds = 28, 7
+            verts, faces = [], []
+            for i in range(n + 1):
+                t = lo + (hi - lo) * i / n
+                wob = .035 * math.sin(i / n * folds * 2 * math.pi)
+                for zz in (.02, H - .06):
+                    verts.append((t, off + wob, zz) if along_x else (off + wob, t, zz))
+            for i in range(n):
+                faces.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
+            o = mesh_obj('Curtain', verts, faces, F['curtain'], DECOR, smooth=True)   # thin cloth: probe-lit
+            o.modifiers.new('thick', 'SOLIDIFY').thickness = .006
+        t0, t1 = a0 - .45, a1 + .45
+        if along_x:
+            box('Curtain track', t0, off - .015, H - .06, t1 - t0, .03, .03, M['frame'], DECOR)
+        else:
+            box('Curtain track', off - .015, t0, H - .06, .03, t1 - t0, .03, M['frame'], DECOR)
+
+    def wall_tiles(r):
+        """Glazed tiles to door-head height on all four bathroom walls, cut around openings."""
+        ix0, iy0, ix1, iy1 = inner(r)
+        th, top = .009, 2.06
+        for axis, fixed, lo, hi, sign, line in (('x', iy0, ix0, ix1, 1, r['y']), ('x', iy1, ix0, ix1, -1, r['y'] + r['d']),
+                                                ('y', ix0, iy0, iy1, 1, r['x']), ('y', ix1, iy0, iy1, -1, r['x'] + r['w'])):
+            cuts = sorted((o['from'], o['to']) for o in p['openings'] if o['axis'] == axis and abs(o['fixed'] - line) < .2)
+            start = lo
+            for a, b in cuts + [(hi, hi)]:
+                end = min(a - .02, hi)
+                if end - start > .05:
+                    at = fixed if sign > 0 else fixed - th
+                    if axis == 'x':
+                        box('Wall tile', start, at, 0, end - start, th, top, M['tile_wall'], SHELL)
+                    else:
+                        box('Wall tile', at, start, 0, th, end - start, top, M['tile_wall'], SHELL)
+                start = max(start, b + .02)
+
+    def mirror_over(f, r):
+        """Mirror on the wall the vanity backs onto."""
+        ix0, iy0, ix1, iy1 = inner(r)
+        gaps = {'-y': f['y'] - iy0, '+y': iy1 - (f['y'] + f['d']), '-x': f['x'] - ix0, '+x': ix1 - (f['x'] + f['w'])}
+        side = min(gaps, key=gaps.get)
+        cx, cy = f['x'] + f['w'] / 2, f['y'] + f['d'] / 2
+        w = max(f['w'], f['d']) + .1
+        if side == '-y':
+            box('Mirror', cx - w / 2, iy0 + .009, 1.02, w, .012, .8, F['mirror'], DECOR)
+        elif side == '+y':
+            box('Mirror', cx - w / 2, iy1 - .021, 1.02, w, .012, .8, F['mirror'], DECOR)
+        elif side == '-x':
+            box('Mirror', ix0 + .009, cy - w / 2, 1.02, .012, w, .8, F['mirror'], DECOR)
+        else:
+            box('Mirror', ix1 - .021, cy - w / 2, 1.02, .012, w, .8, F['mirror'], DECOR)
+
+    # ------------------------------------------------------------ spec fixtures, rendered with real materials
+    fixture_mat = {
+        'toilet-pedestal': ('ceramic', .06), 'toilet-cistern': ('ceramic', .04), 'toilet-seat': ('ceramic', .03),
+        'toilet-waterline': ('water', 0), 'bath-vanity': ('oak', .01), 'bath-basin': ('ceramic', .03),
+        'bath-tap': ('chrome', .01), 'bath-mixer': ('chrome', .01), 'bath-shell': ('ceramic', .04),
+        'bath-rim': ('ceramic', .02), 'bath-waterline': ('water', 0), 'kitchen-plinth': ('plinth', 0),
+        'kitchen-cabinet': ('cabinet', .004), 'kitchen-handle': ('steel', .004), 'kitchen-worktop': ('worktop', .004),
+        'kitchen-sink': ('steel', .01), 'kitchen-tap': ('chrome', .01), 'kitchen-hob': ('hob', .004),
+        'kitchen-burner': ('burner', 0),
+    }
+    for f in spec['fixtures']:
+        mat, bevel = fixture_mat.get(f['name'], ('lacquer', 0))
+        box(f['name'], f['x'], f['y'], f['z'], f['w'], f['d'], f['h'], F[mat], PROPS, bevel=bevel)
+
+    # ------------------------------------------------------------ rooms
+    beds = 0
+    for i, r in enumerate(rooms):
+        ix0, iy0, ix1, iy1 = inner(r)
+        rw, rd = ix1 - ix0, iy1 - iy0
+        t = r['t']
+        wins = windows_of(r)
+        if t in ('living', 'bed'):
+            for g in wins:
+                along_x = g['w'] >= g['d']
+                curtains(g, 1 if (g['y'] < D / 2 if along_x else g['x'] < W / 2) else -1)
+
+        if t == 'living':
+            # Sofa on the wall opposite the hall door, facing the window side of the room.
+            length = min(2.5, rd - 1.6)
+            yc = iy0 + rd * .515
+            sx0, sy0 = ix0 + .17, yc - length / 2
+            rect = (sx0, sy0, sx0 + .92, sy0 + length)
+            if free(rect, r):
+                sofa(sx0, sy0, length)
+                claim(rect)
+            box('Rug', ix0 + 1.0, yc - 1.35, .0, min(2.4, rw - 1.3), 2.7, .012, F['rug'], PROPS)
+            model('modern_coffee_table_01', ix0 + 1.88, yc, room=r)
+            model('modern_arm_chair_01', ix0 + rw * .62, iy0 + .9, rot=FACE['-x'] - .7, room=r)
+            cab = model('modern_wooden_cabinet', ix0 + rw * .5 + .18, iy1 - .27, rot=FACE['-y'], room=r)
+            if cab:
+                cx0, cy0, cx1, cy1 = cab[1]
+                mid = (cy0 + cy1) / 2
+                model('book_encyclopedia_set_01', cx0 + .55, mid, .68, group=DECOR, max_tris=14000, tex=512, check=False)
+                model('ceramic_vase_01', cx1 - .45, mid, .68, group=DECOR, max_tris=4000, tex=512, check=False)
+                model('wooden_bowl_01', (cx0 + cx1) / 2 + .2, mid, .68, group=DECOR, max_tris=4000, tex=512, check=False)
+                on_wall('hanging_picture_frame_02', ('-y', iy1), (cx0 + cx1) / 2 - .25, 1.82, group=DECOR, tex=512)
+            model('potted_plant_02', ix0 + .42, iy1 - .42, room=r, group=DECOR, max_tris=36000, tex=512)
+            model('potted_plant_01', ix1 - .4, iy0 + .4, room=r, group=DECOR, max_tris=26000, tex=512)
+            for dy in (-.42, .42):
+                on_wall('hanging_picture_frame_02', ('+x', ix0), yc + dy, 1.85, group=DECOR, tex=512)
+            model('modern_ceiling_lamp_01', ix0 + 1.88, yc, H - .012, group=DECOR, tex=512, anchor='top', check=False)
+
+        elif t == 'kitchen':
+            run = [f for f in spec['fixtures'] if f['name'] == 'kitchen-worktop']
+            front = iy0
+            if run:
+                k = run[0]
+                front = k['y'] + k['d']
+                # Freestanding fridge column at the open end of the run, clear of the window reveal.
+                right = k['x'] - .03
+                for g in wins:
+                    if g['x'] < right and g['x'] + g['w'] > right - .7:
+                        right = min(right, g['x'] - .04)
+                rect = (right - .66, iy0, right, iy0 + .68)
+                if free(rect, r):
+                    soft('Fridge', rect[0], rect[1], .0, .66, .66, 2.02, F['fridge'], .01)
+                    box('Fridge handle', rect[2] - .07, rect[3], .95, .02, .03, .8, F['steel'], PROPS)
+                    claim(rect)
+                model('potted_plant_04', k['x'] + k['w'] - .18, k['y'] + .3, k['z'] + k['h'], group=DECOR, tex=512, check=False)
+            # Dining table, long axis along y with two chairs per long side; first spot that passes every rule.
+            spot = next(((cx, cy) for fx in (.72, .64, .80, .56, .48) for fy in (0, .15, .3)
+                         for cx, cy in [(min(ix0 + rw * fx, ix1 - .98), front + 1.72 + fy)]
+                         if free((cx - .98, cy - .57, cx + .98, cy + .57), r)), None)
+            if spot:
+                cx, cy = spot
+                model('wooden_table_02', cx, cy, rot=FACE['+x'], check=False)
+                for dy in (-.29, .29):
+                    model('dining_chair_02', cx - .64, cy + dy, rot=FACE['+x'], max_tris=9000, tex=512, check=False)
+                    model('dining_chair_02', cx + .64, cy + dy, rot=FACE['-x'], max_tris=9000, tex=512, check=False)
+                claim((cx - .98, cy - .57, cx + .98, cy + .57))
+                model('wooden_bowl_01', cx, cy, .8, group=DECOR, max_tris=4000, tex=512, check=False)
+                box('Pendant cord', cx - .004, cy - .004, H - .75, .008, .008, .75, M['frame'], DECOR)
+                cone('Pendant shade', cx, cy, H - .86, .2, .03, .22, M['frame'], DECOR)
+
+        elif t == 'bed':
+            # Head on the west wall, length along x; nightstands either side; wardrobe beside the door.
+            width = 1.6 if rd > 3.6 else 1.4
+            length = 2.18
+            yc = next((iy0 + rd * fy for fy in (.58, .64, .70, .52, .76)
+                       if free((ix0, iy0 + rd * fy - width / 2 - .04, ix0 + length, iy0 + rd * fy + width / 2 + .04), r)), None)
+            if yc is not None:
+                bed(ix0, yc, length, width, duvets[beds % len(duvets)])
+                claim((ix0, yc - width / 2 - .04, ix0 + length, yc + width / 2 + .04))
+                box('Rug', ix0 + .9, yc - width / 2 - .55, .0, min(2.0, rw - 1.0), width + 1.1, .012, F['rug'], PROPS)
+                for side in (-1, 1):
+                    ny = yc + side * (width / 2 + .04 + .31)
+                    got = model('side_table_01', ix0 + .3, ny, rot=FACE['+x'], room=r, tex=512)
+                    if got and side < 0:
+                        table_lamp(ix0 + .3, ny, .551)
+                    elif got:
+                        model('potted_plant_04', ix0 + .3, ny, .551, group=DECOR, tex=512, check=False)
+                on_wall('hanging_picture_frame_02', ('+x', ix0), yc, 1.95, group=DECOR, tex=512)
+            beds += 1
+            door = next((o for o in p['openings'] if i in o.get('rooms', []) and o['axis'] == 'x'), None)
+            if door:
+                near = abs(door['fixed'] - r['y']) < .2
+                wall_y = iy0 if near else iy1 - .6
+                for a, b in ((ix0, door['from'] - .14), (door['to'] + .14, ix1)):
+                    rect = (a, wall_y, min(b, a + 1.2), wall_y + .6)
+                    if b - a >= .8 and free(rect, r, tall=True):
+                        soft('Wardrobe', rect[0], rect[1], .0, rect[2] - rect[0], .6, 2.25, F['oak'], .006)
+                        n = 2 if rect[2] - rect[0] < 1.0 else 3
+                        gy = rect[3] if near else rect[1] - .002
+                        for j in range(1, n):
+                            xs = rect[0] + (rect[2] - rect[0]) * j / n
+                            box('Wardrobe joint', xs - .002, gy, .04, .004, .002, 2.17, M['frame'], PROPS)
+                        claim(rect)
+                        break
+
+        elif t == 'bath':
+            wall_tiles(r)
+            for f in spec['fixtures']:
+                if f['name'] == 'bath-vanity' and r['x'] <= f['x'] <= r['x'] + r['w'] and r['y'] <= f['y'] <= r['y'] + r['d']:
+                    mirror_over(f, r)
+
+        elif t == 'hall':
+            if rw > rd:
+                box('Runner', ix0 + .6, iy0 + rd / 2 - .4, .0, rw - 1.2, .8, .01, F['rug'], PROPS)
+            else:
+                box('Runner', ix0 + rw / 2 - .4, iy0 + .7, .0, .8, rd - 1.3, .01, F['rug'], PROPS)
+
+    # ------------------------------------------------------------ exterior: potted plants flanking the entrance
+    entrance = next(o for o in p['openings'] if o['kind'] == 'entrance')
+    mid = (entrance['from'] + entrance['to']) / 2
+    for sx in (mid - 1.25, mid + 1.25):
+        got = model('potted_plant_01', sx, -.62, -.27, group=DECOR, max_tris=26000, tex=512, check=False)
+        if got:
+            r = got[1]
+            COLLIDERS.append((r[0], r[1], r[2] - r[0], r[3] - r[1]))

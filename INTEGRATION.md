@@ -85,3 +85,38 @@ The complete `--blender` integration passed on Windows with Node.js 22.22.3, Chr
 The narrow 10 × 11 m request selected a new 96 m² house with hash `b711fc7ed6793848af6aa39a2238871b6f7a56064176a1801f4865f9d173d152`. The results stayed in technical 3D while the backend returned `generation_required`. Blender took 12,965 ms at the smoke-test settings of a 320-pixel atlas and two samples. After registration, retrying the same offer loaded the verified model, roof, and illumination. The browser displayed [the cutaway](evidence/fresh-96-website-cutaway.jpg) and accepted WASD movement through the entrance. The generated fixture documents the response shape. Live requests may generate different valid geometry, so the test follows the selected hash through rendering and resolution.
 
 An altered roof digest prevented the viewer from presenting a frame. The 96 and 160 m² offline packs loaded with zero HTTP requests. The staged pitch reached all three stops and displayed the 2D plan with zero viewer requests. These checks ran on loopback with the current viewer build supplied by the 3D Engine checkout.
+
+## Photoreal PBR bundle (branch `codex/irge-photorealism`)
+
+`export_pbr.py` is a second exporter for the same `irge.house-spec/1` input and the same three `irge.house-assets/1` files. The legacy `export.py`, the reference bundles in `examples/` and their approved digests are unchanged and remain the fallback. The geometry hash does not change: every wall, opening, floor and roof box is exported from the HouseSpec exactly as before, and furniture is added around it.
+
+What differs inside the files:
+
+* Materials are glTF metallic-roughness sets on `TEXCOORD_0`, tiled at real-world size (CC0 scans, see [ASSET-SOURCES.md](ASSET-SOURCES.md)). Images are `EXT_texture_webp`, which the stock `GLTFLoader` decodes.
+* `illumination.png` holds baked light only: Cycles diffuse direct + indirect without the colour pass, on `TEXCOORD_1`, sRGB-encoded with a linear scale. Materials and light no longer share one atlas, so surface detail does not depend on atlas resolution and nothing is lit twice.
+* `furnish.py` places furniture from room types, doors, windows and fixtures, so the same rules dress 96, 118 and 160 m². CC0 models are only rotated and translated, never scaled. A piece is skipped if it would enter a door zone, a navigation spawn pose, a fixture or another piece. Standing furniture is exported as `irgeCollider` boxes.
+
+Backward-compatible glTF node extras added to the table above (the viewer only switches paths when they are present):
+
+| Blender custom property exported to a glTF node | Viewer behavior |
+| --- | --- |
+| `irgeSurface: "lightmap"` and `irgeLightmapScale: <number>` | Keeps the node's PBR materials and applies `illumination.png` as `lightMap` on UV channel 1 with intensity `scale·π`. The ambient (diffuse) part of the environment is removed from these materials so baked light is not counted twice; the environment still supplies reflections. Requires `TEXCOORD_1`, otherwise the viewer fails closed. Switches tone mapping to AgX with interior/exterior exposure adaptation. |
+| `irgeRole: "sky"` and `irgeSkyScale: <number>` | A hidden triangle that carries the CC0 sky as an LDR equirectangular image inside `baked.glb` (the API serves only three files). Used as background and environment. |
+| untagged meshes in a lightmapped bundle | Small or dense props (plants, decor, curtains, mirrors). They are lit by per-room reflection probes that the viewer captures once at load from the baked rooms, so they match the bake without a lightmap. |
+
+Factory: `IRGE_FACTORY_ENGINE=pbr` runs `export_pbr.py` (default atlas 2048, 1024 samples; `IRGE_FACTORY_ATLAS`, `IRGE_FACTORY_SAMPLES`, `IRGE_FACTORY_TIMEOUT_MIN`, `IRGE_BLENDER` override). Without it the factory runs the legacy exporter exactly as before. `node fetch-assets.cjs` downloads the CC0 sources with MD5 checks first. `node stage-assets.cjs ../IRGE-backend <asset root> <bundle>...` stages built bundles as `house-<full hash>` directories with manifests written by the backend's own `createManifest`. The backend prefers approved historical directories, so serve a staging root that contains only the full-hash directories when testing replacements for the reference hashes.
+
+```sh
+node fetch-assets.cjs
+IRGE_SPEC=examples/house-1441ca686a85/house-spec.json IRGE_OUT=build/pbr-118 blender -b --factory-startup --python-exit-code 1 -P export_pbr.py
+cp examples/house-1441ca686a85/house-spec.json build/pbr-118/
+node package-viewer.cjs factory build/pbr-118 build/photoreal/irge-118-photoreal.html
+node photo-qa.cjs build/photoreal/irge-118-photoreal.html build/photoreal/after after
+IRGE_QA_GPU=1 node browser-qa.cjs build/photoreal/irge-118-photoreal.html build/photoreal/qa-after after
+node stage-assets.cjs ../IRGE-backend build/staging-assets build/pbr-96 build/pbr-118 build/pbr-160
+IRGE_ASSET_ROOT=build/staging-assets IRGE_QA_GPU=1 node browser-integration.cjs ../IRGE ../IRGE-backend
+IRGE_FACTORY_ENGINE=pbr IRGE_QA_GPU=1 node browser-integration.cjs ../IRGE ../IRGE-backend --blender
+node record-tour.cjs build/photoreal/irge-118-photoreal.html build/photoreal/recording
+```
+
+`IRGE_QA_GPU=1` runs the same browser checks on the hardware GPU. SwiftShader cannot render the PBR scene fast enough to finish the timed guided walk; the legacy bundle with the new viewer still passes on SwiftShader.

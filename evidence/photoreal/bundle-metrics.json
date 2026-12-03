@@ -1,0 +1,70 @@
+{
+ "96": {
+  "bakedGlbMB": 22.0,
+  "roofGlbMB": 1.45,
+  "illuminationMB": 2.02,
+  "images": 85,
+  "textureMemoryMB": 453.6,
+  "probeMemoryMB": 12.0,
+  "bakeS": 120.7,
+  "totalBuildS": 156.3,
+  "atlas": 2048,
+  "samples": 1024,
+  "colliders": 9,
+  "faces": {
+   "shell": 825,
+   "cover": 11,
+   "site": 75,
+   "props": 36492,
+   "decor": 126105
+  },
+  "device": "OPTIX"
+ },
+ "118": {
+  "bakedGlbMB": 29.1,
+  "roofGlbMB": 1.45,
+  "illuminationMB": 1.82,
+  "images": 105,
+  "textureMemoryMB": 512.1,
+  "probeMemoryMB": 13.5,
+  "bakeS": 64.8,
+  "totalBuildS": 108.8,
+  "atlas": 2048,
+  "samples": 1024,
+  "colliders": 22,
+  "faces": {
+   "shell": 953,
+   "cover": 11,
+   "site": 75,
+   "props": 95286,
+   "decor": 204145
+  },
+  "device": "OPTIX"
+ },
+ "160": {
+  "bakedGlbMB": 26.1,
+  "roofGlbMB": 1.47,
+  "illuminationMB": 1.96,
+  "images": 99,
+  "textureMemoryMB": 492.1,
+  "probeMemoryMB": 15.0,
+  "bakeS": 91.6,
+  "totalBuildS": 130.2,
+  "atlas": 2048,
+  "samples": 1024,
+  "colliders": 17,
+  "faces": {
+   "shell": 1081,
+   "cover": 11,
+   "site": 75,
+   "props": 53990,
+   "decor": 177165
+  },
+  "device": "OPTIX"
+ },
+ "legacy118": {
+  "bakedGlbMB": 4.8,
+  "roofGlbMB": 0.0,
+  "illuminationMB": 0.76
+ }
+}

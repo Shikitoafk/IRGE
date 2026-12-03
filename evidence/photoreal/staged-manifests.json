@@ -1,0 +1,62 @@
+[
+  {
+    "area": 96,
+    "bytes": {
+      "baked.glb": 22003604,
+      "roof.glb": 1454436,
+      "illumination.png": 2018085
+    },
+    "manifest": {
+      "schema": "irge.house-assets/1",
+      "houseSpecSchema": "irge.house-spec/1",
+      "geometryVersion": "irge-pano-geometry-v1",
+      "geometryHash": "a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b",
+      "specSha256": "7df0429aca94b1cbc4e61e32e5e1687d5205f6ded89cbbe5823a076a369783d5",
+      "files": {
+        "baked.glb": "c7ee2b084542fe8808c764833b1660347af5802d11a4ab6a2cf1a53d95f7b191",
+        "roof.glb": "bc2908b0eb270ad6d97eac746852128e8cbedc2ca0bd1c1020b1da116d7a5b4e",
+        "illumination.png": "0ed14028fe14311987f06e21536f7521645d691b0e8ddbc471cf4eb48adce27f"
+      }
+    }
+  },
+  {
+    "area": 118,
+    "bytes": {
+      "baked.glb": 29050956,
+      "roof.glb": 1454444,
+      "illumination.png": 1818042
+    },
+    "manifest": {
+      "schema": "irge.house-assets/1",
+      "houseSpecSchema": "irge.house-spec/1",
+      "geometryVersion": "irge-pano-geometry-v1",
+      "geometryHash": "1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
+      "specSha256": "b5937bdb32605586644616bc9fc505e734ca07463b28c5576d6b1edc6a58518e",
+      "files": {
+        "baked.glb": "4775eede9450d7facb1d6254ddea06e482ee40e6588f35ce5400cfa31135da09",
+        "roof.glb": "146788a838f0eeb2320727cd63b357efba153e5ca2cf4bd6d1b69fa3da9e3489",
+        "illumination.png": "363d9da195e44d75aa4daf84e98b448f5dea1e3d2101655d05cf826d3c46b713"
+      }
+    }
+  },
+  {
+    "area": 160,
+    "bytes": {
+      "baked.glb": 26084796,
+      "roof.glb": 1465220,
+      "illumination.png": 1959899
+    },
+    "manifest": {
+      "schema": "irge.house-assets/1",
+      "houseSpecSchema": "irge.house-spec/1",
+      "geometryVersion": "irge-pano-geometry-v1",
+      "geometryHash": "f37d6196a4b629cdfe67f1b57b6822eb08743b3f0767465144fb0e75745f95a5",
+      "specSha256": "7a616fbd80c1e4b96682089df31ebdaf03d38fa770de4cb87904fda6feea0eb5",
+      "files": {
+        "baked.glb": "b4d4cd43892de90a46e7b0102c5be7daf42594ea0ee4fdf9fb70841decf44138",
+        "roof.glb": "e905e51a6c8b7f4d0ddaffe1cc51fcc7fd54efcf23c8a39a19e174d1798db1b6",
+        "illumination.png": "8c8dc92e59cabd0859c8a14ef40caf62c04098172395a2ef32e0e4c5a3956ce6"
+      }
+    }
+  }
+]
