@@ -126,6 +126,8 @@ const responseFor=(page,pathname)=>page.waitForResponse(res=>
 
 async function submitOffer(page,origin,area,bed,limits) {
   await page.goto(origin);
+  // The 22b9c9d frontend opens on a landing page; its intake sits behind «Ответить на вопросы».
+  if(!await page.locator('#describeOpen').isVisible()&&await page.locator('#guidedBrief').isVisible()) await page.locator('#guidedBrief').click();
   await page.locator('#describeOpen').click();
   await page.locator('#houseDescription').fill(`Нас четверо, ${area} м², ${bed} спальни, 2 санузла, без котельной.`);
   if(limits) {

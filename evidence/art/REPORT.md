@@ -47,15 +47,18 @@ The viewer, backend, frontend, catalogue and floor-plan generator were not chang
      * downlights halved to 20;
      * indirect clamp 8;
      * a +0.85-stop exposure gain stored in `irgeLightmapScale`, so the frozen viewers need no change.
-   * Mean luminance L / 95th percentile (8-bit) of the shots:
+   * Mean / 95th percentile of 8-bit luma (Rec. 601) over each shot. `bc79112` is the b5 render, `art-final` the `after-118` shots:
 
-     | View | bc79112-era (b12) | art-final | Lab reference |
-     | --- | --- | --- | --- |
-     | Living | 115 / 148 | 145 / 182 | 131 / 206 |
-     | Bedroom | 127 / 148 | 158 / 187 | 188 / 255 |
-     | Kitchen | 121 / 152 | 150 / 187 | 165 / 249 |
+     | View | bc79112 | eac9236 | art-final | Lab reference |
+     | --- | --- | --- | --- | --- |
+     | Living | 112 / 149 | 123 / 159 | 149 / 185 | 136 / 210 |
+     | Bedroom | 119 / 141 | 129 / 149 | 161 / 188 | 193 / 255 |
+     | Kitchen | 119 / 152 | 128 / 167 | 154 / 190 | 171 / 253 |
+     | Bathroom | 182 / 198 | 183 / 201 | 209 / 223 | 216 / 249 |
+     | Front | 150 / 255 | 149 / 255 | 172 / 255 | 169 / 247 |
+     | Aerial | 100 / 169 | 113 / 165 | 126 / 173 | 118 / 198 |
 
-     Bathroom (207 vs 208), front (169 vs 166) and aerial (121 vs 112) now sit close to the lab. Highlights stay below the lab reference, which clips.
+     Interiors gain 27–42 levels of mean luma over `bc79112`. Highlights (p95) stay 25–67 levels below the lab reference, which clips; front and aerial are at or slightly above it.
 3. **Exterior.**
    * New: an entrance canopy with its own downlight, two wall lanterns, gutters and downpipes along the eaves, and a cast-concrete landing and step in place of the paver grid.
    * The plot fence and planting beds came in with `bc79112`.
@@ -90,7 +93,7 @@ The viewer, backend, frontend, catalogue and floor-plan generator were not chang
    | 118 m² | 323 s | 515 s (measured while another bake was running) |
    | 160 m² | 207 s | 266 s |
 
-   In the 96 and 160 plans, curtain panels are left out where furniture stands in front of the window: 96 rooms 2, 5 and 7; 160 rooms 5, 7 and 8.
+   Curtain panels are left out where furniture stands in front of the window: 3 panels in the 96 plan (rooms 2, 5 and 7, one each) and 8 in the 160 plan (two each in rooms 5, 7, 8 and 9).
 
 ### Defect found by the factory test, and fixed
 
@@ -111,7 +114,7 @@ After the fix, the same spec packs at 1 px (spread 0.99) and bakes lit (mean 40/
 
 ## Tests
 
-Final code. Intel UHD (ANGLE D3D11), system Chrome, Blender 4.3.2.
+Intel UHD (ANGLE D3D11), system Chrome, Blender 4.3.2. The four bundles and the runs above the factory row were made before the last packing fix in `export_pbr.py`. That fix only acts when the first packing attempt fails, which happens at small atlases, so full-size output does not change: a full-size 96 m² rebuild on the committed code packs at 4 px on the first attempt with the same 76,294 faces, and its lightmap matches the shipped one (mean 64.29 in both, largest per-pixel difference 3/255 from render noise, lightmap scale equal to six significant digits).
 
 | Test | Result |
 | --- | --- |
@@ -120,18 +123,19 @@ Final code. Intel UHD (ANGLE D3D11), system Chrome, Blender 4.3.2.
 | Legacy compatibility (old 118 bundle in this viewer, GPU) | 8/8 frames byte-identical to the `eac9236` baseline; packaged legacy HTML byte-identical |
 | `browser-qa` GPU, 118 | pass. Ready in 7.5 s at 1280 px and 4.1 s at 390 px; 0 network requests, 0 errors |
 | `photo-qa` 96 / 118 / 160 / 118-light | first frame 3.8 / 3.4 / 4.3 / 3.0 s; walk 114 / 91 / 107 / 116 fps; 42 / 61 / 44 / 61 draw calls; no errors |
-| Staged integration, this branch's bundles against `../IRGE` (`45199bd`) and `../IRGE-backend` | exit 0. First frame 3.7 / 1.8 / 2.8 s through the UI and 2.9 / 2.8 / 2.6 s through the API (96 / 118 / 160). A corrupt digest fails closed; the pitch makes zero viewer requests; offline packs OK |
+| Staged integration, this branch's bundles against `../IRGE` (`45199bd`) and `../IRGE-backend`, final harness | exit 0. First frame 2.5 / 2.2 / 2.0 s through the UI and 1.5 / 1.8 / 1.6 s through the API (96 / 118 / 160). A corrupt digest fails closed; the pitch makes zero viewer requests; offline packs OK |
+| Same, with the light-profile 118 bundle staged in place of the full one | exit 0. 118 m² first frame 1.1 s (UI) and 0.8 s (API); 96 and 160 as above |
 | Factory fresh build (`IRGE_FACTORY_ENGINE=pbr`, `--blender`) | exit 0. Fresh 96 m² variant built in 47.6 s, lit lightmap; same-offer retry opened verified assets; WASD crossed the entrance; all API, UI, digest, pitch and offline checks pass |
 | Frozen viewer `22b9c9d` renders the final 118 bundle | `package-viewer.cjs` from `../IRGE-pbr-integration` + `photo-qa`: first frame 3.4 s, walk 95 fps, no errors |
-| Integration harness against the frozen frontend `22b9c9d` | does not reach the house: the harness opens the intake through `#describeOpen`, which is in that page's DOM but hidden on first load, so Playwright times out before any asset is requested. This is a mismatch between the harness and that UI, not a bundle failure. The frozen checkout was not modified to make it pass |
+| Staged integration against the frozen frontend `22b9c9d` (`../IRGE-pbr-integration`, read-only) | partial. That page opens on a landing screen with the intake behind «Ответить на вопросы»; the harness now opens it from there when the intake is hidden. 96 m²: every UI and API check passes (first frame 7.9 s UI, 2.9 s API). 118 m²: match, resolve, three verified downloads, cutaway, walk, room selection and same-plan 2D pass; the next, UI-only check (choosing another plan variant must call `/api/houses/resolve`) gets no request from this frontend within 20 s, and the harness stops there, so 160 m² is not reached. The frozen checkout was not modified |
 
 ## Known limits
 
 * Not photographic (see the verdict at the top).
-* Highlights and window bloom are weaker than the lab reference: bedroom and kitchen p95 is about 187, against 249–255.
+* Highlights and window bloom are weaker than the lab reference: bedroom and kitchen p95 is 188–190, against 253–255.
 * The light profile visibly softens close-up textures.
 * KTX2 was not run.
-* Curtains are left out in five rooms of the 96 and 160 plans.
+* 11 curtain panels are left out: 96 rooms 2, 5 and 7; 160 rooms 5, 7, 8 and 9.
 * The 118 build time was measured under contention.
 
 ## Fallbacks
