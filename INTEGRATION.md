@@ -1,6 +1,6 @@
 # IRGE 3D viewer integration
 
-The viewer workstream is on `codex/irge-3d-viewer` in this isolated checkout. The governing backend references are [the integration guide](../IRGE-backend/docs/backend-house-pipeline.md) and [the JSON Schema](../IRGE-backend/house-spec.schema.json) at `87304cc`. The viewer uses these versions and requires no change to either contract.
+The viewer workstream is on `codex/irge-3d-viewer` in this isolated checkout. It targets frozen backend commit `87304ccfe31e599b21ed7fe450e45cae627de535` and the published [`irge.house-spec/1` JSON Schema](https://github.com/Shikitoafk/IRGE/blob/87304ccfe31e599b21ed7fe450e45cae627de535/house-spec.schema.json). The [handoff guide](https://github.com/Shikitoafk/IRGE/blob/427ca5d9c253f2997b2aebca4d7c5c28d6daa4f1/docs/backend-integration-handoff.md) and [captured API examples](https://github.com/Shikitoafk/IRGE/tree/427ca5d9c253f2997b2aebca4d7c5c28d6daa4f1/docs/backend-api-examples) document the same backend. Use the local Node service for match, resolve, and asset requests while Vercel API routes are unavailable.
 
 ## Selected result to viewer
 
@@ -29,7 +29,7 @@ live.destroy();        // on plan change or when leaving results
 
 The child checks parent window identity, same origin, `irge-pano-geometry-v1`, the exact `irge.house-spec/1` hash, and that all wall bounds derive from the selected plan. It fetches the three published URLs in parallel and checks length and SHA-256 before decoding. An iframe that never becomes ready or reports a failed state is removed by the host. A lost WebGL context can recover locally within five seconds before the host falls back.
 
-The site and this viewer remain separate workstreams. The static 118 m² integration can use the new `irge-118.html` directly at its existing path. Its parent mode and status messages are compatible. The dynamic adapter is a separate file and requires the frontend owner to wire the selection lifecycle and serve the two viewer files alongside the API. The stable pitch is independent of both paths.
+The current frontend integration checkout wires the selection lifecycle to the dynamic adapter. The local browser suite serves that checkout and stages the current 3D Engine build at its viewer URLs. The static 118 m² demo uses `irge-118.html` at its existing path and shares the same parent mode and status interface. The stable pitch is independent of both paths.
 
 ## Graphics handoff
 
@@ -60,7 +60,7 @@ node browser-qa.cjs build/viewer/irge-118.html evidence after
 node browser-integration.cjs ../IRGE ../IRGE-backend "/path/to/IRGE - 3D лаборатория.html"
 ```
 
-The browser integration test serves the real frontend checkout and real backend API through a disposable staging server. It overlays the packaged viewer in memory. It writes only to this checkout and does not publish a deployment. No Blender runs are needed for these tests.
+The browser integration test serves the real frontend checkout and real backend API through a local staging server and uses a fresh SQLite database for each run. It stages the packaged viewer without writing into the frontend or backend checkouts. Use `IRGE_API_EXAMPLES` to point to `docs/backend-api-examples` in the documentation checkout for comparisons to the published reference responses. For the full fresh-build test, put Blender 4.3 on `PATH`, set `IRGE_FACTORY_ROOT` to the unpacked original archive, and add `--blender` to the browser integration command. The test runs the original worker and backend registration in an isolated copy of the asset store.
 
 ## December 3, 2026 verification
 
@@ -76,4 +76,12 @@ Each browser session verified real WASD movement into the entrance, collision ag
 
 The original and updated 118 m² files were also exercised with HTTP blocked. Browser readiness measured from navigation was 1,558 ms original and 2,073 ms updated at 1280 px, then 809 ms original and 645 ms updated at 390 px. These are individual observations, with the first desktop load including browser warm-up. The updated offline viewer passed four-direction WASD, drag-look, the guided entry-to-living-room route, facade and sofa collision, recovery from an induced WebGL context loss, and mobile touch movement. The 96 and 160 m² offline files opened the exact geometry and living room with zero HTTP requests.
 
-[Browser screenshots](evidence/index.html) show the archived lighting and furniture, including the lower-detail factory bakes in the API-backed cases. The 118 m² before/after pairs compare viewer framing using the same underlying asset bytes. The upgraded graphics bundle and the frontend-owned production API hookup are pending. When the graphics bundle is ready, repeat the validation against its registered digests and inspect the furnished views before using it at the pitch.
+[Browser screenshots](evidence/index.html) show the archived lighting and furniture, including the lower-detail factory bakes in the API-backed cases. The 118 m² before/after pairs compare viewer framing using the same underlying asset bytes. The upgraded graphics bundle and production API deployment are pending. When the graphics bundle is ready, repeat the validation against its registered digests and inspect the furnished views before using it at the pitch.
+
+## Frozen handoff rerun on December 3, 2026
+
+The complete `--blender` integration passed on Windows with Node.js 22.22.3, Chrome 158, Blender 4.3.2, and the frozen backend. The original factory archive matched the SHA-256 in the handoff. The current frontend checkout submitted each brief through the customer form. Each existing 96, 118, and 160 m² selection matched its complete published resolve response. The browser downloaded all three verified assets per house, exercised the cutaway and living-room navigation, and retained the selected geometry in the 2D view. The separate viewer pass also checked orbit, exterior collision, the walk through the entrance, and every room button.
+
+The narrow 10 × 11 m request selected a new 96 m² house with hash `b711fc7ed6793848af6aa39a2238871b6f7a56064176a1801f4865f9d173d152`. The results stayed in technical 3D while the backend returned `generation_required`. Blender took 12,965 ms at the smoke-test settings of a 320-pixel atlas and two samples. After registration, retrying the same offer loaded the verified model, roof, and illumination. The browser displayed [the cutaway](evidence/fresh-96-website-cutaway.jpg) and accepted WASD movement through the entrance. The generated fixture documents the response shape. Live requests may generate different valid geometry, so the test follows the selected hash through rendering and resolution.
+
+An altered roof digest prevented the viewer from presenting a frame. The 96 and 160 m² offline packs loaded with zero HTTP requests. The staged pitch reached all three stops and displayed the 2D plan with zero viewer requests. These checks ran on loopback with the current viewer build supplied by the 3D Engine checkout.

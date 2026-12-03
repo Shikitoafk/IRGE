@@ -6,15 +6,20 @@ const http=require('node:http');
 const path=require('node:path');
 const {once}=require('node:events');
 const {pathToFileURL}=require('node:url');
+const exec=require('node:util').promisify(require('node:child_process').execFile);
 const {chromium}=require('playwright-core');
 const {pack}=require('./package-viewer.cjs');
 const {createNavigation}=require('./navigation.cjs');
 
-const [frontArg,backArg,offlineArg]=process.argv.slice(2);
+const args=process.argv.slice(2);
+const [frontArg,backArg,offlineArg]=args.filter(arg=>arg!=='--blender');
+const verifyFresh=args.includes('--blender');
 const frontend=path.resolve(frontArg||'../IRGE');
 const backend=path.resolve(backArg||'../IRGE-backend');
 const build=path.join(__dirname,'build');
-const evidence=path.join(__dirname,'evidence');
+const evidence=path.join(build,'handoff-evidence');
+const factory=path.resolve(process.env.IRGE_FACTORY_ROOT||__dirname);
+const fixtures=process.env.IRGE_API_EXAMPLES&&path.resolve(process.env.IRGE_API_EXAMPLES);
 const {createServer}=require(path.join(backend,'server.cjs'));
 const cases=[
   [96,2,'a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b'],
@@ -116,30 +121,175 @@ async function verifyHouse(browser,origin,area,selection) {
   } finally {await page.close();}
 }
 
-async function verifySite(browser,origin,offer) {
+const responseFor=(page,pathname)=>page.waitForResponse(res=>
+  new URL(res.url()).pathname===pathname&&res.request().method()==='POST',timeout);
+
+async function submitOffer(page,origin,area,bed,limits) {
+  await page.goto(origin);
+  await page.locator('#describeOpen').click();
+  await page.locator('#houseDescription').fill(`Нас четверо, ${area} м², ${bed} спальни, 2 санузла, без котельной.`);
+  if(limits) {
+    await page.locator('#intakeLimits summary').click();
+    await page.locator('#intakeWidth').fill(String(limits[0]));
+    await page.locator('#intakeDepth').fill(String(limits[1]));
+  }
+  const [match,first]=await Promise.all([
+    responseFor(page,'/api/plans/match'),responseFor(page,'/api/houses/resolve'),
+    page.locator('#describeForm button[type=submit]').click(),
+  ]);
+  assert.equal(match.status(),200);
+  const offer=await match.json();
+  await page.locator('#welcome').waitFor({state:'hidden'});
+  assert.deepEqual(first.request().postDataJSON(),{offerKey:offer.key,planId:offer.rows[0].id});
+  return {offer,first};
+}
+
+async function selectOffer(page,matched,find) {
+  const {offer,first}=matched;
+  const index=offer.rows.findIndex(find);
+  assert(index>=0,'Expected selectable plan');
+  const row=offer.rows[index];
+  let response=first;
+  if(index!==0) {
+    [response]=await Promise.all([
+      responseFor(page,'/api/houses/resolve'),page.locator(`#variants [data-v="${index}"]`).click(),
+    ]);
+  }
+  assert.equal(response.status(),200);
+  assert.deepEqual(response.request().postDataJSON(),{offerKey:offer.key,planId:row.id});
+  const selection=await response.json();
+  assert.equal(selection.planId,row.id);
+  assert.deepEqual(selection.houseSpec.p,row.plan);
+  return selection;
+}
+
+async function activeViewer(page,hash) {
+  await page.locator('#liveHouse[data-visible=true]').waitFor(timeout);
+  const frame=page.frames().find(f=>new URL(f.url()).pathname==='/viewer/irge.html');
+  assert(frame,'The selected result used the hosted viewer');
+  assert.equal(await frame.evaluate(()=>window.__irgeView().source),hash);
+  return frame;
+}
+
+async function verifySite(browser,origin,area,bed,hash) {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const errors=[],downloads=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('response',res=>{
+    if(res.ok()&&res.url().includes('/api/house-assets/'))downloads.push(new URL(res.url()).pathname);
+  });
+  try {
+    const matched=await submitOffer(page,origin,area,bed);
+    const selection=await selectOffer(page,matched,row=>row.id==='house-'+hash);
+    assert.equal(selection.status,'asset');
+    assert.equal(selection.geometryHash,hash);
+    if(fixtures) {
+      const frozen=JSON.parse(await fs.readFile(path.join(fixtures,`resolve-asset-${area}.json`),'utf8'));
+      assert.deepEqual(selection,frozen.response.body);
+    }
+    await page.locator('#to3d').click();
+    const active=await activeViewer(page,hash);
+    const state=()=>active.evaluate(()=>window.__irgeView());
+    assert.deepEqual(downloads.sort(),['model','roof','illumination'].map(role=>selection.asset[role].url).sort());
+    await page.locator('#toDollhouse').click();
+    await active.waitForFunction(()=>window.__irgeView().mode==='aerial'&&!window.__irgeView().roofVisible);
+    await page.locator('.result-viewer').screenshot({path:path.join(evidence,`${area}-website-cutaway.jpg`),type:'jpeg',quality:91});
+    await page.locator('#toWalk').click();
+    await active.waitForFunction(()=>window.__irgeView().mode==='walk'&&window.__irgeView().roofVisible);
+    await active.locator('#rooms-picker summary').click();
+    await active.locator('#map').getByRole('button',{name:'Гостиная',exact:true}).click();
+    assert.equal(await active.locator('#place').textContent(),'Гостиная');
+    await page.locator('#to2d').click();
+    assert.match(await page.locator('#plan').innerText(),/Гостиная/);
+    assert.equal(await page.evaluate(()=>IRGEPanoramaPlan.hash(options[selected])),hash);
+    await page.locator('#to3d').click();
+    assert.equal(await activeViewer(page,hash),active,'One renderer across result modes');
+    const firstFrame=(await state()).firstFrameMs;
+    if(area===118) {
+      const unsupported=await selectOffer(page,matched,row=>row.plan.layout!=='cross-hall');
+      assert.equal(unsupported.status,'generation_unsupported');
+      await page.locator('#liveHouse').waitFor({state:'detached'});
+      await page.waitForFunction(()=>document.getElementById('assetStatus').textContent.includes('Для этой планировки'));
+      assert.equal(await page.locator('#view').isVisible(),true);
+    }
+    assert.deepEqual(errors,[]);
+    console.log(`${area} m² real results UI: match, resolve, three downloads, cutaway, walk, room selection, same-plan 2D; ${firstFrame} ms to first frame`);
+  } finally {await page.close();}
+}
+
+async function verifyFreshFactory(browser,origin,assets,work) {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const downloads=[];
+  page.on('response',res=>{
+    if(res.ok()&&res.url().includes('/api/house-assets/'))downloads.push(new URL(res.url()).pathname);
+  });
+  try {
+    const matched=await submitOffer(page,origin,96,2,[10,11]);
+    const selection=await selectOffer(page,matched,row=>row.plan.layout==='cross-hall');
+    const hash=selection.geometryHash;
+    assert.equal(selection.status,'generation_required');
+    assert.notEqual(hash,cases[0][2]);
+    assert.equal(selection.houseSpec.hash,hash);
+    assert.equal(selection.generationRequest.geometryHash,hash);
+    assert(selection.houseSpec.p.width<=10&&selection.houseSpec.p.depth<=11);
+    if(fixtures) {
+      const frozen=JSON.parse(await fs.readFile(path.join(fixtures,'resolve-generation-required.json'),'utf8')).response.body;
+      assert.equal(selection.houseSpec.schema,frozen.houseSpec.schema);
+      assert.equal(selection.geometryVersion,frozen.geometryVersion);
+      assert.equal(selection.generationRequest.profile,frozen.generationRequest.profile);
+    }
+    await page.waitForFunction(()=>document.getElementById('assetStatus').textContent.includes('нужна подготовка'));
+    await page.locator('#to3d').click();
+    assert.equal(await page.locator('#view').isVisible(),true);
+    assert.equal(await page.locator('#liveHouse').count(),0);
+    assert.deepEqual(downloads,[]);
+
+    const env={...process.env,IRGE_FACTORY_ROOT:factory,IRGE_FACTORY_DIR:assets,IRGE_HOUSE_ASSETS_DIR:assets,
+      IRGE_FACTORY_ATLAS:'320',IRGE_FACTORY_SAMPLES:'2'};
+    const run=async (program,...params)=>JSON.parse((await exec(process.execPath,[program,...params],
+      {cwd:factory,env,timeout:15*60*1000})).stdout);
+    const bridge=path.join(backend,'house-factory.cjs');
+    const request=path.join(work,'selection.json');
+    await fs.writeFile(request,JSON.stringify(selection));
+    const job=await run(bridge,'enqueue-spec',request);
+    assert.deepEqual(job,{id:'house-'+hash,state:'queued'});
+    const [built]=await run(path.join(factory,'factory.cjs'),'work','1');
+    assert.equal(built?.error,null,built?.id);
+    assert.equal(built.id,job.id);
+    const manifest=await run(bridge,'register',hash);
+    assert.equal(manifest.geometryHash,hash);
+    const [response]=await Promise.all([
+      responseFor(page,'/api/houses/resolve'),page.locator('#assetRetry').click(),
+    ]);
+    const resolved=await response.json();
+    assert.equal(resolved.status,'asset');
+    assert.equal(resolved.geometryHash,hash);
+    assert.deepEqual(resolved.houseSpec,selection.houseSpec);
+    const active=await activeViewer(page,hash);
+    const descriptors=['model','roof','illumination'].map(role=>resolved.asset[role]);
+    for(const {url,sha256} of descriptors) assert.equal(manifest.files[path.basename(url)],sha256);
+    assert.deepEqual(downloads.sort(),descriptors.map(file=>file.url).sort());
+    await page.locator('#toDollhouse').click();
+    await active.waitForFunction(()=>window.__irgeView().mode==='aerial'&&!window.__irgeView().roofVisible);
+    await page.locator('.result-viewer').screenshot({path:path.join(evidence,'fresh-96-website-cutaway.jpg'),type:'jpeg',quality:91});
+    await page.locator('#toWalk').click();
+    await active.waitForFunction(()=>window.__irgeView().mode==='walk'&&window.__irgeView().roofVisible);
+    const canvas=active.locator('#screen');
+    await canvas.scrollIntoViewIfNeeded();
+    await canvas.focus();
+    await page.keyboard.down('KeyW');
+    try {await active.waitForFunction(()=>window.__irgeView().room===0,null,timeout);}
+    finally {await page.keyboard.up('KeyW');}
+    console.log(`Fresh 96 m² (${hash}): Blender ${built.render.renderMs} ms; same-offer retry opened verified assets and WASD crossed the entrance`);
+  } finally {await page.close();}
+}
+
+async function verifyPitch(browser,origin) {
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[],frames=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',req=>{if(req.url().includes('/viewer/'))frames.push(req.url());});
   try {
-    await page.goto(origin+'/?demo=118&view=3d');
-    const exact=offer.rows.findIndex(row=>row.id==='house-'+cases[1][2]);
-    await page.evaluate(({offer,exact})=>{applyMatch(offer,exact);}, {offer,exact});
-    await page.locator('#to3d').click();
-    await page.locator('#liveHouse[data-visible=true]').waitFor(timeout);
-    const active=page.frames().find(f=>f.url().includes('irge-118.html'));
-    assert(await active.evaluate(()=>window.__irgeView().source)===cases[1][2]);
-    await page.locator('#toDollhouse').click();
-    await active.waitForFunction(()=>window.__irgeView().mode==='aerial'&&!window.__irgeView().roofVisible);
-    await page.locator('.result-viewer').screenshot({path:path.join(evidence,'118-website-cutaway.jpg'),type:'jpeg',quality:91});
-    await page.locator('#toWalk').click();
-    await active.waitForFunction(()=>window.__irgeView().mode==='walk'&&window.__irgeView().roofVisible);
-    await page.locator('#to2d').click();
-    assert.match(await page.locator('#plan').innerText(),/Гостиная/);
-    await page.evaluate(()=>{options=[generateCross({area:118,bed:3,bath:2,utility:false},9)];choose(0);});
-    await page.locator('#liveHouse').waitFor({state:'detached'});
-
-    frames.length=0;
     await page.goto(origin+'/?demo=118&pitch=1');
     await page.locator('#tourSceneSource[data-source=geometry-render]').waitFor(timeout);
     await page.getByRole('button',{name:'Зайти внутрь',exact:true}).click();
@@ -148,7 +298,7 @@ async function verifySite(browser,origin,offer) {
     assert.match(await page.locator('#plan').innerText(),/Гостиная/);
     assert.deepEqual(frames,[]);
     assert.deepEqual(errors,[]);
-    console.log('Frontend checkout: exact 118 m² receives replacement viewer; modes and 2D work; different plan clears view; no viewer in pitch');
+    console.log('Staged pitch: three stops and 2D plan, zero viewer requests');
   } finally {await page.close();}
 }
 
@@ -179,7 +329,9 @@ async function main() {
   if(offlineArg) await pack('html',offlineArg,reference);
   else await fs.access(reference);
   const db=await fs.mkdtemp(path.join(build,'api-qa-'));
-  const api=createServer(path.join(db,'offers.sqlite'),{houseAssetsDir:path.join(__dirname,'examples')});
+  const assets=verifyFresh?path.join(db,'assets'):path.join(__dirname,'examples');
+  if(verifyFresh) await fs.cp(path.join(factory,'examples'),assets,{recursive:true});
+  const api=createServer(path.join(db,'offers.sqlite'),{houseAssetsDir:assets});
   const payloads=new Map();
   const server=http.createServer(async(req,res)=>{
     const {pathname}=new URL(req.url,'http://127.0.0.1');
@@ -194,8 +346,9 @@ async function main() {
     if(![hosted,reference,hostAdapter].includes(served)&&!served.startsWith(frontend+path.sep)) {res.writeHead(404).end();return;}
     try {
       const body=await fs.readFile(served);
-      res.writeHead(200,{'content-type':types[path.extname(served)]||'application/octet-stream','content-length':body.length});
-      res.end(req.method==='HEAD'?undefined:body);
+      const content=pathname==='/'?Buffer.from(body.toString('utf8').replace('<html lang="ru">','<html lang="ru" data-plan-server="enabled">')):body;
+      res.writeHead(200,{'content-type':types[path.extname(served)]||'application/octet-stream','content-length':content.length});
+      res.end(req.method==='HEAD'?undefined:content);
     } catch {res.writeHead(404).end();}
   });
   server.listen(0,'127.0.0.1');
@@ -205,8 +358,9 @@ async function main() {
   try {
     browser=await chromium.launch({executablePath:process.env.IRGE_CHROME||undefined,
       args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-networking']});
-    let referenceOffer;
+    if(verifyFresh) await verifyFreshFactory(browser,origin,assets,db);
     for(const [area,bed,hash] of cases) {
+      await verifySite(browser,origin,area,bed,hash);
       const offer=await post(origin,'/api/plans/match',{brief:{area,bed,bath:2,utility:false},
         options:{width:15,depth:15},requestId:`viewer-browser-${area}`});
       const row=offer.rows.find(row=>row.id==='house-'+hash);
@@ -218,7 +372,6 @@ async function main() {
       payloads.set(`/__qa/${area}`,{hash,selection});
       await verifyHouse(browser,origin,area,selection);
       if(area===118) {
-        referenceOffer=offer;
         const bad=structuredClone(selection);
         bad.asset.roof.sha256='a'.repeat(64);
         payloads.set('/__qa/bad',{hash,selection:bad});
@@ -230,7 +383,7 @@ async function main() {
     assert.equal(await bad.locator('iframe').count(),0);
     await bad.close();
     console.log('Corrupt asset digest: viewer fails closed before rendering');
-    await verifySite(browser,origin,referenceOffer);
+    await verifyPitch(browser,origin);
     for(const [area,,hash] of cases.filter(([area])=>area!==118)) await verifyOfflineFactory(browser,area,hash);
   } finally {
     await browser?.close();
