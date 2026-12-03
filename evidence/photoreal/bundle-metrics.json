@@ -1,22 +1,22 @@
 {
  "96": {
-  "bakedGlbMB": 22.0,
+  "bakedGlbMB": 23.5,
   "roofGlbMB": 1.45,
-  "illuminationMB": 2.02,
-  "images": 85,
-  "textureMemoryMB": 453.6,
+  "illuminationMB": 1.96,
+  "images": 90,
+  "textureMemoryMB": 468.1,
   "probeMemoryMB": 12.0,
-  "bakeS": 120.7,
-  "totalBuildS": 156.3,
+  "bakeS": 107.2,
+  "totalBuildS": 145.9,
   "atlas": 2048,
   "samples": 1024,
-  "colliders": 9,
+  "colliders": 13,
   "faces": {
    "shell": 825,
    "cover": 11,
    "site": 75,
-   "props": 36492,
-   "decor": 126105
+   "props": 42942,
+   "decor": 133457
   },
   "device": "OPTIX"
  },
@@ -42,23 +42,23 @@
   "device": "OPTIX"
  },
  "160": {
-  "bakedGlbMB": 26.1,
+  "bakedGlbMB": 27.2,
   "roofGlbMB": 1.47,
-  "illuminationMB": 1.96,
+  "illuminationMB": 1.82,
   "images": 99,
   "textureMemoryMB": 492.1,
   "probeMemoryMB": 15.0,
-  "bakeS": 91.6,
-  "totalBuildS": 130.2,
+  "bakeS": 75.6,
+  "totalBuildS": 115.6,
   "atlas": 2048,
   "samples": 1024,
-  "colliders": 17,
+  "colliders": 25,
   "faces": {
    "shell": 1081,
    "cover": 11,
    "site": 75,
-   "props": 53990,
-   "decor": 177165
+   "props": 65258,
+   "decor": 198177
   },
   "device": "OPTIX"
  },

@@ -216,10 +216,10 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
             soft('Sofa cushion', x0 + .21, y0 + .2 + i * span + .01, .382, depth - .23, span - .02, .14, F['boucle'], .06)
             soft('Back cushion', x0 + .205, y0 + .2 + i * span + .03, .524, .19, span - .06, .34, F['boucle'], .08)
 
-    def bed(x0, yc, length, width, duvet):
+    def bed(x0, yc, length, width, duvet, head=1.05):
         """Upholstered bed, headboard on the wall at x0, length along +x."""
         y0 = yc - width / 2
-        soft('Bed headboard', x0, y0 - .04, .0, .09, width + .08, 1.05, F['boucle'], .03)
+        soft('Bed headboard', x0, y0 - .04, .0, .09, width + .08, head, F['boucle'], .03)
         soft('Bed frame', x0 + .09, y0, .0, length - .09, width, .32, F['boucle'], .03)
         soft('Mattress', x0 + .11, y0 + .02, .32, length - .13, width - .04, .2, F['cotton'], .05)
         mat = pbr(f'Duvet {duvet[0]:.3f}', 'waffle_pique_cotton', .35, duvet, .92, normal=.9, albedo=False)
@@ -382,23 +382,67 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
                 cone('Pendant shade', cx, cy, H - .86, .2, .03, .22, M['frame'], DECOR)
 
         elif t == 'bed':
-            # Head on the west wall, length along x; nightstands either side; wardrobe beside the door.
-            width = 1.6 if rd > 3.6 else 1.4
+            # Head on a wall, nightstands either side, wardrobe beside the door. The west-wall spots come
+            # first (they furnish the reference plan); then mid-wall spots on every wall, then corners, so
+            # plans whose camera pose sits mid-room (room centre) still get a bed clear of it.
             length = 2.18
-            yc = next((iy0 + rd * fy for fy in (.58, .64, .70, .52, .76)
-                       if free((ix0, iy0 + rd * fy - width / 2 - .04, ix0 + length, iy0 + rd * fy + width / 2 + .04), r)), None)
-            if yc is not None:
-                bed(ix0, yc, length, width, duvets[beds % len(duvets)])
-                claim((ix0, yc - width / 2 - .04, ix0 + length, yc + width / 2 + .04))
-                box('Rug', ix0 + .9, yc - width / 2 - .55, .0, min(2.0, rw - 1.0), width + 1.1, .012, F['rug'], PROPS)
-                for side in (-1, 1):
-                    ny = yc + side * (width / 2 + .04 + .31)
-                    got = model('side_table_01', ix0 + .3, ny, rot=FACE['+x'], room=r, tex=512)
-                    if got and side < 0:
-                        table_lamp(ix0 + .3, ny, .551)
+            head_at = {'-x': lambda a: (ix0, a), '+x': lambda a: (ix1, a), '-y': lambda a: (a, iy0), '+y': lambda a: (a, iy1)}
+            span = lambda s: (iy0, iy1) if s in ('-x', '+x') else (ix0, ix1)
+            widths = lambda s: (1.6, 1.4) if span(s)[1] - span(s)[0] > 3.6 else (1.4,)
+
+            def spot(s, a, w):   # plan rect of the bed plus a 40 mm margin
+                m = w / 2 + .04
+                return {'-x': (ix0, a - m, ix0 + length, a + m), '+x': (ix1 - length, a - m, ix1, a + m),
+                        '-y': (a - m, iy0, a + m, iy0 + length), '+y': (a - m, iy1 - length, a + m, iy1)}[s]
+
+            sides = ('-x', '+y', '-y', '+x')
+            cands = [('-x', iy0 + rd * fy, 1.6 if rd > 3.6 else 1.4) for fy in (.58, .64, .70, .52)]
+            cands += [(s, span(s)[0] + (span(s)[1] - span(s)[0]) * fr, w)
+                      for fr in (.5, .42, .58, .34, .66) for s in sides for w in widths(s)]
+            cands += [(s, a, w) for s in sides for w in widths(s)
+                      for a in (span(s)[1] - w / 2 - .04, span(s)[0] + w / 2 + .04)]
+            choice = next((c for c in cands if free(spot(*c), r)), None)
+            if choice:
+                side, along, width = choice
+                rect = spot(*choice)
+                rot = {'-x': 0.0, '+y': -math.pi / 2, '+x': math.pi, '-y': math.pi / 2}[side]
+                hx, hy = head_at[side](along)
+                c, s_ = round(math.cos(rot)), round(math.sin(rot))
+                at = lambda u, v: (hx + u * c - v * s_, hy + u * s_ + v * c)   # bed-local (u off the head wall, v across)
+                across = side in ('-x', '+x')
+                glazed = any(abs((g['x'] + g['w'] / 2 if across else g['y'] + g['d'] / 2) - (hx if across else hy)) < .25 and
+                             (g['y'] < rect[3] and rect[1] < g['y'] + g['d'] if across else g['x'] < rect[2] and rect[0] < g['x'] + g['w'])
+                             for g in windows_of(r))
+                n = len(PROPS)
+                bed(hx, hy, length, width, duvets[beds % len(duvets)], .9 if glazed else 1.05)   # stay under a sill
+                if rot:
+                    turn = Matrix.Translation((hx, hy, 0)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Translation((-hx, -hy, 0))
+                    for o in PROPS[n:]:
+                        o.matrix_world = turn @ o.matrix_world
+                deep = (rw if across else rd) - 1.0
+                (ax, ay), (bx, by) = at(.9, -width / 2 - .55), at(.9 + min(2.0, deep), width / 2 + .55)
+                x0, y0 = max(min(ax, bx), ix0 + .02), max(min(ay, by), iy0 + .02)
+                x1, y1 = min(max(ax, bx), ix1 - .02), min(max(ay, by), iy1 - .02)
+                box('Rug', x0, y0, .0, x1 - x0, y1 - y0, .012, F['rug'], PROPS)
+                lamp = False
+                for k in (-1, 1):   # 0.55 m tables; the tighter offset (45 mm off the frame) fits 2.6 m rooms
+                    for off in (.35, .32):
+                        nx, ny = at(.3, k * (width / 2 + off))
+                        got = model('side_table_01', nx, ny, rot=FACE['+x'] + rot, room=r, tex=512)
+                        if got:
+                            break
+                    if got and not lamp:
+                        table_lamp(nx, ny, .551)
+                        lamp = True
                     elif got:
-                        model('potted_plant_04', ix0 + .3, ny, .551, group=DECOR, tex=512, check=False)
-                on_wall('hanging_picture_frame_02', ('+x', ix0), yc, 1.95, group=DECOR, tex=512)
+                        model('potted_plant_04', nx, ny, .551, group=DECOR, tex=512, check=False)
+                claim(rect)   # after the nightstands: their offsets already clear the bed
+                if not glazed:
+                    face = {'-x': ('+x', ix0), '+x': ('-x', ix1), '-y': ('+y', iy0), '+y': ('-y', iy1)}[side]
+                    on_wall('hanging_picture_frame_02', face, along, 1.95, group=DECOR, tex=512)
+                print(f'[furnish] room {i} bed: head {side} at {along:.2f}, {width} m{", under window" if glazed else ""}', flush=True)
+            else:
+                print(f'[furnish] room {i} bed: no spot clear of doors and the camera pose', flush=True)
             beds += 1
             door = next((o for o in p['openings'] if i in o.get('rooms', []) and o['axis'] == 'x'), None)
             if door:
@@ -415,6 +459,18 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
                             box('Wardrobe joint', xs - .002, gy, .04, .004, .002, 2.17, M['frame'], PROPS)
                         claim(rect)
                         break
+                else:   # narrow door wall: stand it along a side wall, front facing into the room
+                    ys = [iy0 + 1.1 + k * .3 for k in range(max(0, int((rd - 2.3) / .3)) + 1)]
+                    got = next(((x, y) for y in ys for x in (ix0, ix1 - .6) if free((x, y, x + .6, y + 1.2), r, tall=True)), None)
+                    if got:
+                        x, y = got
+                        soft('Wardrobe', x, y, .0, .6, 1.2, 2.25, F['oak'], .006)
+                        for j in (1, 2):
+                            box('Wardrobe joint', x + .6 if x == ix0 else x - .002, y + .4 * j - .002, .04, .002, .004, 2.17,
+                                M['frame'], PROPS)
+                        claim((x, y, x + .6, y + 1.2))
+                    else:
+                        print(f'[furnish] room {i} wardrobe: no clear wall', flush=True)
 
         elif t == 'bath':
             wall_tiles(r)

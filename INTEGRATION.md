@@ -94,7 +94,7 @@ What differs inside the files:
 
 * Materials are glTF metallic-roughness sets on `TEXCOORD_0`, tiled at real-world size (CC0 scans, see [ASSET-SOURCES.md](ASSET-SOURCES.md)). Images are `EXT_texture_webp`, which the stock `GLTFLoader` decodes.
 * `illumination.png` holds baked light only: Cycles diffuse direct + indirect without the colour pass, on `TEXCOORD_1`, sRGB-encoded with a linear scale. Materials and light no longer share one atlas, so surface detail does not depend on atlas resolution and nothing is lit twice.
-* `furnish.py` places furniture from room types, doors, windows and fixtures, so the same rules dress 96, 118 and 160 m². CC0 models are only rotated and translated, never scaled. A piece is skipped if it would enter a door zone, a navigation spawn pose, a fixture or another piece. Standing furniture is exported as `irgeCollider` boxes.
+* `furnish.py` places furniture from room types, doors, windows and fixtures, so the same rules dress 96, 118 and 160 m². CC0 models are only rotated and translated, never scaled. A piece is skipped if it would enter a door zone, a navigation spawn pose, a fixture or another piece. Beds try the west wall first, then mid-wall and corner spots on every wall, so plans whose spawn pose is the room centre still get one; the build log prints each bed spot and any bedroom left without a bed or wardrobe (`[furnish] room …`). Standing furniture is exported as `irgeCollider` boxes, and `node check-nav.cjs <bundle>...` replays the viewer's navigation with them: no spawn pose displaced, every street-to-room and room-to-room path clear.
 
 Backward-compatible glTF node extras added to the table above (the viewer only switches paths when they are present):
 
@@ -110,6 +110,7 @@ Factory: `IRGE_FACTORY_ENGINE=pbr` runs `export_pbr.py` (default atlas 2048, 102
 node fetch-assets.cjs
 IRGE_SPEC=examples/house-1441ca686a85/house-spec.json IRGE_OUT=build/pbr-118 blender -b --factory-startup --python-exit-code 1 -P export_pbr.py
 cp examples/house-1441ca686a85/house-spec.json build/pbr-118/
+node check-nav.cjs build/pbr-118
 node package-viewer.cjs factory build/pbr-118 build/photoreal/irge-118-photoreal.html
 node photo-qa.cjs build/photoreal/irge-118-photoreal.html build/photoreal/after after
 IRGE_QA_GPU=1 node browser-qa.cjs build/photoreal/irge-118-photoreal.html build/photoreal/qa-after after
