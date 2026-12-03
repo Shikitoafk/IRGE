@@ -2,6 +2,20 @@
 
 The viewer workstream is on `codex/irge-3d-viewer` in this isolated checkout. It targets frozen backend commit `87304ccfe31e599b21ed7fe450e45cae627de535` and the published [`irge.house-spec/1` JSON Schema](https://github.com/Shikitoafk/IRGE/blob/87304ccfe31e599b21ed7fe450e45cae627de535/house-spec.schema.json). The [handoff guide](https://github.com/Shikitoafk/IRGE/blob/427ca5d9c253f2997b2aebca4d7c5c28d6daa4f1/docs/backend-integration-handoff.md) and [captured API examples](https://github.com/Shikitoafk/IRGE/tree/427ca5d9c253f2997b2aebca4d7c5c28d6daa4f1/docs/backend-api-examples) document the same backend. Use the local Node service for match, resolve, and asset requests while Vercel API routes are unavailable.
 
+## Frozen viewer and fallback
+
+The tested runtime is pinned to [viewer commit `b49c5cd`](https://github.com/Shikitoafk/IRGE/commit/b49c5cdc6db5d599b25b5b12c2a1142f2c3d5a8a). The branch continues to carry integration documentation and tests. Rebuild the stable fallback from that commit and retain the tested fallback asset root and offline package while evaluating graphics candidates.
+
+| Component | Source |
+| --- | --- |
+| Website adapter and iframe | [`viewer-host.js`](viewer-host.js), [`template.html`](template.html), [`viewer.js`](viewer.js) |
+| Geometry and asset guard | [`contract.cjs`](contract.cjs), [`engine/`](engine/) |
+| Walking, room and door logic | [`navigation.cjs`](navigation.cjs), [`route.cjs`](route.cjs) |
+| Hosted and offline packaging | [`package-viewer.cjs`](package-viewer.cjs), [`package.json`](package.json), [`package-lock.json`](package-lock.json), [`three-LICENSE.txt`](three-LICENSE.txt) |
+| Test data and browser checks | [`examples/`](examples/), [`test-viewer.cjs`](test-viewer.cjs), [`browser-integration.cjs`](browser-integration.cjs), [`test-asset-compatibility.cjs`](test-asset-compatibility.cjs) |
+
+If a graphics candidate fails review, continue serving the verified fallback asset root and the frozen viewer packages. The website also retains its technical plan and 3D for a result whose detailed assets are unavailable. Treat the original `/?demo=118&pitch=1` deployment and its offline pitch as separate release paths.
+
 ## Selected result to viewer
 
 1. Match with `POST /api/plans/match`. Preserve the offer key and selected row ID. The selected row's `plan` remains the source for 2D, technical 3D, and engineer export.
@@ -43,21 +57,37 @@ Furniture and material changes can use the existing baked path unchanged. For a 
 | `irgeCollider: true` | Hides the tagged mesh or group and adds its horizontal bounds to navigation when it intersects walking height. Supply conservative metre-scale boxes for blocking props, without covering doorways. The HouseSpec wall and fixed-fixture collisions still apply. Any valid tagged collider set supersedes the historical sofa and bed collision estimates. |
 | `irgeRole: "site"` or `irgeRole: "glass"` | Suppresses the corresponding viewer-generated fallback site or glazing if the model includes it. |
 
-Bundled glTF geometry and images can use the stock Three.js loader. An upgrade requiring external texture URLs, Draco, meshopt, or BasisU is outside the current offline viewer build. Coordinate a version or loader change before producing such a release artifact. Do not change the canonical plan, architectural boxes or openings to fit furniture. Use a separate graphics branch and re-register byte digests after exporting. The backend currently prefers a verified historical example over a full-hash build for the same geometry. Use a staging asset root without the historical directory when testing a replacement under that hash, or coordinate priority with Backend & AI.
+Bundled glTF geometry and images can use the stock Three.js loader. Embed textures in GLB buffer views or data URIs. Use sRGB for color and emissive textures and linear data for normal and metallic-roughness textures. The frozen hosted loader accepts each of its three served files up to 64 MiB. External textures and required Draco, meshopt or BasisU decoders require a coordinated loader change. The offline `factory` pack can embed an optional `sky.jpg`. The current shared API serves model, roof and illumination only, so verify lighting in the hosted viewer as well as the offline file.
+
+Keep the original metric shell, openings and HouseSpec canonical hash. The backend verifies each model, roof and atlas by byte length and SHA-256. New bytes require a freshly registered `house-assets.json`, even when the plan hash is unchanged. For an upgraded site or glazing, place the corresponding `irgeRole` on a node in `baked.glb`. For blocking furniture, export the full set of tagged bounds when replacing legacy estimates and exercise the door routes in the browser. Keep roof and ceiling out of the main GLB so the cutaway hides both. Use a separate graphics branch and preserve the fallback asset root. The backend gives a verified historical example priority over a full-hash build for the same geometry. Test a replacement in a separate staging asset root that omits the old short-hash directory.
+
+Before promotion, compare the candidate shell and doorway positions with the reference plan, register the exact asset bytes, and open the same offer in the hosted viewer. Walk through the entrance and interior doorways, approach walls and furnishings, open the living room, kitchen, bedroom and bathroom, then switch between exterior, cutaway and plan. Run the offline package with HTTP blocked. Recheck the frozen fallback after any integration change. The viewer binds a bundle to the selected HouseSpec and verifies its payload digests. It does not derive the wall geometry from the render mesh, so visual and dimension checks on the candidate export remain part of acceptance.
 
 ## Build and verify
 
-Use Node 22.22.3 or later with SQLite support, and a recent Chrome or Edge with WebGL2. `npm ci` installs the locked Three.js, esbuild, and Playwright test library. Set `IRGE_CHROME` to the installed Chrome or Chromium executable for the tests. Browsing the offline HTML needs no Node, Blender, or network.
+Use Node 22.22.3 or later with SQLite support, and a recent Chrome or Edge with WebGL2. The following commands use the shared repository's three branches in sibling directories. `npm ci` installs the locked Three.js, esbuild, and Playwright test library. Set `IRGE_CHROME` to the installed Chrome or Chromium executable for the tests. Browsing the offline HTML needs no Node, Blender, or network.
+
+```sh
+git clone --single-branch --branch codex/irge-3d-viewer https://github.com/Shikitoafk/IRGE.git irge-3d-viewer
+git clone --single-branch --branch codex/irge-frontend-3d https://github.com/Shikitoafk/IRGE.git irge-frontend
+git clone --single-branch --branch codex/irge-backend-ai-integration https://github.com/Shikitoafk/IRGE.git irge-backend
+git -C irge-frontend checkout --detach 45199bda35dab102e285a8dd400c4592fab248fb
+git -C irge-backend checkout --detach 87304ccfe31e599b21ed7fe450e45cae627de535
+cd irge-3d-viewer
+npm ci
+```
+
+The archived reference bundles in `examples/` provide all inputs for hosted testing and the standard offline factory packs. The public Frontend checkout provides the higher-detail offline 118 m² input. The packaging command extracts its existing asset data and embeds the pinned viewer.
 
 ```sh
 node package-viewer.cjs hosted - build/viewer/irge.html
-node package-viewer.cjs html "/path/to/IRGE - 3D лаборатория.html" build/viewer/irge-118.html
+node package-viewer.cjs html ../irge-frontend/viewer/irge-118.html build/viewer/irge-118.html
 node package-viewer.cjs factory examples/house-a4f0bbd48f16 build/viewer/irge-96.html
 node package-viewer.cjs factory examples/house-f37d6196a4b6 build/viewer/irge-160.html
 node test-viewer.cjs
-node browser-qa.cjs "/path/to/IRGE - 3D лаборатория.html" evidence before
-node browser-qa.cjs build/viewer/irge-118.html evidence after
-node browser-integration.cjs ../IRGE ../IRGE-backend "/path/to/IRGE - 3D лаборатория.html"
+node browser-qa.cjs build/viewer/irge-118.html build/fallback-qa after
+node browser-integration.cjs ../irge-frontend ../irge-backend ../irge-frontend/viewer/irge-118.html
+node test-asset-compatibility.cjs ../irge-backend
 ```
 
 The browser integration test serves the real frontend checkout and real backend API through a local staging server and uses a fresh SQLite database for each run. It stages the packaged viewer without writing into the frontend or backend checkouts. Use `IRGE_API_EXAMPLES` to point to `docs/backend-api-examples` in the documentation checkout for comparisons to the published reference responses. For the full fresh-build test, put Blender 4.3 on `PATH`, set `IRGE_FACTORY_ROOT` to the unpacked original archive, and add `--blender` to the browser integration command. The test runs the original worker and backend registration in an isolated copy of the asset store.
@@ -85,3 +115,9 @@ The complete `--blender` integration passed on Windows with Node.js 22.22.3, Chr
 The narrow 10 × 11 m request selected a new 96 m² house with hash `b711fc7ed6793848af6aa39a2238871b6f7a56064176a1801f4865f9d173d152`. The results stayed in technical 3D while the backend returned `generation_required`. Blender took 12,965 ms at the smoke-test settings of a 320-pixel atlas and two samples. After registration, retrying the same offer loaded the verified model, roof, and illumination. The browser displayed [the cutaway](evidence/fresh-96-website-cutaway.jpg) and accepted WASD movement through the entrance. The generated fixture documents the response shape. Live requests may generate different valid geometry, so the test follows the selected hash through rendering and resolution.
 
 An altered roof digest prevented the viewer from presenting a frame. The 96 and 160 m² offline packs loaded with zero HTTP requests. The staged pitch reached all three stops and displayed the 2D plan with zero viewer requests. These checks ran on loopback with the current viewer build supplied by the 3D Engine checkout.
+
+## PBR compatibility probe
+
+`test-asset-compatibility.cjs` builds a disposable mixed-material bundle from the exact 118 m² reference. It retains the shell and its accessors, adds a native glTF material with an embedded texture, and adds a hidden collider. It checks that the frozen backend accepts the staged bundle under the same plan hash and verifies the new model digest. It also checks that an external texture URL is rejected.
+
+The probe passed in Chrome 158 with WebGL2. It measured the rendered native texture, verified that the collider was invisible and stopped WASD movement, then crossed the unchanged entrance, selected a room, changed roof visibility, and opened the plan. The offline run made zero HTTP requests. This is a format and interaction test. Promotion of the actual graphics bundle still requires the candidate acceptance checks above.
