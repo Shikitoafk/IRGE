@@ -2,13 +2,13 @@
 
 // Website adapter. The caller owns selected-plan state and the technical fallback.
 window.IRGEViewerHost=Object.freeze({
-  mount(container,selection,{expectedHash,viewerUrl='/viewer/irge.html',initialMode='exterior',onStatus=()=>{}}) {
+  mount(container,selection,{expectedHash,viewerUrl='/viewer/irge.html',initialMode='exterior',onStatus=()=>{},onNavigation=()=>{},onExit=()=>{}}) {
     if(selection?.status!=='asset'||selection.geometryHash!==expectedHash||!/^[a-f0-9]{64}$/.test(expectedHash)) {
       throw new Error('The detailed scene does not match the selected plan');
     }
     const url=new URL(viewerUrl,location.href);
     if(url.origin!==location.origin||!/^https?:$/.test(url.protocol)) throw new Error('Same-origin viewer required');
-    const commands=new Set(['exterior','dollhouse','walk','plan']);
+    const commands=new Set(['exterior','dollhouse','walk','plan','fly']);
     if(!commands.has(initialMode)) throw new Error('Invalid initial 3D mode');
 
     const frame=document.createElement('iframe');
@@ -38,8 +38,13 @@ window.IRGEViewerHost=Object.freeze({
     function receive(event) {
       if(event.source!==frame.contentWindow||event.origin!==url.origin) return;
       const data=event.data;
-      if(!['irge-view-request','irge-view-status'].includes(data?.type)) return;
+      if(!['irge-view-request','irge-view-status','irge-view-navigation'].includes(data?.type)) return;
       if(data.hash!==expectedHash) {fail();return;}
+      if(data.type==='irge-view-navigation'&&state==='ready'){
+        if(data.mode==='exit')onExit();
+        else if(data.mode==='walk'){mode=data.mode;onNavigation(mode);}
+        return;
+      }
       if(data.type==='irge-view-request'&&state==='loading') {
         send({type:'irge-view-load',selection});
         send({type:'irge-view-mode',mode});

@@ -57,7 +57,7 @@
   }catch{status.textContent='Не удалось сохранить примерку. Попробуйте другое фото.';}
  };
  $('siteRemove').onclick=()=>{remove();input.focus();};
- document.addEventListener('shanyraq:reset',remove);
+ document.addEventListener('irge:project-created',remove);
  controls.forEach(e=>e.addEventListener('input',redraw));
  input.addEventListener('change',async()=>{
   const file=input.files[0];

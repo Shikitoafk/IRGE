@@ -17,6 +17,7 @@ const isViewer = frame=>/\/viewer\/irge(?:-118)?\.html(?:\?|$)/.test(frame.url()
 
 async function submit(page, limits, text=request) {
  const initial = page.locator('#describeOpen');
+ if(!await page.locator('#welcome').isVisible())await page.locator('#guidedBrief').click();
  await initial.click();
  await page.locator('#houseDescription').fill(text);
  if(limits){
@@ -54,7 +55,6 @@ async function verifyDetail(page, mobile, width, screenshotPrefix=String(width))
  const snapshot=()=>frame.evaluate(()=>window.__irgeView());
  await frame.waitForFunction(()=>window.__irgeView().mode==='aerial'&&window.__irgeView().roofVisible);
  assert.equal((await snapshot()).source,demo.hash);
- await page.locator('#drawing .toolbar').scrollIntoViewIfNeeded();
  await page.locator('.result-viewer').screenshot({path:join(screenshots,`${screenshotPrefix}-exterior.png`)});
  await page.locator('#toDollhouse').click();
  await frame.waitForFunction(()=>!window.__irgeView().roofVisible);
@@ -90,6 +90,7 @@ async function verifyDetail(page, mobile, width, screenshotPrefix=String(width))
  await hasDetail(page,true);
  assert.equal(page.frames().find(isViewer),frame);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+ await page.locator('#closeScene').click();
 }
 
 async function verifyPitch(page,url,width) {
@@ -125,6 +126,7 @@ async function verifyPitch(page,url,width) {
 
 async function verifyExistingJourney(page) {
  await page.goto(origin);
+ await page.locator('#guidedBrief').click();
  for(const answer of ['Четверо','120 м²','Три','Два','Не нужна']){
   await page.locator('#introChoices').getByRole('button',{name:answer,exact:true}).click();
   await page.locator('#introNext').click();
@@ -203,6 +205,7 @@ async function verifyIntegration(browser) {
    const unsupported=offer.rows.findIndex((row,i)=>i>0&&row.plan.layout!=='cross-hall');
    await selectRow(page,unsupported,'generation_unsupported');
    await assetStatus(page,'Для этой планировки');
+   await page.locator('#to3d').click();
    assert.equal(await page.locator('#view').isVisible(),true);
    assert.equal(await page.locator('#assetRetry').isVisible(),false);
    await page.locator('.result-viewer').screenshot({path:join(screenshots,`live-${width}-technical.png`)});
@@ -214,7 +217,7 @@ async function verifyIntegration(browser) {
   const pending=offer.rows.findIndex(row=>row.plan.layout==='cross-hall');
   if(pending===0)assert.equal((await response.json()).status,'generation_required');
   else await selectRow(page,pending,'generation_required');
-  await assetStatus(page,'нужна подготовка');
+  await assetStatus(page,'Нужна подготовка');
   await page.locator('#to3d').click();
   assert.equal(await page.locator('#view').isVisible(),true);
   assert.equal(await page.locator('#assetRetry').isVisible(),true);
@@ -322,11 +325,12 @@ async function main() {
     await page.locator('#drawing').waitFor();
     const variants=page.locator('#variants [data-v]:visible');
     assert.equal(await variants.count(),5);
-    for(const variant of await variants.all()){
+    for(const [index,variant] of (await variants.all()).entries()){
      await variant.click();
      await page.locator('#to3d').click();
-     await page.waitForFunction(()=>document.getElementById('assetStatus').textContent.includes('пока недоступна'));
+     await assetStatus(page,'Доступна техническая модель');
      assert.equal(await page.locator('#view').isVisible(),true);
+     if(index<4)await page.locator('#closeScene').click();
     }
     await page.locator('#toDollhouse').click();
     assert.equal(await page.locator('#roof').getAttribute('aria-pressed'),'false');
@@ -349,7 +353,9 @@ async function main() {
    await submit(page);
    await page.locator('#to3d').click();
    await hasDetail(page,true);
+   await page.locator('#closeScene').click();
    await page.locator('#variants [data-v="1"]').click();
+   await page.locator('#to3d').click();
    await hasDetail(page,false);
    assert.equal(await page.locator('#liveHouse').count(),0);
    assert.equal(await page.locator('#view').isVisible(),true);

@@ -42,7 +42,7 @@ function renderAlternatives(){
   b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
-  const source=b.querySelector('.variant-source');if(source)source.textContent=matchRows[i]?.source==='initial'?'Из базы':matchRows[i]?.source==='new'?'Новый эскиз':'';
+  const source=b.querySelector('.variant-source');if(source)source.textContent=/^house-[a-f0-9]{64}$/.test(matchRows[i]?.id||'')?'Готовый 3D-тур':'';
   b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
  }
 }
@@ -152,15 +152,15 @@ function planFurniture(r,x,y,w,d){
  const k=Math.min(w/64,d/82,1.65);
  return '<g aria-hidden="true" transform="translate('+fn(x+w/2-21*k)+' '+fn(y+d*.12)+') scale('+fn(k)+')" fill="none" stroke="#2f2c24" stroke-width="1" opacity=".34">'+icon+'</g>';
 }
-function svg(p,hero=false){
+function svg(p,hero=false,screen=false){
  const M=hero?44:55,S=Math.min(46,650/Math.max(p.width,p.depth)),w=p.width*S,d=p.depth*S;
  const X=x=>fn(M+x*S),Y=y=>fn(M+y*S);
  let t='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+fn(w+2*M)+' '+fn(d+2*M+(hero?0:24))+'" role="img" aria-label="2D концепция дома">';
- if(!hero)t+='<rect width="100%" height="100%" fill="#f7f8f4"/>';
+ if(!hero&&!screen)t+='<rect width="100%" height="100%" fill="#f7f8f4"/>';
  t+='<g font-family="Arial, sans-serif" fill="#172e29" text-anchor="middle">';
- if(!hero)t+='<text x="'+X(p.width/2)+'" y="24" font-size="15" font-weight="700">IRGE · '+fmt(p.width)+' × '+fmt(p.depth)+' м</text>';
+ if(!hero&&!screen)t+='<text x="'+X(p.width/2)+'" y="26" font-size="15" font-weight="700">'+(screen?'': 'IRGE · ')+fmt(p.width)+' × '+fmt(p.depth)+' м</text>';
  for(const r of p.rooms){
-  t+='<rect x="'+X(r.x)+'" y="'+Y(r.y)+'" width="'+fn(r.w*S)+'" height="'+fn(r.d*S)+'" fill="'+r.color+'" stroke="'+(hero?'#28251f':'#6c6357')+'" stroke-width="'+(hero?'3':'2')+'"/>';
+  t+='<rect x="'+X(r.x)+'" y="'+Y(r.y)+'" width="'+fn(r.w*S)+'" height="'+fn(r.d*S)+'" fill="'+r.color+'" stroke="'+((hero||screen)?'#33372e':'#6c6357')+'" stroke-width="'+((hero||screen)?'3':'2')+'"/>';
   t+=planFurniture(r,+X(r.x),+Y(r.y),r.w*S,r.d*S);
   const x=X(r.x+r.w/2),y=Y(r.y+r.d*(r.w*S>=90&&r.d*S>=65?.70:.5)),tiny=r.d*S<45,label=r.t==='hall'?'Холл':r.n, size=Math.max(9,Math.min(15,r.w*S/(label.length*.57+1)));
   if(r.t==='hall'&&p.layout==='cross-hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" font-size="'+(r.w>3?12:9)+'"'+(r.w<=3?' transform="rotate(-90 '+x+' '+cy+')"':'')+' font-weight="700">'+r.n+' · '+fmt(r.area)+' м²</text>';}
@@ -170,13 +170,13 @@ function svg(p,hero=false){
  for(const op of p.openings){
   const path=op.axis==='x'?'M'+X(op.from)+' '+Y(op.fixed)+'H'+X(op.to):'M'+X(op.fixed)+' '+Y(op.from)+'V'+Y(op.to);
   t+='<path d="'+path+'" stroke="'+(hero?'#faf8f3':op.kind==='entrance'?'#f7f8f4':'#fffaf3')+'" stroke-width="5"/>';
-  if(!hero&&op.kind==='entrance')t+='<text x="'+X((op.from+op.to)/2)+'" y="44" font-size="11">вход</text>';
+  if(!hero&&!screen&&op.kind==='entrance')t+='<text x="'+X((op.from+op.to)/2)+'" y="44" font-size="11">вход</text>';
  }
  if(!hero)for(const b of mesh(p,false).filter(b=>b.name==='window-glass')){
   if(b.w>b.d){const y=Y(b.y+b.d/2);t+='<path d="M'+X(b.x)+' '+y+'H'+X(b.x+b.w)+'" stroke="#568381" stroke-width="5"/>';continue;}
   const x=X(b.x+b.w/2);t+='<path d="M'+x+' '+Y(b.y)+'V'+Y(b.y+b.d)+'" stroke="#568381" stroke-width="5"/>';
  }
- if(hero){
+ if(hero||screen){
   const xd=fn(M+w+19),ym=fn(M+d/2),yt=Y(0),yb=Y(p.depth);
   t+='<path d="M'+xd+' '+yt+'V'+yb+'" stroke="#6e6556" stroke-width="1.5"/>';
   for(const yy of [yt,yb])t+='<path d="M'+fn(M+w+12)+' '+yy+'h14" stroke="#6e6556" stroke-width="1.5"/>';
@@ -265,7 +265,7 @@ function render(){
  $('roof').disabled=mode==='2d'||real;$('reset').disabled=mode==='2d'||real;
  $('sceneLabel').textContent=(mode==='3d'?'Объём':'План')+(p.catalogueId?' · '+p.catalogueId:' · вариант '+(selected+1));canvas.parentElement.dataset.mode=real?'real':mode;
  $('legend').textContent=mode==='3d'?'Интерактивный эскиз · Потяните для вращения':'Белые разрывы отмечают проёмы';
- if(mode==='3d'){if(!real)draw(p);}else $('plan').innerHTML=svg(p);
+ if(mode==='3d'){if(!real)draw(p);}else $('plan').innerHTML=svg(p,false,Boolean(document.documentElement.dataset.resultViews));
  if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('irge:plan-rendered',{detail:{area:p.area,width:p.width,depth:p.depth,height:p.height}}));
 }
 function download(s,name,type){const u=URL.createObjectURL(new Blob([s],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
@@ -298,31 +298,74 @@ const lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 canvas.onpointerdown=e=>{stopReveal();active={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);};
 canvas.onpointermove=e=>{if(!active||e.pointerId!==active.id)return;yaw+=(e.clientX-active.x)*.009;elevation=lim(elevation+(e.clientY-active.y)*.008,.22,1.38);active={x:e.clientX,y:e.clientY,id:e.pointerId};draw(options[selected]);};
 canvas.onpointerup=canvas.onpointercancel=()=>active=null;
-canvas.addEventListener('wheel',e=>{e.preventDefault();stopReveal();zoom=lim(zoom*Math.exp(-e.deltaY*.001),.55,2.4);draw(options[selected]);},{passive:false});
+canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas&&!e.ctrlKey)return;e.preventDefault();stopReveal();zoom=lim(zoom*Math.exp(-e.deltaY*.001),.55,2.4);draw(options[selected]);},{passive:false});
 canvas.onkeydown=e=>{const d=.08;switch(e.key){case 'ArrowLeft':yaw-=d;break;case 'ArrowRight':yaw+=d;break;case 'ArrowUp':elevation=lim(elevation+d,.22,1.38);break;case 'ArrowDown':elevation=lim(elevation-d,.22,1.38);break;case '+':case '=':zoom=lim(zoom*1.12,.55,2.4);break;case '-':zoom=lim(zoom/1.12,.55,2.4);break;default:return;}e.preventDefault();stopReveal();draw(options[selected]);};
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mode==='3d'&&options.length)draw(options[selected]);}).observe(canvas);
 regenerate();
 
 function setupResultViews(){
  if(!/^https?:$/.test(location.protocol)||new URLSearchParams(location.search).get('pitch')==='1')return;
- const stage=canvas.parentElement;
- const controls={plan:$('to2d'),exterior:$('to3d'),dollhouse:$('toDollhouse'),walk:$('toWalk')};
+ const stage=canvas.parentElement,shell=$('resultViewer'),header=$('explorerHeader'),surface=$('explorerSurface');
+ const controls={plan:$('to2d'),exterior:$('to3d'),dollhouse:$('toDollhouse'),walk:$('toWalk'),fly:$('toFlight')};
+ const full=$('fullScene'),close=$('closeScene'),planSurface=$('plan'),planTools=$('planTools');
+ let planZoom=1;
+ function zoomPlan(next){
+  const factor=next/planZoom;
+  const x=(planSurface.scrollLeft+planSurface.clientWidth/2)*factor-planSurface.clientWidth/2;
+  const y=(planSurface.scrollTop+planSurface.clientHeight/2)*factor-planSurface.clientHeight/2;
+  planZoom=next;
+  planSurface.style.setProperty('--plan-zoom',String(planZoom));
+  planSurface.scrollLeft=x;planSurface.scrollTop=y;
+  $('planZoomOut').disabled=planZoom<=1;
+  $('planZoomIn').disabled=planZoom>=2;
+ }
+ $('planZoomOut').onclick=()=>zoomPlan(Math.max(1,planZoom-.25));
+ $('planZoomIn').onclick=()=>zoomPlan(Math.min(2,planZoom+.25));
  const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen');
  const technicalStates=new Set(['technical','pending','unsupported','missing','error','failed']);
- const walkHelp=window.matchMedia('(pointer: coarse)').matches
-  ?'Потяните, чтобы осмотреться. Для движения удерживайте стрелки на экране.'
-  :'Потяните, чтобы осмотреться. Для движения используйте WASD или стрелки.';
+ const coarse=window.matchMedia('(pointer: coarse)').matches;
+ const walkHelp=coarse?'Потяните для обзора. Удерживайте стрелки для движения.':'Перетаскивание: обзор. WASD или стрелки: движение.';
+ const flyHelp=coarse?'Стрелки: движение. + и −: высота.':'WASD: движение. Пробел и C: высота.';
  let plan,offerKey,planId,binding,frame,viewer,viewerHost,lookup,load,timeout,view='exterior',state='technical',sentMode;
- let epoch=0;
-
+ let epoch=0,previousFocus;
+ const exploring=()=>shell.matches(':modal');
+ function enterExplorer(){
+  if(exploring())return;
+  previousFocus=document.activeElement;
+  shell.removeAttribute('open');
+  header.hidden=false;
+  shell.showModal();
+  full.hidden=!document.fullscreenEnabled;
+ }
+ function exitExplorer(){
+  if(!exploring())return;
+  if(document.fullscreenElement===surface)document.exitFullscreen().catch(()=>{});
+  shell.close();
+  shell.setAttribute('open','');
+  header.hidden=true;
+  zoomPlan(1);
+  selectMode('2d');
+  previousFocus?.focus({preventScroll:true});
+ }
+ close.onclick=exitExplorer;
+ shell.addEventListener('cancel',event=>{event.preventDefault();exitExplorer();});
+ full.onclick=()=>{
+  if(document.fullscreenElement===surface)document.exitFullscreen().catch(()=>{});
+  else surface.requestFullscreen().catch(()=>{});
+ };
+ document.addEventListener('fullscreenchange',()=>{
+  const fullscreen=document.fullscreenElement===surface;
+  full.setAttribute('aria-pressed',String(fullscreen));
+  full.textContent=fullscreen?'Выйти из полного экрана':'На весь экран';
+ });
  function clearFrame(){
   clearTimeout(timeout);
   load?.abort();load=null;
   viewer?.destroy();viewer=null;frame=null;
   sentMode=null;
  }
- function technicalWalk(){
-  tour.dataset.technicalWalk='true';
+ function technicalNavigation(){
+  tour.dataset.technicalWalk=view==='fly'?'free':'walk';
   try{tour.click();}finally{delete tour.dataset.technicalWalk;}
  }
  function show(){
@@ -330,31 +373,42 @@ function setupResultViews(){
   for(const [name,button] of Object.entries(controls)){
    button.setAttribute('aria-pressed',String(name===selectedView));
   }
+  const inExplorer=exploring();
   const live=state==='ready'&&selectedView!=='plan'&&$('viewReal').hidden;
+  const canExplore=['available','loading','ready'].includes(state);
+  controls.exterior.textContent=inExplorer?'Снаружи':canExplore?'Открыть 3D':'Технический 3D';
+  controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
+  if(plan)$('exploreTitle').textContent='Дом '+fmt(plan.area)+' м²';
+  planTools.hidden=!inExplorer||selectedView!=='plan';
+  $('planZoomOut').disabled=planZoom<=1;
+  $('exploreType').textContent=selectedView==='plan'?'Планировка':live?'Интерактивная 3D-модель':state==='loading'||state==='checking'?'Подготовка 3D':'Техническая модель';
   stage.dataset.liveVisible=String(live);
   if(frame)frame.dataset.visible=String(live);
   stage.setAttribute('aria-busy',String(['checking','loading'].includes(state)&&selectedView!=='plan'));
-  fallback.hidden=selectedView!=='walk'||!technicalStates.has(state);
+  fallback.hidden=!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
+  fallback.textContent=selectedView==='fly'?'Технический полёт':'Техническая прогулка';
   retry.hidden=!offerKey||!['pending','missing','error','failed'].includes(state);
   const messages={
-   checking:'Проверяем, доступна ли детальная 3D-модель.',
-   technical:'Техническая 3D-модель · детальная сцена для этого эскиза пока недоступна.',
-   pending:'Для этого эскиза нужна подготовка детальной сцены. Пока доступна техническая 3D-модель.',
+   checking:'Проверяем 3D-модель.',
+   technical:'Доступна техническая модель.',
+   pending:'Нужна подготовка детальной сцены. Доступна техническая модель.',
    unsupported:'Для этой планировки доступна техническая 3D-модель.',
    missing:'Детальная модель для выбранного эскиза не найдена. Доступен технический вид.',
    error:'Не удалось проверить наличие детальной сцены. Доступен технический вид.',
-   available:'Детальная 3D-модель доступна. Выберите вид, чтобы её открыть.',
+   available:'',
    loading:'Загружаем детальную 3D-модель.',
-   ready:selectedView==='walk'?walkHelp:'Детальная 3D-модель выбранного эскиза.',
+   ready:selectedView==='walk'?walkHelp:selectedView==='fly'?flyHelp:'',
    failed:'Детальная сцена не открылась. Доступна техническая 3D-модель этого эскиза.'
   };
-  if(status.textContent!==messages[state])status.textContent=messages[state];
+  const message=inExplorer&&selectedView==='plan'?'':messages[state];
+  if(status.textContent!==message)status.textContent=message;
+  $('sceneAvailability').hidden=!message&&fallback.hidden&&retry.hidden;
   if(matchRows[selected]?.source==='film'&&$('planOrigin').textContent!=='Эскиз демонстрационного дома.'){
    $('planOrigin').textContent='Эскиз демонстрационного дома.';
   }
-  if(live&&sentMode!==view){
-   viewer.mode(view);
-   sentMode=view;
+  if(state==='ready'&&viewer&&sentMode!==selectedView){
+   viewer.mode(selectedView);
+   sentMode=selectedView;
   }
   if(selectedView!=='exterior')$('viewSwitch').hidden=true;
   $('reset').hidden=selectedView==='plan'||live||!$('viewReal').hidden;
@@ -384,14 +438,16 @@ function setupResultViews(){
   timeout=setTimeout(()=>{if(load===request)fail();},25000);
   const sceneUrl=new URL(binding.response?'viewer/irge.html':'viewer/irge-118.html',location.href);
   try{
-   const response=await fetch(sceneUrl,{method:'HEAD',signal:request.signal});
+   const [response,host]=await Promise.all([fetch(sceneUrl,{method:'HEAD',signal:request.signal}),getViewerHost()]);
    if(load!==request)return;
    if(!response.ok){fail();return;}
-   const host=await getViewerHost();
-   if(load!==request)return;
    const {hash,response:selection}=binding;
    viewer=host.mount(stage,selection??{status:'asset',geometryHash:hash},{
-    viewerUrl:sceneUrl.href,expectedHash:hash,initialMode:view,
+    viewerUrl:sceneUrl.href,expectedHash:hash,initialMode:mode==='2d'?'plan':view,
+    onNavigation(next){
+     if(load===request&&exploring()&&next==='walk'){view='walk';sentMode='walk';show();}
+    },
+    onExit(){if(load===request)exitExplorer();},
     onStatus(next,child){
      if(load!==request)return;
      if(next==='failed'){fail();return;}
@@ -446,7 +502,8 @@ function setupResultViews(){
   }
   lookup=null;
   show();
-  if(binding&&mode==='3d')start();
+  if(binding&&exploring()&&mode==='3d')start();
+  else if(exploring()&&mode==='3d'&&['walk','fly'].includes(view)&&technicalStates.has(state))technicalNavigation();
  }
  function update(){
   const next=options[selected];
@@ -460,23 +517,25 @@ function setupResultViews(){
   }else show();
  }
  function selectView(next){
+  enterExplorer();
   view=next;
   setRoof(next==='exterior');
   elevation=next==='dollhouse'?.88:.67;
   selectMode('3d');
-  if(next==='walk'&&technicalStates.has(state))technicalWalk();
+  if(['walk','fly'].includes(next)&&technicalStates.has(state))technicalNavigation();
   else start();
  }
  document.documentElement.dataset.resultViews='true';
- controls.exterior.textContent='Фасад';
  controls.dollhouse.hidden=false;
  controls.walk.hidden=false;
- $('sceneAvailability').hidden=false;
+ controls.fly.hidden=false;
+ controls.plan.onclick=()=>selectMode('2d');
  controls.exterior.onclick=()=>selectView('exterior');
  controls.dollhouse.onclick=()=>selectView('dollhouse');
  controls.walk.onclick=()=>selectView('walk');
+ controls.fly.onclick=()=>selectView('fly');
  tour.textContent='Панорамы 360°';
- fallback.onclick=technicalWalk;
+ fallback.onclick=technicalNavigation;
  retry.onclick=check;
  document.addEventListener('irge:plan-rendered',update);
  update();

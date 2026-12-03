@@ -354,8 +354,10 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
   pointGraph=IRGEPanoramaPlan.build(p,panoramicDemo?Object.fromEntries(candidates.map(x=>[x.hotspotId,x])):{});$('tourHotspots').disabled=!pointGraph;
   rooms.replaceChildren(...p.rooms.map((r,i)=>{const b=document.createElement('button');b.type='button';b.textContent=r.n;b.onclick=()=>go(i);return b;}));
   angle=-.86;withRoof=true;$('tourRoof').textContent='Скрыть крышу';$('tourRoof').setAttribute('aria-pressed','true');pause(reduced.matches);
-  const technical=$('tourOpen').dataset.technicalWalk==='true'&&!pitchMode;
-  setMode(technical?'walk':pointGraph?'hotspots':'orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
+  const technical=!pitchMode&&$('tourOpen').dataset.technicalWalk;
+  dlg.dataset.technical=String(Boolean(technical));
+  if(technical)$('tourTitle').textContent='Техническая 3D-модель';
+  setMode(technical==='free'?'free':technical?'walk':pointGraph?'hotspots':'orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
  };
  $('tourClose').onclick=()=>dlg.close();
  $('pitchRetry').onclick=()=>{if(pitchMode&&pointGraph?.nodes[point])tryPanorama(pointGraph.nodes[point]);};

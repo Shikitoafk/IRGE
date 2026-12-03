@@ -5,8 +5,6 @@
  const photoModal=$('realExampleDialog');$('realExampleClose').onclick=()=>photoModal.close();
  let cameFromIntro=false,returnIntro=true,displayedPlan=null;
  const query=()=>{const v=Object.fromEntries(Object.entries(field).map(([k,id])=>[k,$(id).value]));if(v.utility)v.utility=v.utility==='yes';return {...v,limit:6};};
- function thumb(p){const S=75/Math.max(p.width,p.depth),X=60-p.width*S/2,Y=45-p.depth*S/2;
- return '<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false">'+p.rooms.map(r=>'<rect x="'+(X+r.x*S)+'" y="'+(Y+r.y*S)+'" width="'+r.w*S+'" height="'+r.d*S+'" fill="'+r.color+'" stroke="#695f54" stroke-width=".9"/>').join('')+'</svg>';}
  const sign=n=>(n>0?'+':'−')+fmt(Math.abs(n));
  function hybridSearch(q){
   const both=IRGEHybrid.filter(p=>(!q.width||p.width<=+q.width)&&(!q.depth||p.depth<=+q.depth));
@@ -18,15 +16,15 @@
   let found;try{found=$('searchOrigin').value==='hybrid'?hybridSearch(query()):IRGECatalogue.search(query());}catch{status.textContent='Проверьте значения фильтров.';return;}
   const rows=found.matches.length?found.matches:found.nearby;
   const hybrid=$('searchOrigin').value==='hybrid';
-  status.textContent=found.total?'Подходят по комнатам: '+found.total+' из '+found.catalogueSize+'. Площадь отсортирована по близости.':rows.length?'Точного совпадения по комнатам нет. Показаны ближайшие варианты с отличиями.':'Эскизов с такими габаритами нет. Увеличьте пределы или соберите свой план.';
+  status.textContent=found.total?'Подходящие проекты: '+found.total+'. Сначала ближайшие по площади.':rows.length?'Точного совпадения по комнатам нет. Показаны ближайшие варианты с отличиями.':'Эскизов с такими габаритами нет. Увеличьте пределы или соберите свой план.';
   if(hybrid)status.textContent+=' Эксперимент: предложения модели перестроены для связности и проходов.';
   list.replaceChildren(...rows.map(row=>{
    const {plan:p,brief:b,delta:d}=row,card=document.createElement('article');card.className='catalogue-card';
    const differences=[d.area?sign(d.area)+' м²':null,d.bed?sign(d.bed)+' сп.':null,d.bath?sign(d.bath)+' сануз.':null,d.utility?'другая котельная':null].filter(Boolean);
-   card.innerHTML='<div class="catalogue-thumb">'+thumb(p)+'</div><div><h3>'+fmt(b.area)+' м² <small>· '+fmt(p.width)+' × '+fmt(p.depth)+' м</small></h3><p>Спальни: '+b.bed+' · Санузлы: '+b.bath+'<br>'+ (b.utility?'С котельной':'Без котельной')+'</p><p class="cat-delta">'+(differences.length?'От запроса: '+differences.join(' · '):'По заданным фильтрам')+'</p></div>';
+   card.innerHTML='<div class="catalogue-thumb">'+planThumbnail(p,Math.max(p.width,p.depth),Math.max(p.width,p.depth),130,95)+'</div><div><h3>'+fmt(b.area)+' м² <small>· '+fmt(p.width)+' × '+fmt(p.depth)+' м</small></h3><p>Спальни: '+b.bed+' · Санузлы: '+b.bath+'<br>'+ (b.utility?'С котельной':'Без котельной')+'</p>'+(differences.length?'<p class="cat-delta">'+differences.join(' · ')+'</p>':'')+'</div>';
    if(row.source==='hybrid'){const label=document.createElement('small');label.textContent=row.id+' · модель + коррекция';card.children[1].append(label);}
    const btn=document.createElement('button');btn.type='button';btn.textContent='Открыть план';btn.setAttribute('aria-label','Открыть план '+b.area+' м², вариант '+(row.variant+1));btn.dataset.catalogueId=row.id;
-   btn.onclick=()=>{returnIntro=false;dlg.close();document.dispatchEvent(new CustomEvent('irge:catalogue-choice',{detail:{...b,variant:row.variant,source:'catalogue',hybridPlan:row.source==='hybrid'?p:null}}));};card.append(btn);
+   btn.onclick=()=>{returnIntro=false;dlg.close();document.dispatchEvent(new CustomEvent('irge:catalogue-choice',{detail:row.id}));};card.append(btn);
    if(row.id==='irge-p1-120-3-2-n-1'){const img=$('realExampleImg').cloneNode();img.removeAttribute('id');img.alt='';card.querySelector('.catalogue-thumb').replaceChildren(img);card.querySelector('.catalogue-thumb').classList.add('has-facade');const v=document.createElement('button');v.type='button';v.textContent='Посмотреть фасад';v.className='catalogue-look';v.onclick=()=>photoModal.showModal();card.append(v);}
    return card;
   }));
@@ -37,11 +35,14 @@
   if($('workspace').dataset.sample==='false'&&!$('drawing').hidden){$('searchArea').value=$('area').value;$('searchBeds').value=$('bed').value;$('searchBaths').value=$('bath').value;$('searchUtility').value=$('utility').checked?'yes':'no';}
   dlg.showModal();drawCatalogue();
  }
+ if(typeof IRGECatalogue!=='undefined'){
+  $('catalogueOpen').hidden=false;
+ }
  $('catalogueOpen').onclick=$('catalogueFromIntro').onclick=open;
  $('catalogueClose').onclick=()=>dlg.close();
  dlg.addEventListener('close',()=>{if(cameFromIntro&&returnIntro&&!intro.open){intro.showModal();$('catalogueFromIntro').focus();}});
  form.onsubmit=e=>{e.preventDefault();drawCatalogue();};
- $('catalogueCustom').onclick=()=>{const q=query(),seed=[q.area&&q.area+' м²',q.bed&&q.bed+' спальни',q.bath&&q.bath+' санузла',q.utility===''?'':q.utility?'с котельной':'без котельной'].filter(Boolean).join(', ');returnIntro=false;dlg.close();document.dispatchEvent(new CustomEvent('irge:catalogue-custom',{detail:seed}));};
+ $('catalogueCustom').onclick=()=>{const q=query(),seed=[q.area&&q.area+' м²',q.bed&&(q.bed==='5'?'5 спален':q.bed+' спальни'),q.bath&&q.bath+' санузла',q.utility===''?'':q.utility?'с котельной':'без котельной'].filter(Boolean).join(', ');returnIntro=false;dlg.close();document.dispatchEvent(new CustomEvent('irge:catalogue-custom',{detail:seed}));};
  $('renderBriefOpen').onclick=()=>{
   const p=displayedPlan=options[selected];if(!p)return;
   const side=o=>p.rooms.filter(r=>(r.x===0)===o&&['living','kitchen','bed'].includes(r.t)).length;

@@ -1,0 +1,13 @@
+# IRGE interactive viewer
+
+The browser source in this directory comes from the verified 3D Engine snapshot `a9e106a`. The frontend owns the viewer controls, camera modes and integration in this copy. The 3D Engine workstream supplies geometry, materials, lighting and scene bundles.
+
+Build from the project root with Node.js 22:
+
+```sh
+npm ci --prefix viewer/source
+node viewer/source/package-viewer.cjs hosted - viewer/irge.html
+node viewer/source/package-viewer.cjs html viewer/irge-118.html viewer/irge-118.html
+```
+
+The second build reuses the assets embedded in the checked-in 118 m² viewer. Staging serves `viewer/irge.html` for backend-selected assets. Register a new bundle through the existing backend manifest and asset routes. A matched plan must resolve to the same geometry hash in the selected plan, HouseSpec, manifest and viewer handshake. Keep the checked-in 118 m² viewer available for the standalone demo. Rehearse the pitch and offline export separately after any viewer update.
