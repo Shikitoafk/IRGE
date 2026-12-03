@@ -80,7 +80,7 @@ function createServer(filename=path.join(__dirname,'irge-cache.sqlite')){
    }catch{if(!res.destroyed&&!res.headersSent)json(res,503,{error:'Plan service temporarily unavailable'});}return;
   }
   const file=pathname==='/'?'index.html':pathname.slice(1);
-  if(!['GET','HEAD'].includes(req.method)||!assets.has(file)){res.writeHead(404).end();return;}
+  if(!['GET','HEAD'].includes(req.method)||!(assets.has(file)||/^panoramas\/irge-118-room-[1-9]\.webp$/.test(file))){res.writeHead(404).end();return;}
   const full=path.join(__dirname,file),type=mime[path.extname(file)];
   try{
    const stat=fs.statSync(full),bytes=stat.size;

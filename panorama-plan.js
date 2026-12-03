@@ -16,7 +16,7 @@ const IRGEPanoramaPlan=(()=>{
       o.from<Math.max(a0,b0)-EPS||o.to>Math.min(a1,b1)+EPS) return null;
   return {a,b,xy:o.axis==='x'?[mid(o.from,o.to),f]:[f,mid(o.from,o.to)]};
  }
- function build(p){
+ function build(p,cameras={}){
   if(!p||!Array.isArray(p.rooms)||!Array.isArray(p.openings)||!finite([p.width,p.depth,p.height])||p.height<Z+.12)return null;
   if(!p.rooms.length||p.rooms.some(r=>!r||!finite([r.x,r.y,r.w,r.d])||r.w<.55||r.d<.55)) return null;
   const adj=p.rooms.map(()=>[]),links=[];
@@ -31,7 +31,11 @@ const IRGEPanoramaPlan=(()=>{
    // Coordinate convention: +y is yaw 0; +x is yaw +π/2; +z is up.
    // Ordinary rooms face away from their entry across the room. The hall faces +y.
    const dx=entry?x-entry.xy[0]:0,dy=entry?y-entry.xy[1]:1;
-   return {id:'room-'+(i+1),index:i,name:r.n,eye:[x,y,Z],yaw:i===start?0:Math.atan2(dx,dy),pitch:0,
+   const id='room-'+(i+1),cam=cameras[id];
+   const safe=cam&&Array.isArray(cam.eye)&&cam.eye.length===3&&finite(cam.eye)&&cam.eye[2]===Z&&
+    cam.eye[0]>r.x+.14&&cam.eye[0]<r.x+r.w-.14&&cam.eye[1]>r.y+.14&&cam.eye[1]<r.y+r.d-.14&&
+    finite([cam.yaw,cam.pitch])&&Math.abs(cam.yaw)<=Math.PI&&Math.abs(cam.pitch)<1.4;
+   return {id,index:i,name:r.n,eye:safe?cam.eye.slice():[x,y,Z],yaw:safe?cam.yaw:i===start?0:Math.atan2(dx,dy),pitch:safe?cam.pitch:0,
     reachable:reachable.has(i),neighbors:adj[i].slice().sort((a,b)=>a.i-b.i)};
   });
   return {start,nodes,links};
@@ -53,10 +57,11 @@ const IRGEPanoramaPlan=(()=>{
  const eq=(a,b)=>typeof a==='number'&&Number.isFinite(a)&&Math.abs(a-b)<1e-7;
  function boundAsset(manifest,planHash,node){
   if(!/^[0-9a-f]{64}$/.test(planHash||'')||!node?.reachable||!Array.isArray(manifest))return null;
-  const candidates=manifest.filter(a=>a?.approved===true&&a.kind==='ai-illustration'&&a.geometryVersion===version&&
+  const candidates=manifest.filter(a=>a?.approved===true&&['ai-illustration','geometry-render'].includes(a.kind)&&a.geometryVersion===version&&
    a.planHash===planHash&&a.hotspotId===node.id&&Array.isArray(a.eye)&&a.eye.length===3&&a.eye.every((x,i)=>eq(x,node.eye[i]))&&
    eq(a.yaw,node.yaw)&&eq(a.pitch,node.pitch)&&typeof a.image==='string'&&a.image.length<=8500000&&
-   /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+=*$/.test(a.image));
+   (a.kind==='geometry-render' ? eq(a.imageYaw,0)&&(/^panoramas\/irge-118-room-[1-9]\.webp$/.test(a.image)||/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(a.image)) :
+   /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+=*$/.test(a.image)));
   return candidates.length===1?candidates[0]:null;
  }
  function project(yaw,pitch,startYaw){

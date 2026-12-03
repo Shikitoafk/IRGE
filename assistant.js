@@ -4,7 +4,7 @@
  let project={},history=[],active=false,preview=false,cataloguePreview=false;
  const safe={read(){try{return JSON.parse(localStorage.getItem(storage)||'null')}catch{return null}},write(o){try{localStorage.setItem(storage,JSON.stringify(o))}catch{}},clear(){try{localStorage.removeItem(storage)}catch{}}};
  function bubble(who,txt){history.push({who,txt});const p=document.createElement('p');p.className='bubble '+who;p.textContent=txt;log.append(p);log.scrollTop=log.scrollHeight;}
- function setStudy(show){delete studio.dataset.filmHouse;active=show;if(show){studio.dataset.sample='false';e('assistantTitle').textContent='План вашего дома';e('drawingKind').textContent='Ваш эскиз';e('assistantTitle').focus({preventScroll:true});}else stopReveal();window.scrollTo(0,0);}
+ function setStudy(show){delete studio.dataset.filmHouse;e('filmOpen').hidden=true;active=show;if(show){studio.dataset.sample='false';e('assistantTitle').textContent='План вашего дома';e('drawingKind').textContent='Ваш эскиз';e('assistantTitle').focus({preventScroll:true});}else stopReveal();window.scrollTo(0,0);}
  function showExample(){
   delete studio.dataset.filmHouse;
   active=false;preview=false;project={};history=[];log.replaceChildren();
@@ -138,7 +138,7 @@
   if(home.open)home.close();
   active=false;preview=false;cataloguePreview=false;project={};history=[];log.replaceChildren();
   e('catalogueKeep').hidden=true;chips.replaceChildren();
-  studio.dataset.sample='false';studio.dataset.filmHouse='true';
+  studio.dataset.sample='false';studio.dataset.filmHouse='true';e('filmOpen').hidden=false;
   e('assistantTitle').textContent='Дом из демо IRGE';
   e('drawingKind').textContent='Эскиз из ролика';
   e('briefStatus').textContent='118 м² · 3 спальни · 2 санузла';
@@ -149,7 +149,7 @@
   yaw=-2.38;elevation=.67;zoom=1;
   selectMode('3d');
   e('chosenPlanIndex').textContent='Демо · план из ролика';
-  e('planOrigin').textContent='Исходная 3D-модель этого дома. Фотореалистичные кадры остались в ролике.';
+  e('planOrigin').textContent='Исходная 3D-модель дома. В прогулке доступны четыре панорамные точки.';
   e('assistantTitle').focus({preventScroll:true});window.scrollTo(0,0);
  }
  e('filmOpen').onclick=()=>openFilm(e('filmOpen'));
@@ -163,6 +163,7 @@
  const params=new URLSearchParams(location.search);
  if(params.get('demo')===IRGECinema.id){
   showFilmHouse();
-  if(params.get('view')!=='3d')openFilm(e('filmOpen'));
+  if(params.get('view')==='film')openFilm(e('filmOpen'));
+  else if(params.get('view')!=='3d')document.addEventListener('DOMContentLoaded',()=>e('tourOpen').click(),{once:true});
  }else if(!openBrief(safe.read())){showExample();openIntake();}
 })();

@@ -6,6 +6,35 @@ let p,mode='orbit',withRoof=true,paused=false,angle=-.86,pos=[0,0],yaw=.2,pitch=
 const keys=new Set(), touch=new Map(), PI=Math.PI, clamp=lim;
 let fly=[0,0,2],velocity=[0,0,0],wasLocked=false,unlockedAt=-Infinity;
 let pointGraph=null,point=-1,pointEpoch=0,pointDirty=false,panorama=null,panoramaAsset=null;
+let panoramicDemo=false,panoramaPending=false;
+const doorLayer=$('tourDoorTargets'),sourceLabel=$('tourSceneSource'),imageMemo=new Map();
+let panoIds=new Set();
+const pointNeighbors=()=>pointGraph?.nodes[point]?.neighbors.filter(d=>!panoramicDemo||panoIds.has(pointGraph.nodes[d.i].id))||[];
+const canUsePoint=i=>IRGEPanoramaPlan.canJump(pointGraph,point,i)&&(!panoramicDemo||panoIds.has(pointGraph.nodes[i]?.id));
+function loadPano(src){
+ if(!imageMemo.has(src))imageMemo.set(src,new Promise((resolve,reject)=>{
+  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Panorama not available'));img.src=src;
+ }).catch(e=>{imageMemo.delete(src);throw e;}));
+ return imageMemo.get(src);
+}
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function drawDoorTargets(eye,front,right,up,aspect){
+ if(doorLayer.hidden)return;
+ const f=Math.min(1.6,1.8*aspect);
+ for(const b of doorLayer.children){
+  const [x,y]=b.doorXY,d=[x-eye[0],y-eye[1],1.17-eye[2]],z=dot3(d,front);
+  const u=dot3(d,right)*f/(z*aspect),v=dot3(d,up)*f/z;
+  b.hidden=z<=.06||Math.abs(u)>.79||Math.abs(v)>.77;
+  if(!b.hidden){b.style.left=(50+50*u)+'%';b.style.top=(50-50*v)+'%';}
+ }
+}
+function forwardDoor(angle){
+ const eye=pointGraph?.nodes[point]?.eye;
+ if(!eye)return;
+ const list=pointNeighbors().map(x=>({i:x.i,score:Math.cos(Math.atan2(x.xy[0]-eye[0],x.xy[1]-eye[1])-angle)})).sort((x,y)=>y.score-x.score);
+ if(list[0]?.score>.53)jumpPoint(list[0].i);
+}
+
 const isLocked=()=>document.pointerLockElement===cv;
 const pressed=k=>keys.has(k)||Array.from(touch.values()).includes(k);
 const dirs=[[0,0,-1],[0,0,1],[0,-1,0],[1,0,0],[0,1,0],[-1,0,0]], colors={bed:'#dbc9ae',living:'#cdb694',bath:'#a8aaa1',hall:'#d9c4a4',utility:'#bfb8ab',kitchen:'#c5ab88'};
@@ -74,7 +103,7 @@ function fallback(){
 }
 function draw(){
  const target=mode==='hotspots'&&panoramaAsset?pcv:cv;
- if(!painter||!dlg.open||!target.clientWidth)return;
+ if(!painter||!dlg.open||!target.clientWidth||panoramaPending&&panoramaAsset)return;
  const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(target.clientWidth*d),h=Math.round(target.clientHeight*d);
  if(target.width!==w||target.height!==h){target.width=w;target.height=h;}
  let eye,a,e;
@@ -85,43 +114,67 @@ function draw(){
   e=Math.atan2(1.25-eye[2],dist);
  }else{eye=mode==='free'?fly:mode==='hotspots'&&pointGraph?.nodes[point]?pointGraph.nodes[point].eye:[...pos,1.53];a=yaw;e=pitch;}
  const front=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)],right=[Math.cos(a),-Math.sin(a),0],up=[-Math.sin(a)*Math.sin(e),-Math.cos(a)*Math.sin(e),Math.cos(e)];
- if(target===pcv){if(panorama.draw(front,right,up,panoramaAsset.yaw))return;clearPanorama();draw();return;}
+ if(target===pcv){if(panorama.draw(front,right,up,panoramaAsset.imageYaw??panoramaAsset.yaw)){drawDoorTargets(eye,front,right,up,w/h);return;}clearPanorama();draw();return;}
  painter.draw(eye,right,up,front);
 }
-function clearPanorama(){panoramaAsset=null;pcv.hidden=true;cv.hidden=false;
- $('tourSceneSource').textContent='3D-модель';$('tourSceneSource').dataset.source='geometry';
+function clearPanorama(){panoramaAsset=null;panoramaPending=false;pcv.hidden=true;cv.hidden=false;doorLayer.hidden=true;
+ sourceLabel.textContent='3D-модель';sourceLabel.dataset.source='geometry';
 }
 function tryPanorama(node){
- const epoch=++pointEpoch,plan=p;clearPanorama();
- if(!IRGEPanoramaAssets.length)return;
- IRGEPanoramaPlan.hash(plan).then(h=>{
-  if(epoch!==pointEpoch||p!==plan||mode!=='hotspots'||!dlg.open)return;
-  const asset=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,h,node);if(!asset)return;
-  const img=new Image();img.onload=()=>{
-   if(epoch!==pointEpoch||p!==plan||mode!=='hotspots'||!dlg.open)return;
-   try{panorama??=IRGEPanoramaView.create(pcv);if(!panorama?.load(img))return;}catch{return;}
-   panoramaAsset=asset;const focused=document.activeElement===cv;cv.hidden=true;pcv.hidden=false;
-   if(focused)pcv.focus({preventScroll:true});$('tourSceneSource').textContent='ИИ-визуализация · эскиз';
-   $('tourSceneSource').dataset.source='ai-illustration';draw();
-  };img.src=asset.image;
- }).catch(()=>{});
+ const epoch=++pointEpoch,plan=p;
+ const stillCurrent=()=>epoch===pointEpoch&&p===plan&&mode==='hotspots'&&dlg.open;
+ if(!IRGEPanoramaAssets.length){clearPanorama();return;}
+ if(panoramicDemo){panoramaPending=true;doorLayer.hidden=true;sourceLabel.textContent='Загружаю панораму…';}
+ else clearPanorama();
+ IRGEPanoramaPlan.hash(plan).then(async h=>{
+  if(!stillCurrent())return;
+  const asset=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,h,node);
+  if(!asset){clearPanorama();pointDirty=true;return;}
+  const img=await loadPano(asset.image);
+  if(!stillCurrent())return;
+  panorama??=IRGEPanoramaView.create(pcv);
+  if(!panorama?.load(img))throw Error('No panorama renderer');
+  const focused=[cv,pcv].includes(document.activeElement),wasPano=!!panoramaAsset;
+  panoramaAsset=asset;panoramaPending=false;cv.hidden=true;pcv.hidden=false;
+  if(focused)pcv.focus({preventScroll:true});
+  sourceLabel.textContent=asset.kind==='geometry-render'?'Рендер 360°':'ИИ-визуализация · эскиз';
+  sourceLabel.dataset.source=asset.kind;
+  doorLayer.hidden=asset.kind!=='geometry-render';
+  if(wasPano&&!reduced.matches)pcv.animate([{opacity:.72},{opacity:1}],{duration:150,easing:'ease-out'});
+  draw();
+  if(panoramicDemo)for(const k of pointNeighbors()){
+   const next=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,h,pointGraph.nodes[k.i]);
+   if(next)loadPano(next.image).catch(()=>{});
+  }
+ }).catch(()=>{if(stillCurrent()){clearPanorama();if(panoramicDemo)help.textContent='Не удалось загрузить панораму. Здесь открыта исходная 3D-модель.';pointDirty=true;}});
 }
 function updatePoints(){
  const node=pointGraph?.nodes[point];if(!node)return;
  $('tourCurrentPoint').textContent='Сейчас: '+node.name;
  for(const b of $('tourPointMap').querySelectorAll('button')){
   const i=Number(b.dataset.hotspot);b.setAttribute('aria-current',String(i===point));
-  b.setAttribute('aria-disabled',String(i===point||!IRGEPanoramaPlan.canJump(pointGraph,point,i)));
+  b.setAttribute('aria-disabled',String(i===point||!canUsePoint(i)));
  }
  const next=$('tourPointNext'),focused=next.contains(document.activeElement);
- next.replaceChildren(...node.neighbors.map(k=>{
+ next.replaceChildren(...pointNeighbors().map(k=>{
   const target=pointGraph.nodes[k.i],button=document.createElement('button');button.type='button';
   button.textContent=target.name;button.onclick=()=>jumpPoint(k.i);return button;
  }));
+ const hadDoorFocus=doorLayer.contains(document.activeElement);
+ doorLayer.replaceChildren(...pointNeighbors().map(k=>{
+  const target=pointGraph.nodes[k.i],b=document.createElement('button');b.type='button';b.hidden=true;
+  b.className='tour-door';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),arrow=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('width','21');svg.setAttribute('height','21');
+  arrow.setAttribute('d','M5 12h12m-5-5 5 5-5 5');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');arrow.setAttribute('stroke-width','2');arrow.setAttribute('stroke-linecap','round');arrow.setAttribute('stroke-linejoin','round');svg.append(arrow);b.append(svg);
+  b.title='Перейти: '+target.name;
+  b.setAttribute('aria-label','Перейти: '+target.name);b.doorXY=k.xy;b.onclick=()=>jumpPoint(k.i);return b;
+ }));
+ if(hadDoorFocus)(pcv.hidden?cv:pcv).focus({preventScroll:true});
  if(focused)$('tourPointMap').querySelector('[aria-current=true]')?.focus({preventScroll:true});
 }
 function jumpPoint(i,first=false){
- if(mode!=='hotspots'||!pointGraph?.nodes[i]?.reachable||!first&&!IRGEPanoramaPlan.canJump(pointGraph,point,i))return;
+ if(mode!=='hotspots'||!pointGraph?.nodes[i]?.reachable||!first&&!canUsePoint(i))return;
  const node=pointGraph.nodes[i];point=i;yaw=node.yaw;pitch=node.pitch;
  badge.textContent=node.name.toUpperCase();tryPanorama(node);updatePoints();draw();
 }
@@ -137,6 +190,7 @@ function makePointMap(){
  for(const e of pointGraph.links){const [x,y]=e.xy;rect(x0+x-.085,y0+y-.085,.17,.17,'#39312a','none',0);}
  map.append(s);
  for(const node of pointGraph.nodes){
+  if(panoramicDemo&&!panoIds.has(node.id))continue;
   const b=document.createElement('button');b.type='button';b.dataset.hotspot=String(node.index);b.dataset.hotspotId=node.id;
   b.textContent=String(node.index+1);b.title=node.name;b.setAttribute('aria-label',node.name);
   b.style.left=(100*(x0+node.eye[0])/q)+'%';b.style.top=(100*(y0+node.eye[1])/q)+'%';
@@ -224,7 +278,8 @@ function setMode(next){
  $('tourResetCamera').hidden=mode!=='free';$('tourLock').hidden=mode!=='free';$('tourKeys').hidden=mode!=='free';$('flightPad').hidden=mode!=='free';
  if(mode==='hotspots'){
   if(!pointGraph){setMode('orbit');return;}
-  help.textContent='Нажмите на точку в соседней комнате.';
+  help.textContent=panoramicDemo?'Потяните, чтобы осмотреться. Стрелка на двери — перейти. W — шаг к двери впереди.':'Нажмите на точку в соседней комнате.';
+  $('tourPointHint').textContent=panoramicDemo?'Четыре панорамные точки. Остальные комнаты доступны в режиме «3D-прогулка».':'Перетаскивайте вид, чтобы осмотреться. На плане отмечены соседние комнаты.';
   makePointMap();jumpPoint(pointGraph.start,true);
  }else if(mode==='walk'){
   const h=p.rooms[TourRoute.hallIndex(p)];
@@ -237,8 +292,14 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
  $('tourOpen').onclick=()=>{
   p=options[selected];if(!p)return;dlg.showModal();
   try{painter??=makePainter();}catch{help.textContent='Браузер не смог открыть 3D-тур. План и обычная 3D-модель остаются доступны.';return;}
+  const candidates=IRGEPanoramaAssets.filter(x=>x.kind==='geometry-render'&&x.planHash===IRGECinema.hash);
+  panoIds=new Set(candidates.map(x=>x.hotspotId));
+  panoramicDemo=matchRows[selected]?.source==='film'&&panoIds.size>0;
+  dlg.dataset.photo=String(panoramicDemo);
+  $('tourHotspots').textContent=panoramicDemo?'Панорамы 360°':'Точки обзора';
+  $('tourWalk').textContent=panoramicDemo?'3D-прогулка':'Прогулка';
   blocks=mesh(p,false).filter(TourRoute.blocking);
-  pointGraph=IRGEPanoramaPlan.build(p);$('tourHotspots').disabled=!pointGraph;
+  pointGraph=IRGEPanoramaPlan.build(p,panoramicDemo?Object.fromEntries(candidates.map(x=>[x.hotspotId,x])):{});$('tourHotspots').disabled=!pointGraph;
   rooms.replaceChildren(...p.rooms.map((r,i)=>{const b=document.createElement('button');b.type='button';b.textContent=r.n;b.onclick=()=>go(i);return b;}));
   angle=-.86;withRoof=true;$('tourRoof').textContent='Скрыть крышу';$('tourRoof').setAttribute('aria-pressed','true');pause(reduced.matches);
   setMode(pointGraph?'hotspots':'orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
@@ -270,7 +331,9 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
  const physical={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:'space',ShiftLeft:'shift',ShiftRight:'shift',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
  const getKey=e=>physical[e.code]||({ ' ':'space' })[e.key]||e.key.toLowerCase();
  for(const canvas of [cv,pcv]){
-  canvas.onkeydown=e=>{const k=getKey(e);if(!Object.values(physical).includes(k)||((k==='space'||k==='shift')&&mode!=='free')||(mode==='hotspots'&&!k.startsWith('arrow')))return;e.preventDefault();if(mode!=='orbit'){route=null;keys.add(k);}else if(k==='arrowleft'||k==='arrowright'){angle+=k==='arrowleft'?-.10:.10;draw();}};
+  canvas.onkeydown=e=>{const k=getKey(e);
+   if(mode==='hotspots'&&panoramicDemo&&(k==='w'||k==='s')){e.preventDefault();if(!e.repeat&&!panoramaPending)forwardDoor(yaw+(k==='s'?Math.PI:0));return;}
+   if(!Object.values(physical).includes(k)||((k==='space'||k==='shift')&&mode!=='free')||(mode==='hotspots'&&!k.startsWith('arrow')))return;e.preventDefault();if(mode!=='orbit'){route=null;keys.add(k);}else if(k==='arrowleft'||k==='arrowright'){angle+=k==='arrowleft'?-.10:.10;draw();}};
   canvas.onkeyup=e=>keys.delete(getKey(e));
   canvas.onblur=()=>{keys.clear();velocity=[0,0,0];};
  }

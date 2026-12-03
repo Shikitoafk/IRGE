@@ -505,3 +505,19 @@ body:has(dialog.brief-modal[open]){overflow:hidden}
 .film-end #filmHouse:hover{background:#42584a}
 @media(max-width:620px){.film-end{grid-template-columns:minmax(0,1fr)}.film-end #filmHouse{width:100%}}
 .film-summary{margin-top:10px;font-size:13px}.film-summary summary{cursor:pointer;min-height:40px;align-content:center}.film-summary p{line-height:1.5;margin:0 0 7px}
+
+.walk-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:750;text-underline-offset:3px;color:inherit}
+.tour-scene #tourDoorTargets{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tour-scene #tourDoorTargets[hidden],.tour-door[hidden]{display:none}
+.tour-door{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;padding:0;border:2px solid #fff7db;border-radius:50%;background:#203a31dd;color:#fff9e9;pointer-events:auto;cursor:pointer;font:700 21px var(--sans);box-shadow:0 8px 20px #1117}
+.tour-door:hover{background:#396052}.tour-door:focus-visible{outline:3px solid #e2a15d;outline-offset:4px}
+#tourDialog[data-photo=true] .tour-scene{background:#4c4237}
+#tourDialog[data-photo=true] #tourPointNext{align-self:start}
+@media(max-width:520px){
+ #tourDialog[data-photo=true] #tourPointNext{grid-row:2}
+ #tourDialog[data-photo=true] #tourPointMap{grid-row:3}
+ #tourDialog[data-photo=true] #panoramaView,#tourDialog[data-photo=true][data-camera=hotspots] #tourView{height:clamp(245px,41dvh,390px)}
+}
+#tourDialog[data-photo=true] #tourBadge{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tour-door{display:grid;place-items:center}
