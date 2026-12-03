@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "codex/irge-hosted-rc": false
+      "codex/irge-hosted-rc": false,
+      "codex/irge-team-staging": false
     }
   }
 }
