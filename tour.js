@@ -6,8 +6,8 @@ let p,mode='orbit',withRoof=true,paused=false,angle=-.86,pos=[0,0],yaw=.2,pitch=
 const keys=new Set(), touch=new Map(), PI=Math.PI, clamp=lim;
 let fly=[0,0,2],velocity=[0,0,0],wasLocked=false,unlockedAt=-Infinity;
 let pointGraph=null,point=-1,pointEpoch=0,pointDirty=false,panorama=null,panoramaAsset=null;
-let panoramicDemo=false,panoramaPending=false;
-const doorLayer=$('tourDoorTargets'),sourceLabel=$('tourSceneSource'),imageMemo=new Map();
+let panoramicDemo=false,panoramaPending=false,streetMotion=null,streetEpoch=0;
+const doorLayer=$('tourDoorTargets'),sourceLabel=$('tourSceneSource'),imageMemo=new Map(),depthMemo=new Map();
 let panoIds=new Set();
 const pointNeighbors=()=>pointGraph?.nodes[point]?.neighbors.filter(d=>!panoramicDemo||panoIds.has(pointGraph.nodes[d.i].id))||[];
 const canUsePoint=i=>IRGEPanoramaPlan.canJump(pointGraph,point,i)&&(!panoramicDemo||panoIds.has(pointGraph.nodes[i]?.id));
@@ -16,6 +16,12 @@ function loadPano(src){
   const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Panorama not available'));img.src=src;
  }).catch(e=>{imageMemo.delete(src);throw e;}));
  return imageMemo.get(src);
+}
+function loadDepth(asset){
+ const src=asset.depth;
+ if(typeof src!=='string'||(!/^panoramas\/irge-118-(room-[1-9]|outside)\.bin$/.test(src)&&!/^data:application\/octet-stream;base64,[a-z0-9+/]+=*$/i.test(src)))return Promise.reject(Error('No depth'));
+ if(!depthMemo.has(src))depthMemo.set(src,fetch(src).then(r=>{if(!r.ok)throw Error('Depth unavailable');return r.arrayBuffer();}).catch(e=>{depthMemo.delete(src);throw e;}));
+ return depthMemo.get(src);
 }
 const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function drawDoorTargets(eye,front,right,up,aspect){
@@ -142,9 +148,10 @@ function tryPanorama(node){
   doorLayer.hidden=asset.kind!=='geometry-render';
   if(wasPano&&!reduced.matches)pcv.animate([{opacity:.72},{opacity:1}],{duration:150,easing:'ease-out'});
   draw();
+  if(panoramicDemo)loadDepth(asset).catch(()=>{});
   if(panoramicDemo)for(const k of pointNeighbors()){
    const next=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,h,pointGraph.nodes[k.i]);
-   if(next)loadPano(next.image).catch(()=>{});
+   if(next){loadPano(next.image).catch(()=>{});loadDepth(next).catch(()=>{});}
   }
  }).catch(()=>{if(stillCurrent()){clearPanorama();if(panoramicDemo)help.textContent='Не удалось загрузить панораму. Здесь открыта исходная 3D-модель.';pointDirty=true;}});
 }
@@ -173,10 +180,38 @@ function updatePoints(){
  if(hadDoorFocus)(pcv.hidden?cv:pcv).focus({preventScroll:true});
  if(focused)$('tourPointMap').querySelector('[aria-current=true]')?.focus({preventScroll:true});
 }
-function jumpPoint(i,first=false){
- if(mode!=='hotspots'||!pointGraph?.nodes[i]?.reachable||!first&&!canUsePoint(i))return;
- const node=pointGraph.nodes[i];point=i;yaw=node.yaw;pitch=node.pitch;
+function commitPoint(i,view=null){
+ const node=pointGraph.nodes[i];point=i;yaw=view?.yaw??node.yaw;pitch=view?.pitch??node.pitch;
  badge.textContent=node.name.toUpperCase();tryPanorama(node);updatePoints();draw();
+}
+function stopStreet(){++streetEpoch;streetMotion=null;delete dlg.dataset.moving;}
+function streetFrame(now){
+ const st=streetMotion;if(!st||!st.pair)return false;
+ const t=Math.min(1,(now-st.started)/st.path.duration),view=st.path.sample(t);
+ if(t>=1){stopStreet();commitPoint(st.to,view);return true;}
+ const a=view.yaw,e=view.pitch;
+ view.front=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)];
+ view.right=[Math.cos(a),-Math.sin(a),0];view.up=[-Math.sin(a)*Math.sin(e),-Math.cos(a)*Math.sin(e),Math.cos(e)];
+ if(panorama?.motion(st.pair,view))return true;
+ stopStreet();commitPoint(st.to,view);return true;
+}
+function jumpPoint(i,first=false){
+ if(mode!=='hotspots'||!pointGraph?.nodes[i]?.reachable||!first&&!canUsePoint(i)||streetMotion)return;
+ const node=pointGraph.nodes[i];
+ if(first||!panoramicDemo||!panoramaAsset||!panorama?.prepareMotion||reduced.matches){commitPoint(i);return;}
+ const path=IRGEPanoramaMotion.route(pointGraph,point,i,yaw,pitch),a=panoramaAsset,
+       b=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,a.planHash,node);
+ if(!path||!b?.depth||!a.depth){commitPoint(i);return;}
+ const epoch=++streetEpoch;
+ streetMotion={to:i,path};
+ const get=(o)=>Promise.all([loadPano(o.image),loadDepth(o)]).then(([img,depth])=>({id:o.hotspotId,eye:o.eye,img,depth}));
+ Promise.all([get(a),get(b)]).then(([A,B])=>{
+  if(epoch!==streetEpoch||!streetMotion||mode!=='hotspots'||!dlg.open)return;
+  const pair=panorama.prepareMotion(A,B);
+  if(!pair){stopStreet();commitPoint(i);return;}
+  Object.assign(streetMotion,{pair,started:performance.now()});dlg.dataset.moving='true';doorLayer.hidden=true;
+  sourceLabel.textContent='Переход через дверь';sourceLabel.dataset.source='motion';
+ }).catch(()=>{if(epoch===streetEpoch){stopStreet();commitPoint(i);}});
 }
 function makePointMap(){
  const map=$('tourPointMap');map.replaceChildren();if(!pointGraph)return;
@@ -190,7 +225,7 @@ function makePointMap(){
  for(const e of pointGraph.links){const [x,y]=e.xy;rect(x0+x-.085,y0+y-.085,.17,.17,'#39312a','none',0);}
  map.append(s);
  for(const node of pointGraph.nodes){
-  if(panoramicDemo&&!panoIds.has(node.id))continue;
+  if(panoramicDemo&&(!panoIds.has(node.id)||node.id==='outside'))continue;
   const b=document.createElement('button');b.type='button';b.dataset.hotspot=String(node.index);b.dataset.hotspotId=node.id;
   b.textContent=String(node.index+1);b.title=node.name;b.setAttribute('aria-label',node.name);
   b.style.left=(100*(x0+node.eye[0])/q)+'%';b.style.top=(100*(y0+node.eye[1])/q)+'%';
@@ -259,6 +294,7 @@ function tick(now){
  if(mode==='orbit'){if(!paused&&!grab)angle+=Math.min(elapsed,.25)*(Math.PI/13);}
  else if(mode==='free')freeMove(dt);
  else if(mode==='hotspots'){
+  if(streetMotion){streetFrame(now);frame=requestAnimationFrame(tick);return;}
   const h=+keys.has('arrowright')-+keys.has('arrowleft'),v=+keys.has('arrowup')-+keys.has('arrowdown');
   if(h||v){yaw+=dt*1.4*h;pitch=clamp(pitch+dt*1.3*v,-1.42,1.42);pointDirty=true;}
   if(pointDirty){pointDirty=false;draw();}frame=requestAnimationFrame(tick);return;
@@ -267,6 +303,7 @@ function tick(now){
  draw();frame=requestAnimationFrame(tick);
 }
 function setMode(next){
+ stopStreet();
  if(isLocked()&&next!=='free')document.exitPointerLock?.();
  ++pointEpoch;clearPanorama();
  mode=next;route=null;keys.clear();touch.clear();grab=null;dlg.dataset.camera=mode;
@@ -279,8 +316,10 @@ function setMode(next){
  if(mode==='hotspots'){
   if(!pointGraph){setMode('orbit');return;}
   help.textContent=panoramicDemo?'Потяните, чтобы осмотреться. Стрелка на двери — перейти. W — шаг к двери впереди.':'Нажмите на точку в соседней комнате.';
-  $('tourPointHint').textContent=panoramicDemo?'Четыре панорамные точки. Остальные комнаты доступны в режиме «3D-прогулка».':'Перетаскивайте вид, чтобы осмотреться. На плане отмечены соседние комнаты.';
-  makePointMap();jumpPoint(pointGraph.start,true);
+  $('tourPointHint').textContent=panoramicDemo?'Снаружи и четыре точки внутри. Остальные комнаты доступны в режиме «3D-прогулка».':'Перетаскивайте вид, чтобы осмотреться. На плане отмечены соседние комнаты.';
+  makePointMap();
+  const outside=panoramicDemo&&new URLSearchParams(location.search).get('entry')!=='inside'?pointGraph.nodes.find(n=>n.id==='outside')?.index:null;
+  jumpPoint(outside??pointGraph.start,true);
  }else if(mode==='walk'){
   const h=p.rooms[TourRoute.hallIndex(p)];
   pos=[h.x+h.w/2,Math.min(.70,h.d/2) ];pitch=-.13;yaw=0;activeRoom=-1;roomUpdate();
@@ -305,14 +344,14 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
   setMode(pointGraph?'hotspots':'orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
  };
  $('tourClose').onclick=()=>dlg.close();
- dlg.addEventListener('close',()=>{cancelAnimationFrame(frame);++pointEpoch;clearPanorama();last=0;keys.clear();touch.clear();route=grab=null;if(isLocked())document.exitPointerLock?.();});
+ dlg.addEventListener('close',()=>{stopStreet();cancelAnimationFrame(frame);++pointEpoch;clearPanorama();last=0;keys.clear();touch.clear();route=grab=null;if(isLocked())document.exitPointerLock?.();});
  $('tourHotspots').onclick=()=>{if(painter&&pointGraph){setMode('hotspots');cv.focus({preventScroll:true});}};
  $('tourOrbit').onclick=()=>{if(painter)setMode('orbit');};
  $('tourWalk').onclick=()=>{if(painter){setMode('walk');cv.focus({preventScroll:true});}};
  $('tourPause').onclick=()=>pause(!paused);
  $('tourRoof').onclick=()=>{withRoof=!withRoof;$('tourRoof').setAttribute('aria-pressed',String(withRoof));$('tourRoof').textContent=withRoof?'Скрыть крышу':'Показать крышу';world();draw();};
  for(const canvas of [cv,pcv]){
-  canvas.onpointerdown=e=>{if(!painter)return;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);grab={id:e.pointerId,x:e.clientX,y:e.clientY};route=null;};
+  canvas.onpointerdown=e=>{if(!painter||streetMotion)return;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);grab={id:e.pointerId,x:e.clientX,y:e.clientY};route=null;};
   canvas.onpointermove=e=>{if(!grab||grab.id!==e.pointerId)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;grab={id:e.pointerId,x:e.clientX,y:e.clientY};if(mode==='orbit')angle+=dx*.008;else{yaw+=dx*.007;const max=mode==='hotspots'?1.42:.88;pitch=clamp(pitch-dy*.006,-max,max);}draw();};
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{grab=null;};
  }
@@ -331,7 +370,7 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
  const physical={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:'space',ShiftLeft:'shift',ShiftRight:'shift',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
  const getKey=e=>physical[e.code]||({ ' ':'space' })[e.key]||e.key.toLowerCase();
  for(const canvas of [cv,pcv]){
-  canvas.onkeydown=e=>{const k=getKey(e);
+  canvas.onkeydown=e=>{if(streetMotion)return;const k=getKey(e);
    if(mode==='hotspots'&&panoramicDemo&&(k==='w'||k==='s')){e.preventDefault();if(!e.repeat&&!panoramaPending)forwardDoor(yaw+(k==='s'?Math.PI:0));return;}
    if(!Object.values(physical).includes(k)||((k==='space'||k==='shift')&&mode!=='free')||(mode==='hotspots'&&!k.startsWith('arrow')))return;e.preventDefault();if(mode!=='orbit'){route=null;keys.add(k);}else if(k==='arrowleft'||k==='arrowright'){angle+=k==='arrowleft'?-.10:.10;draw();}};
   canvas.onkeyup=e=>keys.delete(getKey(e));

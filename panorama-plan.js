@@ -38,6 +38,14 @@ const IRGEPanoramaPlan=(()=>{
    return {id,index:i,name:r.n,eye:safe?cam.eye.slice():[x,y,Z],yaw:safe?cam.yaw:i===start?0:Math.atan2(dx,dy),pitch:safe?cam.pitch:0,
     reachable:reachable.has(i),neighbors:adj[i].slice().sort((a,b)=>a.i-b.i)};
   });
+  const outside=cameras.outside;
+  const front=p.openings.find(o=>o.kind==='entrance'&&o.axis==='x'&&Math.abs(o.fixed)<EPS&&o.rooms?.length===1&&o.rooms[0]===start);
+  if(outside&&front&&Array.isArray(outside.eye)&&outside.eye.length===3&&finite(outside.eye)&&outside.eye[2]===Z&&outside.eye[1]<-.8&&outside.eye[1]>-12&&outside.eye[0]>0&&outside.eye[0]<p.width&&finite([outside.yaw,outside.pitch])&&Math.abs(outside.yaw)<=Math.PI&&Math.abs(outside.pitch)<1.4){
+   const i=nodes.length,xy=[mid(front.from,front.to),front.fixed];
+   nodes[start].neighbors.push({i,xy});
+   nodes.push({id:'outside',index:i,name:'Перед домом',eye:outside.eye.slice(),yaw:outside.yaw,pitch:outside.pitch,reachable:true,neighbors:[{i:start,xy}]});
+   links.push({a:start,b:i,xy});
+  }
   return {start,nodes,links};
  }
  const canJump=(graph,from,to)=>Boolean(graph?.nodes[from]?.neighbors.some(n=>n.i===to)&&graph.nodes[to]?.reachable);
@@ -60,7 +68,7 @@ const IRGEPanoramaPlan=(()=>{
   const candidates=manifest.filter(a=>a?.approved===true&&['ai-illustration','geometry-render'].includes(a.kind)&&a.geometryVersion===version&&
    a.planHash===planHash&&a.hotspotId===node.id&&Array.isArray(a.eye)&&a.eye.length===3&&a.eye.every((x,i)=>eq(x,node.eye[i]))&&
    eq(a.yaw,node.yaw)&&eq(a.pitch,node.pitch)&&typeof a.image==='string'&&a.image.length<=8500000&&
-   (a.kind==='geometry-render' ? eq(a.imageYaw,0)&&(/^panoramas\/irge-118-room-[1-9]\.webp$/.test(a.image)||/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(a.image)) :
+   (a.kind==='geometry-render' ? eq(a.imageYaw,0)&&(/^panoramas\/irge-118-(room-[1-9]|outside)\.webp$/.test(a.image)||/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(a.image)) :
    /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+=*$/.test(a.image)));
   return candidates.length===1?candidates[0]:null;
  }

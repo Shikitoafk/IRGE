@@ -8,13 +8,13 @@ with sync_playwright() as p:
         args.update(proxy={'server':os.environ['HTTPS_PROXY']},args=['--ignore-certificate-errors'])
     browser = p.chromium.launch(**args)
     for width in (320,390,1440):
-        page = browser.new_page(viewport={'width':width,'height':860},has_touch=width<480)
+        page = browser.new_page(viewport={'width':width,'height':860},has_touch=width<480,reduced_motion='reduce')
         page.on('dialog',lambda d:d.dismiss())
         errors = []
         page.on('pageerror',lambda e:errors.append(str(e)))
         api=[]
         page.on('request',lambda r:api.append(r.url) if '/api/plans/match' in r.url else None)
-        page.goto(url+'/?demo=118')
+        page.goto(url+'/?demo=118&entry=inside')
         dlg = page.locator('#tourDialog')
         expect(dlg).to_be_visible()
         expect(page.locator('#filmDialog')).to_be_hidden()

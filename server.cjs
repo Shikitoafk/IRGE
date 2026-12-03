@@ -14,8 +14,8 @@ function matchResponse(raw, archive, offers, resolve=offer.resolve){
  try{return [200,resolve(brief,opts)];}
  catch{return [503,{error:'Plan service temporarily unavailable'}];}
 }
-const assets=new Set(['index.html','cinema-demo.js','irge-demo-118.webp','irge-demo-118.mp4','app.js','assistant.js','brief.js','engine.js','engineer-pack.js','onboarding.js','onboarding.css','tour.js','panorama-plan.js','panorama-assets.js','panorama-view.js','tour-route.js','fixtures.js','site-photo.js','catalogue-ui.js','budget.js','budget-ui.js','shanyraq-display.woff','irge-flow-tour.mp4','irge-flow-tour.webp','irge-render-120-example.webp']);
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff':'font/woff','.mp4':'video/mp4','.webp':'image/webp'};
+const assets=new Set(['index.html','cinema-demo.js','irge-demo-118.webp','irge-demo-118.mp4','app.js','assistant.js','brief.js','engine.js','engineer-pack.js','onboarding.js','onboarding.css','tour.js','panorama-plan.js','panorama-assets.js','panorama-view.js','panorama-motion.js','tour-route.js','fixtures.js','site-photo.js','catalogue-ui.js','budget.js','budget-ui.js','shanyraq-display.woff','irge-flow-tour.mp4','irge-flow-tour.webp','irge-render-120-example.webp']);
+const mime={'.bin':'application/octet-stream','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff':'font/woff','.mp4':'video/mp4','.webp':'image/webp'};
 function createServer(filename=path.join(__dirname,'irge-cache.sqlite')){
  const db=new DatabaseSync(filename);
  db.exec(`CREATE TABLE IF NOT EXISTS plan_groups (
@@ -80,7 +80,7 @@ function createServer(filename=path.join(__dirname,'irge-cache.sqlite')){
    }catch{if(!res.destroyed&&!res.headersSent)json(res,503,{error:'Plan service temporarily unavailable'});}return;
   }
   const file=pathname==='/'?'index.html':pathname.slice(1);
-  if(!['GET','HEAD'].includes(req.method)||!(assets.has(file)||/^panoramas\/irge-118-room-[1-9]\.webp$/.test(file))){res.writeHead(404).end();return;}
+  if(!['GET','HEAD'].includes(req.method)||!(assets.has(file)||/^panoramas\/irge-118-(room-[1-9]|outside)\.(webp|bin)$/.test(file))){res.writeHead(404).end();return;}
   const full=path.join(__dirname,file),type=mime[path.extname(file)];
   try{
    const stat=fs.statSync(full),bytes=stat.size;

@@ -149,7 +149,7 @@
   yaw=-2.38;elevation=.67;zoom=1;
   selectMode('3d');
   e('chosenPlanIndex').textContent='Демо · план из ролика';
-  e('planOrigin').textContent='Исходная 3D-модель дома. В прогулке доступны четыре панорамные точки.';
+  e('planOrigin').textContent='Исходная 3D-модель дома. В прогулке доступны фасад и четыре панорамные точки внутри.';
   e('assistantTitle').focus({preventScroll:true});window.scrollTo(0,0);
  }
  e('filmOpen').onclick=()=>openFilm(e('filmOpen'));

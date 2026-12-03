@@ -17,7 +17,7 @@ with sync_playwright() as p:
         page.on('request', lambda r: api_requests.append(r.url) if '/api/plans/match' in r.url else None)
         personal = {'area': 143, 'bed': 4, 'bath': 2, 'utility': False, 'family': 4}
         page.add_init_script("""(() => {if(!localStorage.getItem('shanyraq-brief-v1'))localStorage.setItem('shanyraq-brief-v1', JSON.stringify(""" + json.dumps(personal) + """));})()""")
-        page.goto(url + '/?demo=118&view=film')
+        page.goto(url + '/?demo=118&view=film&entry=inside')
         film = page.locator('#filmDialog')
         expect(film).to_be_visible()
         expect(page.locator('#welcome')).to_be_hidden()

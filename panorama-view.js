@@ -22,12 +22,19 @@ const IRGEPanoramaView=(()=>{
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  let ready=false;
+  let ready=false,motion=null;
   return {load(img){
     if(gl.isContextLost()||img.naturalWidth!==2*img.naturalHeight||img.naturalHeight<256||img.naturalWidth>Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)))return false;
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,image);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
     ready=gl.getError()===gl.NO_ERROR;return ready;
-   },draw(front,right,up,startYaw){if(!ready||gl.isContextLost())return false;
+   },prepareMotion(a,b){
+    try{motion??=IRGEPanoramaMotion.create(gl);return [motion.prepare(a),motion.prepare(b)];}catch{return null;}
+   },motion(pair,view){try{return motion?.render(pair[0],pair[1],view,canvas.width,canvas.height)??false;}catch{gl.bindFramebuffer(gl.FRAMEBUFFER,null);return false;}},
+   draw(front,right,up,startYaw){if(!ready||gl.isContextLost())return false;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,image);
     gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(loc.aspect,canvas.width/canvas.height);
     gl.uniform1f(loc.startYaw,startYaw);gl.uniform3fv(loc.front,front);gl.uniform3fv(loc.right,right);gl.uniform3fv(loc.up,up);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return true;}};
