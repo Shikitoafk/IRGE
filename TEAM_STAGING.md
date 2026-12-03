@@ -10,6 +10,8 @@ On December 3, 2026, the HTTPS smoke run passed the 96, 118 and 160 m² cases, i
 
 Chromium 158 on Windows passed desktop and mobile emulation for all three houses against the Railway HTTPS origin. It passed customer brief, exact plan and room selection, the interactive walk-through, the 118 m² workspace, saved version replay and reference fallback. On this connection the first detailed frame took 8.8–12.8 seconds on desktop and 6.7–8.7 seconds in mobile emulation.
 
+The owner opened the 118 m² walkthrough on a physical iPhone 14 Pro in Safari over a reported cellular connection, likely 4G. The stand was reachable. Mobile walkthrough acceptance failed because detailed 3D loaded slowly, touch navigation was awkward, and iOS showed its copy/paste menu when parts of the view or arrow controls became selected. The full PBR bundle is 32,323,442 bytes versus 5,599,747 bytes for the existing `Базовая 3D` option, with the same geometry hash. The current viewer source sets `touch-action: none` on the canvas and arrow controls while leaving text selection and the iOS touch callout enabled there. The next 3D/Frontend candidate needs a physical Safari rerun for first frame, drag, held arrows and room navigation. Keep the deployed release pinned during that work.
+
 ## Deploy over HTTPS
 
 Have the account owner use the platform’s normal access grant or sign-in flow for the approved workspace or server. A single staging service can run the packaged Node container with one writable persistent volume mounted at `/data`. Route the staging domain to port `18789` using the host’s managed HTTPS. The SQLite database is `/data/offers.sqlite`. The release archive contains the checked GLBs, lightmaps and embedded materials for both asset variants.
