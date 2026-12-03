@@ -1,0 +1,93 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/house-assets/1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406/baked.glb"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "model/gltf-binary",
+        "content-length": "4836828",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "byteLength": 4836828,
+      "sha256": "9be9da359addbcb00be039f510f03167446b589f151b7bcdfaa0b51a0f7bbfe7"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/house-assets/1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406/roof.glb"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "model/gltf-binary",
+        "content-length": "3032",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "byteLength": 3032,
+      "sha256": "c3258ab1043a7622b6581c4f56154d1ffd97b791768cb2d3f8552b8169530c38"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/house-assets/1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406/illumination.png"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "image/png",
+        "content-length": "759887",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "byteLength": 759887,
+      "sha256": "1f8300a2c61f641a2a763070924a5f844220c26b7901fe4c5bf30633b1477fde"
+    }
+  },
+  {
+    "request": {
+      "method": "HEAD",
+      "path": "/api/house-assets/1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406/baked.glb"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "model/gltf-binary",
+        "content-length": "4836828",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "body": ""
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/house-assets/0000000000000000000000000000000000000000000000000000000000000000/baked.glb"
+    },
+    "response": {
+      "status": 404,
+      "headers": {},
+      "body": ""
+    }
+  },
+  {
+    "request": {
+      "method": "POST",
+      "path": "/api/house-assets/1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406/baked.glb"
+    },
+    "response": {
+      "status": 405,
+      "headers": {
+        "allow": "GET, HEAD"
+      },
+      "body": ""
+    }
+  }
+]

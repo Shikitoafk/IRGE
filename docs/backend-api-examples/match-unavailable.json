@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/plans/match",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "brief": {
+        "area": 118,
+        "bed": 3,
+        "bath": 2,
+        "utility": false
+      },
+      "options": {
+        "width": 3,
+        "depth": 3
+      },
+      "requestId": "house-pipeline-118-impossible"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "origin": "unavailable",
+      "rows": [],
+      "key": "[2,118,3,2,false,3,3,false]|house-pipeline-118-impossible",
+      "requestId": "house-pipeline-118-impossible",
+      "initialCount": 0,
+      "newCount": 0,
+      "plans": [],
+      "reused": false,
+      "areaTolerance": 5.9
+    }
+  }
+}
