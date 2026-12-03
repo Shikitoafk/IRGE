@@ -4,7 +4,7 @@
  const drawing=$('drawing'),dock=$('workspaceDock'),viewer=$('resultViewer'),land=$('workspaceLandPanel');
  const utilities=$('workspaceUtilities'),budget=$('costEstimate'),documents=$('workspaceProjectPanel');
  const plot=$('siteDialog');
- const architect=$('projectAssistant'),architectHome=architect.parentElement,drawer=$('assistantDrawer');
+ const architect=$('projectAssistant'),architectHome=architect.parentElement,drawer=$('assistantDrawer'),architectContext=$('architectContext');
  const historyDialog=$('projectHistoryDialog'),historyList=$('projectHistoryList');
  const historyKey='irge-project-versions-v1',dateFmt=new Intl.DateTimeFormat('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  let activeProject=null,versions=[];
@@ -29,6 +29,12 @@
   if(!plan)return;
   $('conceptStatus').textContent=audit(plan).length?'Эскиз требует дополнительной проверки.':'Габариты, помещения и проходы согласованы в пределах эскиза.';
  }
+ function showArchitectContext(){
+  const plan=options[selected];
+  if(!plan)return;
+  architectContext.textContent=variantName(selected)+' · '+fmt(plan.area)+' м²';
+  architectContext.hidden=false;
+ }
  land.append(plot);
  $('siteClose').textContent='К плану';
  $('conceptCheck').hidden=false;
@@ -39,7 +45,10 @@
  document.addEventListener('irge:workspace-land',()=>show('land'));
  document.addEventListener('irge:workspace-plan',()=>show('plan'));
  document.addEventListener('irge:project-context',e=>{activeProject=e.detail.workspaceId;show('plan');updateHistoryLinks();});
- document.addEventListener('irge:plan-rendered',()=>{if(drawing.dataset.tool==='project')inspectPlan();});
+ document.addEventListener('irge:plan-rendered',()=>{
+  showArchitectContext();
+  if(drawing.dataset.tool==='project')inspectPlan();
+ });
  function updateHistoryLinks(){
   $('savedProjectsOpen').hidden=!versions.length;
   $('projectHistoryOpen').hidden=!versions.some(v=>v.brief.workspaceId===activeProject);

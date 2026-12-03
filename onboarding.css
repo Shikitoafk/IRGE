@@ -949,3 +949,161 @@ html[data-workspace-tools] .brief-modal .answer-option[aria-pressed=true]::befor
  #workspaceDock{display:flex;gap:1px}
  #workspaceDock button{flex:1 1 auto;min-width:40px;padding-inline:3px;font-size:11px}
 }
+
+/* Studio finish. The drawing and demo still are the visual anchors. */
+:root{
+ --studio-green:#263c32;
+ --studio-paper:#fcfaf4;
+ --studio-mat:#f1eee4;
+ --studio-rule:#d8d5c7;
+ --studio-serif:Georgia,"Times New Roman",serif
+}
+.project-intro.wrap{
+ max-width:1450px;grid-template-columns:minmax(0,.72fr) minmax(0,1.48fr);
+ gap:clamp(32px,5.4vw,78px);padding-block:clamp(37px,6vw,94px)
+}
+.project-brief h1{
+ font:400 clamp(44px,5.25vw,79px)/.99 var(--studio-serif);letter-spacing:-.06em;
+ max-width:12ch;margin:0 0 20px;color:#22392f
+}
+.project-brief>p{font-size:clamp(15px,1.3vw,18px);line-height:1.56;max-width:32ch;margin-bottom:25px}
+.project-links{gap:8px 19px}
+#guidedBrief{border-radius:30px;padding-inline:21px;min-height:48px}
+#guidedBrief:hover{background:#1b3329}
+.project-feature{background:var(--studio-green);border-radius:13px;overflow:hidden}
+.project-feature img{aspect-ratio:8/5;border-radius:0;object-position:center}
+.project-feature figcaption{
+ border:0;padding:10px clamp(12px,2vw,25px);min-height:67px;color:#fffaf0
+}
+.project-feature figcaption strong{font-size:clamp(13px,1.24vw,17px)}
+.project-feature figcaption div{gap:1px}
+.project-feature figcaption div span{color:#d0d9cd;font-size:12px}
+.project-feature figcaption a{
+ color:#fffaf0;display:flex;align-items:center;gap:6px;text-decoration-thickness:1px;font-size:14px
+}
+.project-feature figcaption a span{color:inherit}
+.project-feature figcaption a:focus-visible{outline-color:#e3e8cc;outline-offset:2px}
+
+html[data-workspace-tools] .studio .study{grid-template-columns:minmax(0,1fr) minmax(213px,248px);gap:clamp(15px,2vw,28px)}
+html[data-workspace-tools] .studio-head{margin-bottom:15px}
+html[data-workspace-tools] .studio-head h2{font-size:clamp(23px,2.3vw,34px)}
+html[data-workspace-tools] #resetProject{border-radius:24px;padding-inline:14px}
+html[data-workspace-tools] #drawing:not([hidden]){gap:12px}
+html[data-workspace-tools] #drawing .chosen-plan{padding-block:2px 5px;border:0;align-items:end}
+html[data-workspace-tools] #drawing .chosen-plan h3{
+ font:400 clamp(25px,3.05vw,41px)/1.02 var(--studio-serif);letter-spacing:-.042em;
+ color:var(--studio-green);margin:2px 0 3px;text-wrap:balance
+}
+html[data-workspace-tools] .chosen-plan .summary{padding-bottom:4px}
+
+#workspaceDock{
+ top:8px;justify-self:start;display:flex;align-items:stretch;gap:3px;max-width:100%;
+ border:1px solid #24392f;border-radius:14px;padding:4px 6px;background:var(--studio-green);
+ box-shadow:0 4px 15px #253b321e
+}
+#workspaceDock button{
+ display:grid;justify-items:center;align-content:center;gap:3px;
+ min-height:52px;min-width:70px;padding:3px 7px;border-radius:9px;background:transparent;
+ color:#e6ece1;font:650 11px/1.14 var(--sans);white-space:nowrap
+}
+#workspaceDock button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
+#workspaceDock #workspaceExplore{color:#e6ece1}
+#workspaceDock button:hover{background:#3d5547;color:#fffaf0}
+#workspaceDock button[aria-pressed=true]{background:#eeeee1;color:#263c32;box-shadow:none}
+#workspaceDock button:focus-visible{outline:2px solid #e4e8ce;outline-offset:-2px}
+#workspaceDock button[aria-pressed=true]:focus-visible{outline-color:#2b6957}
+#workspaceDock #assistantOpen{display:none}
+#workspaceDock #assistantOpen svg{fill:currentColor;stroke:none}
+
+#plan{width:100%;height:100%}
+html[data-workspace-tools] #drawing .result-viewer:not(:modal) .viewport[data-mode="2d"]{
+ display:grid;grid-template-rows:minmax(0,1fr) auto;height:clamp(470px,37vw,550px);
+ background:var(--studio-paper);border:1px solid var(--studio-rule);border-radius:12px
+}
+html[data-workspace-tools] .result-viewer:not(:modal) #plan{min-height:0;min-width:0;overflow:hidden}
+html[data-workspace-tools] .result-viewer:not(:modal) #plan[data-zoomed=true]{overflow:auto;overscroll-behavior:contain}
+html[data-workspace-tools] .result-viewer:not(:modal) #plan svg{
+ display:block;width:calc(100% * var(--plan-zoom,1));height:calc(100% * var(--plan-zoom,1));max-width:none
+}
+html[data-workspace-tools] .result-viewer:not(:modal) #planTools{
+ position:static;justify-self:end;align-items:center;margin:0 10px 9px;padding:0 3px;
+ border:1px solid var(--studio-rule);border-radius:8px;background:var(--studio-paper)
+}
+#planTools button{min-width:44px;min-height:44px;padding:0;background:transparent;color:var(--studio-green);font-size:21px}
+#planTools button:disabled{color:#92998d}
+#planTools button:focus-visible{outline-offset:-3px}
+#planScale{min-width:38px;text-align:center;font:650 12px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--studio-green)}
+
+html[data-workspace-tools] #drawing #compareSection{display:block;grid-row:auto;margin-top:0}
+html[data-workspace-tools] #drawing .compare-head{justify-content:space-between;min-height:44px}
+html[data-workspace-tools] #drawing .compare-head h3{
+ position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;
+ font:400 clamp(21px,2vw,27px)/1.14 var(--studio-serif);letter-spacing:-.025em;color:var(--studio-green)
+}
+html[data-workspace-tools] #drawing #variants{gap:8px;padding:3px 3px 7px;scroll-padding-inline:3px}
+html[data-workspace-tools] #drawing #variants button:not([hidden]){
+ position:relative;flex:1 0 125px;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;min-height:126px;
+ padding:6px 8px 8px;border:1px solid var(--studio-rule);border-radius:9px;background:#fbfaf3;box-shadow:none
+}
+html[data-workspace-tools] #drawing #variants button[aria-pressed=true]{
+ border-color:#476355;background:#e7ede3;box-shadow:inset 0 -2px #476355
+}
+html[data-workspace-tools] #drawing #variants button:not([aria-pressed=true]):hover{background:#efeee3}
+html[data-workspace-tools] #drawing #variants .mini-plan{
+ grid-row:auto;width:100%;height:78px;max-width:none;margin:0 0 3px;
+ border:0;border-radius:4px;background:#efede1
+}
+html[data-workspace-tools] #drawing #variants button[aria-pressed=true] .mini-plan{background:#dce6d9}
+html[data-workspace-tools] #drawing #variants strong{font-size:13px}
+html[data-workspace-tools] #drawing #variants .variant-measures{font-size:11px;font-variant-numeric:tabular-nums}
+html[data-workspace-tools] #drawing #variants .variant-source:not(:empty){
+ position:absolute;inset-inline-end:7px;inset-block-start:8px;
+ font-size:10px;line-height:1;letter-spacing:.01em;color:#294238;padding:3px 4px;border-radius:3px;background:#fdfaf2
+}
+html[data-workspace-tools] #drawing #variants button:focus-visible,#workspaceDock button:focus-visible{scroll-margin-block:68px}
+
+.architect-mark{display:none}
+html[data-workspace-tools] .architect-mark{
+ display:block;width:30px;height:30px;flex:none;color:#36574a;background:#e3e8dc;border-radius:10px;padding:5px
+}
+html[data-workspace-tools] .studio #projectAssistant{
+ background:#faf8ef;border:1px solid var(--studio-rule);border-radius:12px;padding:14px;top:15px
+}
+html[data-workspace-tools] #projectAssistant .chat-head{
+ display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0
+}
+html[data-workspace-tools] #projectAssistant .chat-head strong{
+ font:400 22px/1.03 var(--studio-serif);letter-spacing:-.04em;color:var(--studio-green)
+}
+#architectContext{margin:4px 0 0;font-size:12px;line-height:1.25;color:#506254}
+html[data-workspace-tools] .study:has(#drawing[hidden]) #architectContext{display:none}
+html[data-workspace-tools] #projectAssistant .architect-note{font-size:13px;margin:12px 0 9px;color:#566052}
+html[data-workspace-tools] #projectAssistant .composer{margin-top:9px;background:#fffdf7;border-radius:7px}
+html[data-workspace-tools] #projectAssistant .composer textarea{font-size:16px}
+html[data-workspace-tools] #projectAssistant .bubble{border-radius:8px}
+html[data-workspace-tools] #projectAssistant .bubble.user{background:#e4eadd;color:#263f33}
+html[data-workspace-tools] #projectAssistant .bubble.assistant{background:#eee9dc;color:#2b372d}
+
+@media(max-width:850px){
+ html[data-workspace-tools] .studio .study{grid-template-columns:minmax(0,1fr);gap:15px}
+ #workspaceDock{justify-self:stretch;top:4px}
+ #workspaceDock button{flex:1 1 auto;min-width:39px;min-height:51px;font-size:clamp(9.5px,2.8vw,11px);padding-inline:3px}
+ #workspaceDock #assistantOpen{display:grid}
+ html[data-workspace-tools] #drawing :is(.chosen-plan,#compareSection,.result-viewer,.project-tools){order:0}
+ html[data-workspace-tools] #drawing .result-viewer:not(:modal) .viewport[data-mode="2d"]{height:clamp(343px,94vw,515px)}
+ html[data-workspace-tools] #drawing #variants button:not([hidden]){flex:0 0 136px}
+ html[data-workspace-tools] #drawing .chosen-plan h3{font-size:clamp(24px,5.6vw,33px)}
+}
+@media(max-width:800px){
+ .project-intro.wrap{grid-template-columns:minmax(0,1fr);padding-block:18px 41px;gap:25px}
+ .project-feature{grid-row:1}
+ .project-feature img{aspect-ratio:8/5}
+ .project-brief h1{font-size:clamp(42px,9.5vw,60px);max-width:13ch;margin-bottom:11px}
+ .project-brief>p{margin-bottom:16px}
+}
+@media(max-width:360px){
+ #workspaceDock{gap:1px;padding-inline:3px}
+ #workspaceDock button{min-width:34px;padding-inline:2px}
+ .project-feature figcaption{gap:9px;padding-inline:10px}
+ .project-feature figcaption a{font-size:12px}
+}
