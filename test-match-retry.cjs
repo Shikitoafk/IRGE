@@ -15,8 +15,8 @@ A.equal(matchResponse(encode({options:null}),null,null,fail)[0],422);
 A.deepEqual(matchResponse(encode({}),null,null,fail),[503,{error:'Plan service temporarily unavailable'}]);
 const [noFitStatus,noFit]=matchResponse(encode({options:{width:3,depth:3}}));
 A.equal(noFitStatus,200);A.equal(noFit.origin,'unavailable');
-const ctx={...brief,crypto:{randomUUID},window:{scrollTo(){}},
- document:{getElementById:get,createElement:el,addEventListener:(k,f)=>events[k]=f,documentElement:{dataset:{planServer:'enabled'}}},
+const ctx={...brief,crypto:{randomUUID},window:{scrollTo(){}},location:{search:''},URLSearchParams,IRGECinema:require('./cinema-demo.js'),
+ document:{getElementById:get,createElement:el,addEventListener:(k,f)=>events[k]=f,body:{dataset:{}},documentElement:{dataset:{planServer:'enabled'}}},
  localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},
  stopReveal(){},regenerate(){},selectMode(){},selected:0,yaw:0,elevation:0,zoom:1,options:[1,2,3,4,5],
  applyMatch(x){if(!x.plans.length)return false;opened.push(x);return true},

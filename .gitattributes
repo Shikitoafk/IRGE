@@ -1,0 +1,3 @@
+# Preserve the bytes of the 3D Engine's bundled HTML, including generated shaders.
+viewer/irge.html -text -diff
+viewer/irge-118.html -text -diff

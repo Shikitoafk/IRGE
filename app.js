@@ -1,11 +1,11 @@
 'use strict';
 const $=x=>document.getElementById(x), canvas=$('view'), ctx=canvas.getContext('2d');
-let matchRows=[],preferLive=false;
+let matchRows=[],matchOfferKey=null,preferLive=false;
 let options=[],selected=0,mode='3d',roof=false,yaw=-2.38,elevation=.67,zoom=1,active=null;
 const fmt=(v)=>new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(v);
 function brief(){return {area:Number($('area').value),bed:Number($('bed').value),bath:Number($('bath').value),utility:$('utility').checked};}
 function choose(v){
- selected=v;preferLive=false;
+ selected=v;preferLive=Boolean(document.documentElement.dataset.resultViews);
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));
  render();
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{
@@ -17,12 +17,12 @@ function choose(v){
  });
 }
 function regenerate(preferred=0){
- try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;matchRows=[];renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
+ try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;matchRows=[];matchOfferKey=null;renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
  catch(e){$('error').textContent=e.message;}
 }
 function applyMatch(match,preferred){
  if(!match?.plans?.length)return false;
- options=match.plans;matchRows=match.rows||[];renderAlternatives();
+ options=match.plans;matchRows=match.rows||[];matchOfferKey=match.key??null;renderAlternatives();
  choose(Math.max(0,Math.min(options.length-1,preferred)));
  return true;
 }
@@ -195,7 +195,12 @@ function stopReveal(){
  clearTimeout(revealTimer);cancelAnimationFrame(revealFrame);revealTimer=revealFrame=0;
  $('plan').classList.remove('assemble');canvas.classList.remove('lift');
 }
-function selectMode(next){stopReveal();mode=next;preferLive=false;render();}
+function selectMode(next){stopReveal();mode=next;preferLive=Boolean(document.documentElement.dataset.resultViews);render();}
+function setRoof(visible){
+ roof=visible;
+ $('roof').setAttribute('aria-pressed',String(roof));
+ $('roof').textContent=roof?'Скрыть крышу':'Показать крышу';
+}
 function revealPlan(){
  stopReveal();
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){selectMode('3d');return;}
@@ -267,7 +272,7 @@ function download(s,name,type){const u=URL.createObjectURL(new Blob([s],{type}))
 $('brief').addEventListener('submit',e=>{e.preventDefault();regenerate();});
 for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{stopReveal();choose(+b.dataset.v);document.dispatchEvent(new Event('irge:variant-selected'));};
 $('to2d').onclick=()=>selectMode('2d');$('to3d').onclick=()=>selectMode('3d');$('viewSwitch').onclick=()=>{preferLive=!preferLive;render();};
-$('roof').onclick=()=>{stopReveal();roof=!roof;$('roof').setAttribute('aria-pressed',String(roof));$('roof').textContent=roof?'Скрыть крышу':'Показать крышу';render();};
+$('roof').onclick=()=>{stopReveal();setRoof(!roof);render();};
 $('reset').onclick=()=>{stopReveal();yaw=-2.38;elevation=.67;zoom=1;render();};
 $('svg').onclick=()=>download(svg(options[selected]),'irge-'+(selected+1)+'.svg','image/svg+xml');
 $('roomSchedule').onclick=()=>{const p=options[selected];if(p)download(IRGEPack.csv(p),'irge-rooms.csv','text/csv;charset=utf-8');};
@@ -297,3 +302,183 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();stopReveal();zoom=lim(zoo
 canvas.onkeydown=e=>{const d=.08;switch(e.key){case 'ArrowLeft':yaw-=d;break;case 'ArrowRight':yaw+=d;break;case 'ArrowUp':elevation=lim(elevation+d,.22,1.38);break;case 'ArrowDown':elevation=lim(elevation-d,.22,1.38);break;case '+':case '=':zoom=lim(zoom*1.12,.55,2.4);break;case '-':zoom=lim(zoom/1.12,.55,2.4);break;default:return;}e.preventDefault();stopReveal();draw(options[selected]);};
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mode==='3d'&&options.length)draw(options[selected]);}).observe(canvas);
 regenerate();
+
+function setupResultViews(){
+ if(!/^https?:$/.test(location.protocol)||new URLSearchParams(location.search).get('pitch')==='1')return;
+ const stage=canvas.parentElement;
+ const controls={plan:$('to2d'),exterior:$('to3d'),dollhouse:$('toDollhouse'),walk:$('toWalk')};
+ const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen');
+ const technicalStates=new Set(['technical','pending','unsupported','missing','error','failed']);
+ const walkHelp=window.matchMedia('(pointer: coarse)').matches
+  ?'Потяните, чтобы осмотреться. Для движения удерживайте стрелки на экране.'
+  :'Потяните, чтобы осмотреться. Для движения используйте WASD или стрелки.';
+ let plan,offerKey,planId,binding,frame,viewer,viewerHost,lookup,load,timeout,view='exterior',state='technical',sentMode;
+ let epoch=0;
+
+ function clearFrame(){
+  clearTimeout(timeout);
+  load?.abort();load=null;
+  viewer?.destroy();viewer=null;frame=null;
+  sentMode=null;
+ }
+ function technicalWalk(){
+  tour.dataset.technicalWalk='true';
+  try{tour.click();}finally{delete tour.dataset.technicalWalk;}
+ }
+ function show(){
+  const selectedView=mode==='2d'?'plan':view;
+  for(const [name,button] of Object.entries(controls)){
+   button.setAttribute('aria-pressed',String(name===selectedView));
+  }
+  const live=state==='ready'&&selectedView!=='plan'&&$('viewReal').hidden;
+  stage.dataset.liveVisible=String(live);
+  if(frame)frame.dataset.visible=String(live);
+  stage.setAttribute('aria-busy',String(['checking','loading'].includes(state)&&selectedView!=='plan'));
+  fallback.hidden=selectedView!=='walk'||!technicalStates.has(state);
+  retry.hidden=!offerKey||!['pending','missing','error','failed'].includes(state);
+  const messages={
+   checking:'Проверяем, доступна ли детальная 3D-модель.',
+   technical:'Техническая 3D-модель · детальная сцена для этого эскиза пока недоступна.',
+   pending:'Для этого эскиза нужна подготовка детальной сцены. Пока доступна техническая 3D-модель.',
+   unsupported:'Для этой планировки доступна техническая 3D-модель.',
+   missing:'Детальная модель для выбранного эскиза не найдена. Доступен технический вид.',
+   error:'Не удалось проверить наличие детальной сцены. Доступен технический вид.',
+   available:'Детальная 3D-модель доступна. Выберите вид, чтобы её открыть.',
+   loading:'Загружаем детальную 3D-модель.',
+   ready:selectedView==='walk'?walkHelp:'Детальная 3D-модель выбранного эскиза.',
+   failed:'Детальная сцена не открылась. Доступна техническая 3D-модель этого эскиза.'
+  };
+  if(status.textContent!==messages[state])status.textContent=messages[state];
+  if(matchRows[selected]?.source==='film'&&$('planOrigin').textContent!=='Эскиз демонстрационного дома.'){
+   $('planOrigin').textContent='Эскиз демонстрационного дома.';
+  }
+  if(live&&sentMode!==view){
+   viewer.mode(view);
+   sentMode=view;
+  }
+  if(selectedView!=='exterior')$('viewSwitch').hidden=true;
+  $('reset').hidden=selectedView==='plan'||live||!$('viewReal').hidden;
+ }
+ function fail(){
+  clearFrame();
+  state='failed';
+  show();
+ }
+ function getViewerHost(){
+  if(!viewerHost){
+   viewerHost=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='viewer/irge-host.js';
+    script.onload=()=>window.IRGEViewerHost?resolve(window.IRGEViewerHost):reject(Error('3D viewer host unavailable'));
+    script.onerror=()=>reject(Error('3D viewer host did not load'));
+    document.head.append(script);
+   }).catch(error=>{viewerHost=null;throw error;});
+  }
+  return viewerHost;
+ }
+ async function start(){
+  if(state!=='available'||!binding)return;
+  const request=new AbortController();
+  load=request;
+  state='loading';show();
+  timeout=setTimeout(()=>{if(load===request)fail();},25000);
+  const sceneUrl=new URL(binding.response?'viewer/irge.html':'viewer/irge-118.html',location.href);
+  try{
+   const response=await fetch(sceneUrl,{method:'HEAD',signal:request.signal});
+   if(load!==request)return;
+   if(!response.ok){fail();return;}
+   const host=await getViewerHost();
+   if(load!==request)return;
+   const {hash,response:selection}=binding;
+   viewer=host.mount(stage,selection??{status:'asset',geometryHash:hash},{
+    viewerUrl:sceneUrl.href,expectedHash:hash,initialMode:view,
+    onStatus(next,child){
+     if(load!==request)return;
+     if(next==='failed'){fail();return;}
+     frame=child;frame.id='liveHouse';
+     if(next==='ready')clearTimeout(timeout);
+     state=next;show();
+    }
+   });
+  }catch{
+   if(load===request)fail();
+  }
+ }
+ async function findAsset(current,key,id,signal){
+  const hash=await IRGEPanoramaPlan.hash(current);
+  if(!hash)return {state:'technical'};
+  if(!key){
+   return hash===IRGECinema.hash?{state:'available',binding:{hash}}:{state:'technical'};
+  }
+  if(typeof id!=='string'||!id)return {state:'error'};
+  const response=await fetch('/api/houses/resolve',{
+   method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({offerKey:key,planId:id}),signal
+  });
+  if(response.status===404)return {state:'missing'};
+  if(!response.ok)return {state:'error'};
+  const result=await response.json();
+  const spec=result.houseSpec;
+  if(result.planId!==id||result.geometryVersion!==IRGEPanoramaPlan.version||
+     result.geometryHash!==hash||spec?.schema!=='irge.house-spec/1'||spec.hash!==hash||
+     await IRGEPanoramaPlan.hash(spec.p)!==hash)return {state:'failed'};
+  if(result.status==='generation_required')return {state:'pending'};
+  if(result.status==='generation_unsupported')return {state:'unsupported'};
+  if(result.status!=='asset'||result.asset?.schema!=='irge.house-assets/1')return {state:'failed'};
+  return {state:'available',binding:{hash,response:result}};
+ }
+ async function check(){
+  const serial=++epoch;
+  lookup?.abort();
+  clearFrame();
+  const request=new AbortController();
+  lookup=request;binding=null;state='checking';
+  show();
+  const lookupTimer=setTimeout(()=>request.abort(),10000);
+  try{
+   const result=await findAsset(plan,offerKey,planId,request.signal);
+   if(serial!==epoch)return;
+   binding=result.binding;state=result.state;
+  }catch{
+   if(serial!==epoch)return;
+   state='error';
+  }finally{
+   clearTimeout(lookupTimer);
+  }
+  lookup=null;
+  show();
+  if(binding&&mode==='3d')start();
+ }
+ function update(){
+  const next=options[selected];
+  const key=document.documentElement.dataset.planServer==='enabled'?matchOfferKey:null;
+  const id=key?matchRows[selected]?.id:null;
+  if(next&&(next!==plan||key!==offerKey||id!==planId)){
+   plan=next;offerKey=key;planId=id;view='exterior';
+   setRoof(true);elevation=.67;
+   if(!canvas.hidden)draw(next);
+   check();
+  }else show();
+ }
+ function selectView(next){
+  view=next;
+  setRoof(next==='exterior');
+  elevation=next==='dollhouse'?.88:.67;
+  selectMode('3d');
+  if(next==='walk'&&technicalStates.has(state))technicalWalk();
+  else start();
+ }
+ document.documentElement.dataset.resultViews='true';
+ controls.exterior.textContent='Фасад';
+ controls.dollhouse.hidden=false;
+ controls.walk.hidden=false;
+ $('sceneAvailability').hidden=false;
+ controls.exterior.onclick=()=>selectView('exterior');
+ controls.dollhouse.onclick=()=>selectView('dollhouse');
+ controls.walk.onclick=()=>selectView('walk');
+ tour.textContent='Панорамы 360°';
+ fallback.onclick=technicalWalk;
+ retry.onclick=check;
+ document.addEventListener('irge:plan-rendered',update);
+ update();
+}
+document.addEventListener('DOMContentLoaded',setupResultViews,{once:true});

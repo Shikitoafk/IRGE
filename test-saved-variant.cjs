@@ -8,8 +8,10 @@ function open(storage){
  function get(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);}
  get('view').parentElement=node();
  const btns=[0,1,2].map(v=>({dataset:{v},setAttribute(){},querySelector(){return node();}}));
- const document={documentElement:{dataset:{}},getElementById:get,createElement:node,querySelectorAll:()=>btns,addEventListener:(k,f)=>(ev[k]??=[]).push(f),dispatchEvent:e=>(ev[e.type]??[]).forEach(fn=>fn(e))};
- const context=vm.createContext({...E,...brief,IRGEMatch,IRGEOffer,document,window:{scrollTo(){},matchMedia:()=>({matches:true})},localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},Event:class{constructor(type){this.type=type;}},clearTimeout(){},cancelAnimationFrame(){}});
+ const document={body:{dataset:{}},documentElement:{dataset:{}},getElementById:get,createElement:node,querySelectorAll:()=>btns,addEventListener:(k,f)=>(ev[k]??=[]).push(f),dispatchEvent:e=>(ev[e.type]??[]).forEach(fn=>fn(e))};
+ const context=vm.createContext({...E,...brief,IRGEMatch,IRGEOffer,document,window:{scrollTo(){},matchMedia:()=>({matches:true})},
+  location:{search:''},URLSearchParams,IRGECinema:require('./cinema-demo.js'),
+  localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},Event:class{constructor(type){this.type=type;}},clearTimeout(){},cancelAnimationFrame(){}});
  for(const name of ['app.js','assistant.js'])vm.runInContext(fs.readFileSync(name,'utf8'),context);
  return {select:i=>btns[i].onclick(),selected:()=>vm.runInContext('selected',context),submit:p=>document.dispatchEvent({type:'shanyraq:ready',detail:p})};
 }
