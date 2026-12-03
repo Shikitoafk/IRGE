@@ -35,9 +35,6 @@
   if($('workspace').dataset.sample==='false'&&!$('drawing').hidden){$('searchArea').value=$('area').value;$('searchBeds').value=$('bed').value;$('searchBaths').value=$('bath').value;$('searchUtility').value=$('utility').checked?'yes':'no';}
   dlg.showModal();drawCatalogue();
  }
- if(typeof IRGECatalogue!=='undefined'){
-  $('catalogueOpen').hidden=false;
- }
  $('catalogueOpen').onclick=$('catalogueFromIntro').onclick=open;
  $('catalogueClose').onclick=()=>dlg.close();
  dlg.addEventListener('close',()=>{if(cameFromIntro&&returnIntro&&!intro.open){intro.showModal();$('catalogueFromIntro').focus();}});

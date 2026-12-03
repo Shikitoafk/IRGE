@@ -9,16 +9,17 @@
   {k:'utility',group:'05 / Технические помещения',q:'Нужна отдельная котельная?',hint:'Если пока не уверены, это можно изменить после опроса.',opts:[['yes','Нужна'],['no','Не нужна']]},
  ];
  let answers={},step=0,areaNote='',past=[],viaText=false,describing=false;
+ const context=e('projectIntake'),wishes=e('intakeWishes'),contextError=e('intakeLimitsError');
+ const total=steps.length+1;
  function draw(){
   const it=steps[step], raw=answers[it.k], filled=valid(it.k,raw);
-  e('introStep').textContent=(step+1)+' из '+steps.length+'  ·  '+it.group.split(' / ')[1];e('introQuestion').textContent=it.q;e('introHint').textContent=it.k==='bed'&&valid('family',answers.family)?it.hint+' Для '+answers.family+' чел. ориентир: '+(answers.family<=2?1:answers.family<=4?2:3)+'.':it.hint;
-  e('introCount').textContent=(step+1)+' / '+steps.length;
+  e('introStep').textContent=(step+1)+' из '+total+'  ·  '+it.group.split(' / ')[1];e('introQuestion').textContent=it.q;e('introHint').textContent=it.k==='bed'&&valid('family',answers.family)?it.hint+' Для '+answers.family+' чел. ориентир: '+(answers.family<=2?1:answers.family<=4?2:3)+'.':it.hint;
+  e('introCount').textContent=(step+1)+' / '+total;
   e('introProgress').value=step+1;
   Array.from(e('stepMeter').children).forEach((seg,i)=>seg.dataset.state=i===step?'current':i<step?'done':'pending');
   e('introSkip').hidden=step!==0;
-  e('intakeLimits').hidden=!(describing||step===steps.length-1);
   e('describeOpen').hidden=step!==0||describing;
-  e('introError').textContent=areaNote;back.hidden=viaText?!past.length:step===0;next.textContent=(viaText?steps.every((s,i)=>i===step||valid(s.k,answers[s.k])):step===steps.length-1)?'Показать план':'Далее';
+  e('introError').textContent=areaNote;back.hidden=viaText?!past.length:step===0;next.textContent='Далее';
   const btns=it.opts.map(([v,label])=>{
    const b=d.createElement('button');b.type='button';b.className='answer-option';b.textContent=label;
    b.setAttribute('aria-pressed',String(v==='more'?raw>=6:it.k==='utility'?typeof raw==='boolean'&&raw===(v==='yes'):raw===+v));
@@ -38,33 +39,65 @@
  }
  const df=e('describeForm'),description=e('houseDescription'), describeOpen=e('describeOpen');
  function setDescribe(value,focus=true){
-  describing=value;form.hidden=value;df.hidden=!value;e('intakeLimits').hidden=!(value||step===steps.length-1);describeOpen.hidden=value||step!==0;
+  describing=value;context.hidden=true;form.hidden=value;df.hidden=!value;describeOpen.hidden=value||step!==0;
   describeOpen.setAttribute('aria-expanded',String(value));
   e('stepMeter').hidden=value;e('introStep').textContent=value?'Быстрый старт':e('introStep').textContent;
   if(value){e('introQuestion').textContent='Опишите свой дом';e('introHint').textContent='Получите план, объём и прогулку по комнатам.';if(focus)description.focus();}
   else{draw();if(focus)describeOpen.focus();}
  }
  function goTo(i){if(step!==i)past.push(step);step=i;draw();animateStep();e('introQuestion').focus();}
- function finish(){
+ function review(){
   const min=minArea(answers);
   if(answers.area<min){
    areaNote='Для выбранных комнат нужно от '+min+' м². Укажите большую площадь или измените число комнат.';goTo(1);return;
   }
-  const dims={};
-  for(const [k,id] of [['width','intakeWidth'],['depth','intakeDepth']]){
-   const el=e(id);
-   if(el.value!==''&&!el.checkValidity()){e('intakeLimits').hidden=false;e('intakeLimits').open=true;e('intakeLimitsError').textContent='Габариты должны быть от 1 до 100 м.';el.focus();return;}
-   if(el.value!=='')dims[k]=Number(el.value);
+  form.hidden=true;df.hidden=true;describeOpen.hidden=true;context.hidden=false;
+  e('stepMeter').hidden=false;
+  e('introStep').textContent=total+' из '+total+'  ·  Ваш проект';
+  e('introProgress').value=total;e('introCount').textContent=total+' / '+total;
+  Array.from(e('stepMeter').children).forEach((seg,i)=>seg.dataset.state=i===steps.length?'current':'done');
+  e('introQuestion').textContent='Расскажите о вашем участке';
+  e('introHint').textContent='Площадь и состав комнат уточняют подбор. Другие пожелания останутся в проекте.';
+  for(const [key,id] of [['width','intakeWidth'],['depth','intakeDepth']]){
+   if(e(id).value===''&&answers[key])e(id).value=answers[key];
   }
-  if(e('intakeRotate')?.checked&&(dims.width??answers.width)&&(dims.depth??answers.depth))dims.allowRotation=true;
-  e('intakeLimitsError').textContent='';
-  d.dispatchEvent(new CustomEvent('shanyraq:ready',{detail:{...answers,...dims}}));
+  if(answers.allowRotation)e('intakeRotate').checked=true;
+  if(answers.width||answers.depth)e('intakeLimits').open=true;
+  e('introQuestion').focus();
  }
+ context.onsubmit=event=>{
+  event.preventDefault();
+  const additional=wishes.value.trim(),changes=parseBriefDescription(additional);
+  const unsupported=changes.unsupportedFloor||Object.keys(changes).some(k=>!valid(k,changes[k]));
+  const details={...answers,...changes,wishes:additional};
+  contextError.textContent='';
+  if(unsupported||details.area<minArea(details)){
+   contextError.textContent=unsupported?'Проверьте площадь, число комнат и этажность в пожеланиях. Сейчас доступен один этаж.':'Для выбранных комнат нужно от '+minArea(details)+' м².';
+   wishes.focus();return;
+  }
+  for(const [key,id] of [['width','intakeWidth'],['depth','intakeDepth'],['budget','intakeBudget']]){
+   const field=e(id);
+   if(!field.checkValidity()){
+    e('intakeLimits').open=true;contextError.textContent=key==='budget'?'Укажите бюджет целым числом от 1 до 100 млрд ₸.':'Допустимые габариты дома — от 1 до 100 м.';
+    field.focus();return;
+   }
+   if(field.value!=='')details[key]=Number(field.value);
+   else if(key!=='budget'&&!Object.hasOwn(changes,key))delete details[key];
+  }
+  details.allowRotation=Boolean(details.width&&details.depth&&(e('intakeRotate').checked||changes.allowRotation));
+  details.orientation=e('intakeOrientation').value;
+  const photo=e('intakePhoto').files[0];
+  if(photo&&(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>15*1024*1024)){
+   e('intakeLimits').open=true;contextError.textContent='Выберите JPG, PNG или WebP не больше 15 МБ.';e('intakePhoto').focus();return;
+  }
+  d.dispatchEvent(new CustomEvent('shanyraq:ready',{detail:{...details,photo}}));
+ };
+ e('projectIntakeBack').onclick=()=>{setDescribe(viaText,false);e('introQuestion').focus();};
  function advance(){
   if(!valid(steps[step].k,answers[steps[step].k]))return;
   areaNote='';
   const i=viaText?steps.findIndex(x=>!valid(x.k,answers[x.k])):(step<steps.length-1?step+1:-1);
-  if(i>=0)goTo(i);else finish();
+  if(i>=0)goTo(i);else review();
  }
  df.onsubmit=ev=>{
   ev.preventDefault();
@@ -75,13 +108,13 @@
   if(!keys.length){err.textContent='Укажите хотя бы один параметр, например «120 м²» или «3 спальни».';return;}
   viaText=true;past=[];answers={...out};err.textContent='';setDescribe(false,false);
   const i=steps.findIndex(x=>!valid(x.k,answers[x.k]));
-  if(i<0)finish();else{step=i;draw();e('introQuestion').focus();}
+  if(i<0)review();else{step=i;draw();e('introQuestion').focus();}
  };
  describeOpen.onclick=()=>{e('describeError').textContent='';setDescribe(true);};
  e('describeBack').onclick=()=>setDescribe(false);
  description.oninput=()=>{e('describeError').textContent='';};
  form.onsubmit=ev=>{ev.preventDefault();advance();};
  back.onclick=()=>{step=viaText?(past.pop()??0):Math.max(0,step-1);areaNote='';draw();animateStep();e('introQuestion').focus();};
- d.addEventListener('shanyraq:reset',()=>{answers={};step=0;areaNote='';past=[];viaText=false;description.value='';e('intakeWidth').value=e('intakeDepth').value='';if(e('intakeRotate'))e('intakeRotate').checked=false;e('intakeLimits').open=false;e('intakeLimitsError').textContent='';e('describeError').textContent='';setDescribe(false,false);});
+ d.addEventListener('shanyraq:reset',()=>{answers={};step=0;areaNote='';past=[];viaText=false;description.value='';context.reset();e('intakeLimits').open=false;contextError.textContent='';e('describeError').textContent='';setDescribe(false,false);});
  draw();
 })();

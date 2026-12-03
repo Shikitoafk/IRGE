@@ -20,12 +20,13 @@ async function submit(page, limits, text=request) {
  if(!await page.locator('#welcome').isVisible())await page.locator('#guidedBrief').click();
  await initial.click();
  await page.locator('#houseDescription').fill(text);
+ await page.locator('#describeForm button[type=submit]').click();
  if(limits){
   await page.locator('#intakeLimits summary').click();
   await page.locator('#intakeWidth').fill(String(limits[0]));
   await page.locator('#intakeDepth').fill(String(limits[1]));
  }
- await page.locator('#describeForm button[type=submit]').click();
+ await page.locator('#projectIntake button[type=submit]').click();
  await page.locator('#welcome').waitFor({state:'hidden'});
 }
 
@@ -46,9 +47,14 @@ async function run(browser, width, name, test) {
 async function hasDetail(page, visible) {
  await page.waitForFunction(value=>document.querySelector('.viewport').dataset.liveVisible===String(value),visible);
 }
+async function openExplorer(page) {
+ const inExplorer=await page.locator('#resultViewer:modal').count();
+ const dock=await page.locator('#workspaceDock').isVisible();
+ await page.locator(dock&&!inExplorer?'#workspaceExplore':'#to3d').click();
+}
 
 async function verifyDetail(page, mobile, width, screenshotPrefix=String(width)) {
- await page.locator('#to3d').click();
+ await openExplorer(page);
  await hasDetail(page,true);
  const frame=page.frames().find(isViewer);
  assert.ok(frame);
@@ -131,6 +137,7 @@ async function verifyExistingJourney(page) {
   await page.locator('#introChoices').getByRole('button',{name:answer,exact:true}).click();
   await page.locator('#introNext').click();
  }
+ await page.locator('#projectIntake button[type=submit]').click();
  await page.locator('#drawing').waitFor();
  assert.equal(await page.locator('#variants [data-v]:visible').count(),5);
  await page.locator('#siteOpen').click();
@@ -148,7 +155,7 @@ async function verifyExistingJourney(page) {
  await page.locator('#siteVariant').selectOption('4');
  await page.locator('#siteUse').click();
  assert.equal(await page.locator('#variants [data-v="4"]').getAttribute('aria-pressed'),'true');
- await page.locator('#costEstimate > summary').click();
+ await page.locator('#workspaceBudget').click();
  await page.locator('[name=ceiling]').fill('23000000');
  await page.locator('[name=city]').fill('Астана');
  await page.locator('[name=scope]').selectOption('warm-shell');
@@ -159,6 +166,7 @@ async function verifyExistingJourney(page) {
  await page.locator('#budgetForm button[type=submit]').click();
  await page.locator('#budgetReport').waitFor();
  assert.match(await page.locator('#budgetGrandTotal').innerText(),/₸/);
+ await page.locator('#workspaceProject').click();
  await page.locator('#engineerPreview').click();
  assert.equal(await page.locator('#engineerVariant').textContent(),'Вариант 5');
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#engineerPack').click()]);
@@ -205,7 +213,7 @@ async function verifyIntegration(browser) {
    const unsupported=offer.rows.findIndex((row,i)=>i>0&&row.plan.layout!=='cross-hall');
    await selectRow(page,unsupported,'generation_unsupported');
    await assetStatus(page,'Для этой планировки');
-   await page.locator('#to3d').click();
+   await openExplorer(page);
    assert.equal(await page.locator('#view').isVisible(),true);
    assert.equal(await page.locator('#assetRetry').isVisible(),false);
    await page.locator('.result-viewer').screenshot({path:join(screenshots,`live-${width}-technical.png`)});
@@ -218,7 +226,7 @@ async function verifyIntegration(browser) {
   if(pending===0)assert.equal((await response.json()).status,'generation_required');
   else await selectRow(page,pending,'generation_required');
   await assetStatus(page,'Нужна подготовка');
-  await page.locator('#to3d').click();
+  await openExplorer(page);
   assert.equal(await page.locator('#view').isVisible(),true);
   assert.equal(await page.locator('#assetRetry').isVisible(),true);
   assert.equal(await page.locator('#liveHouse').count(),0);
@@ -230,7 +238,7 @@ async function verifyIntegration(browser) {
    const selection=await response.json();
    assert.equal(selection.status,'asset');
    assert.equal(selection.houseSpec.p.area,area);
-   await page.locator('#to3d').click();
+   await openExplorer(page);
    await hasDetail(page,true);
    const frame=page.frames().find(isViewer);
    assert.equal(await frame.evaluate(()=>window.__irgeView().source),selection.geometryHash);
@@ -250,7 +258,7 @@ async function verifyIntegration(browser) {
   const roof=/\/api\/house-assets\/[a-f0-9]{64}\/roof\.glb$/;
   await page.route(roof,route=>route.fulfill({status:404,body:'Test missing asset'}));
   await startOffer(page);
-  await page.locator('#to3d').click();
+  await openExplorer(page);
   await assetStatus(page,'не открылась');
   assert.equal(await page.locator('#view').isVisible(),true);
   assert.equal(await page.locator('#liveHouse').count(),0);
@@ -263,7 +271,7 @@ async function verifyIntegration(browser) {
   await page.route(selectionEndpoint,route=>route.fulfill({status:503,json:{error:'Test unavailable'}}));
   await startOffer(page);
   await assetStatus(page,'Не удалось проверить');
-  await page.locator('#to3d').click();
+  await openExplorer(page);
   assert.equal(await page.locator('#view').isVisible(),true);
   await page.unroute(selectionEndpoint);
   await page.route(selectionEndpoint,async route=>{
@@ -327,7 +335,7 @@ async function main() {
     assert.equal(await variants.count(),5);
     for(const [index,variant] of (await variants.all()).entries()){
      await variant.click();
-     await page.locator('#to3d').click();
+     await openExplorer(page);
      await assetStatus(page,'Доступна техническая модель');
      assert.equal(await page.locator('#view').isVisible(),true);
      if(index<4)await page.locator('#closeScene').click();
@@ -351,11 +359,11 @@ async function main() {
    }}));
    await page.goto(origin);
    await submit(page);
-   await page.locator('#to3d').click();
+   await openExplorer(page);
    await hasDetail(page,true);
    await page.locator('#closeScene').click();
    await page.locator('#variants [data-v="1"]').click();
-   await page.locator('#to3d').click();
+   await openExplorer(page);
    await hasDetail(page,false);
    assert.equal(await page.locator('#liveHouse').count(),0);
    assert.equal(await page.locator('#view').isVisible(),true);

@@ -4,7 +4,13 @@
  if(!form||!panel||!report)return;
  let storage;try{storage=localStorage;}catch{}
  const B=IRGEBudget,keys=Object.keys(B.blank()),rateKeys=B.rateKeys;
- let data=B.load(storage),p=options[selected]||null,dirty=false;
+ let projectId=null,p=options[selected]||null,dirty=false;
+ const store={
+  getItem:key=>storage?.getItem(projectId?key+':'+projectId:key),
+  setItem:(key,value)=>storage.setItem(projectId?key+':'+projectId:key,value),
+  removeItem:key=>storage.removeItem(projectId?key+':'+projectId:key)
+ };
+ let data=B.load(store);
  const number=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:1});
  const heightNumber=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:2});
  const money=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:0});
@@ -37,11 +43,21 @@
  });
  form.addEventListener('submit',ev=>{
   ev.preventDefault();error.textContent='';
-  try{const raw=Object.fromEntries(keys.map(k=>[k,form.elements.namedItem(k).value]));data=B.normalize(raw);const persisted=B.save(storage,data);
+  try{const raw=Object.fromEntries(keys.map(k=>[k,form.elements.namedItem(k).value]));data=B.normalize(raw);const persisted=B.save(store,data);
    dirty=false;delete form.dataset.contextEdited;fill();draw();publish();if(!persisted)error.textContent='Расчёт доступен, но браузер не разрешил его сохранить.';}
   catch(e){dirty=true;draw();publish();error.textContent=e.message;}
  });
- id('budgetClear').addEventListener('click',()=>{const cleared=B.clear(storage);data=B.blank();dirty=false;delete form.dataset.contextEdited;fill();draw();publish();error.textContent=cleared?'':'Очистили форму, но браузер не подтвердил удаление сохранённой копии.';});
+ id('budgetClear').addEventListener('click',()=>{data=B.blank();const cleared=projectId?B.save(store,data):B.clear(store);dirty=false;delete form.dataset.contextEdited;fill();draw();publish();error.textContent=cleared?'':'Очистили форму, но браузер не подтвердил удаление сохранённой копии.';});
  document.addEventListener('irge:plan-rendered',e=>{p=e.detail;draw();});
+ document.addEventListener('irge:project-context',e=>{
+  const {workspaceId,budget,legacy}=e.detail;
+  if(projectId===(workspaceId||null))return;
+  projectId=workspaceId||null;
+  let existing;try{existing=store.getItem(B.key);}catch{}
+  data=B.load(store);dirty=false;delete form.dataset.contextEdited;
+  if(!existing&&legacy){data=B.load(storage);B.save(store,data);}
+  else if(!existing&&budget){data.ceiling=budget;B.save(store,data);}
+  fill();draw();publish();
+ });
  fill();draw();publish();
 })();

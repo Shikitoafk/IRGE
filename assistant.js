@@ -2,10 +2,10 @@
 (()=>{
  const e=id=>document.getElementById(id), form=e('chatForm'),input=e('chatInput'),log=e('messages'),chips=e('choices'),home=e('welcome'),studio=e('workspace'),result=e('drawing'),storage='shanyraq-brief-v1';
  const entry=e('frontDoor'),recovery=e('planRecovery'),empty=e('emptyPlan');
- let project={},history=[],active=false,preview=false,cataloguePreview=false;
+ let project={},history=[],acceptedRows=[],active=false,preview=false,cataloguePreview=false,revising=false;
  const safe={read(){try{return JSON.parse(localStorage.getItem(storage)||'null')}catch{return null}},write(o){try{localStorage.setItem(storage,JSON.stringify(o))}catch{}},clear(){try{localStorage.removeItem(storage)}catch{}}};
  function bubble(who,txt){history.push({who,txt});const p=document.createElement('p');p.className='bubble '+who;p.textContent=txt;log.append(p);log.scrollTop=log.scrollHeight;}
- function setStudy(show){entry.hidden=true;studio.hidden=false;delete studio.dataset.filmHouse;e('filmOpen').hidden=true;active=show;if(show){studio.dataset.sample='false';e('assistantTitle').textContent='План вашего дома';e('drawingKind').textContent='Ваш эскиз';e('assistantTitle').focus({preventScroll:true});}else stopReveal();window.scrollTo(0,0);}
+ function setStudy(show){entry.hidden=true;studio.hidden=false;delete studio.dataset.filmHouse;e('filmOpen').hidden=true;active=show;if(show){studio.dataset.sample='false';e('assistantTitle').textContent='Ваш дом';e('drawingKind').textContent='Ваш эскиз';e('assistantTitle').focus({preventScroll:true});}else stopReveal();window.scrollTo(0,0);}
  function showExample(){
   entry.hidden=true;studio.hidden=false;result.inert=false;
   delete studio.dataset.filmHouse;
@@ -27,24 +27,30 @@
   e('introClose').setAttribute('aria-label',hasPlan?'Закрыть опрос и вернуться к плану':'Закрыть опрос');
   stopReveal();if(!home.open)home.showModal();e('introQuestion').focus({preventScroll:true});
  }
- function closeIntake(){if(home.open)home.close();(studio.hidden?e('quickDescription'):e('resetProject')).focus({preventScroll:true});}
+ function closeIntake(){if(home.open)home.close();(studio.hidden?e('guidedBrief'):e('resetProject')).focus({preventScroll:true});}
  e('introClose').onclick=closeIntake;
  e('introSkip').onclick=()=>{if(studio.hidden)showExample();closeIntake();};
- e('guidedBrief').onclick=()=>openIntake(true);
- e('quickBrief').onsubmit=event=>{
-  event.preventDefault();
-  const description=e('quickDescription').value.trim();
-  if(!description)return;
-  openIntake(true);
-  e('describeOpen').click();
-  e('houseDescription').value=description;
-  e('describeForm').requestSubmit();
- };
+ e('guidedBrief').onclick=()=>{revising=false;openIntake(true);};
+ e('writtenBrief').onclick=()=>{e('guidedBrief').click();e('describeOpen').click();};
  home.addEventListener('cancel',ev=>{ev.preventDefault();closeIntake();});
  function setChips(labels){chips.replaceChildren(...labels.map(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>receive(s);return b;}));}
- function tags(){const a=[];if(valid('family',project.family))a.push(project.family+' чел.');if(valid('area',project.area))a.push(project.area+' м²');if(valid('bed',project.bed))a.push('Спальни: '+project.bed);if(valid('bath',project.bath))a.push('Санузлы: '+project.bath);if(valid('utility',project.utility))a.push(project.utility?'С котельной':'Без котельной');e('briefStatus').textContent=a.length?a.join(' · '):'Параметры появятся здесь';}
- const persist=()=>{if(!cataloguePreview)safe.write({...project,variant:selected});};
- document.addEventListener('irge:variant-selected',()=>{if(active&&preview)persist();});
+ function tags(){const a=[];if(valid('family',project.family))a.push(project.family+' чел.');if(valid('area',project.area))a.push(project.area+' м²');if(valid('bed',project.bed))a.push('Спальни: '+project.bed);if(valid('bath',project.bath))a.push('Санузлы: '+project.bath);if(valid('utility',project.utility))a.push(project.utility?'с котельной':'без котельной');e('briefStatus').textContent=a.length?'Запрос · '+a.join(' · '):'Параметры появятся здесь';}
+ const snapshot=()=>({...project,variant:selected,transcript:history.slice(-15)});
+ const persist=()=>{if(!cataloguePreview)safe.write(snapshot());};
+ function dispatchProject(name,detail){
+  if(typeof CustomEvent!=='function')return;
+  const current=project;
+  const send=()=>{if(project===current)document.dispatchEvent(new CustomEvent(name,{detail}));};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',send,{once:true});
+  else send();
+ }
+ function rememberVersion(){
+  const id=acceptedRows[selected]?.id;
+  if(id)project.planId=id;else delete project.planId;
+  persist();
+  if(!cataloguePreview)dispatchProject('irge:project-version',snapshot());
+ }
+ document.addEventListener('irge:variant-selected',()=>{if(active&&preview&&!result.inert)rememberVersion();});
  let latestRequest=0;
  function setRecovery(message,label='',action=null){
   empty.hidden=false;
@@ -57,13 +63,17 @@
  }
  function reviseBrief(){
   openIntake(true);
+  revising=true;
   e('describeOpen').click();
   const source=[project.family&&project.family+' человек',project.area+' м²',project.bed===5?'5 спален':project.bed+' спальни',project.bath+' санузла',project.utility?'с котельной':'без котельной'];
   e('houseDescription').value=source.filter(Boolean).join(', ');
   e('intakeWidth').value=project.width??'';
   e('intakeDepth').value=project.depth??'';
   if(e('intakeRotate'))e('intakeRotate').checked=Boolean(project.allowRotation);
-  if(project.width||project.depth)e('intakeLimits').open=true;
+  e('intakeWishes').value=project.wishes??'';
+  e('intakeOrientation').value=project.orientation??'';
+  e('intakeBudget').value=project.budget??'';
+  if(project.width||project.depth||project.orientation||project.budget)e('intakeLimits').open=true;
  }
  function matchFailure(message, retry){
   e('chatProgress').textContent=retry?'Подбор временно недоступен':'Проверьте параметры';
@@ -85,17 +95,23 @@
   setRecovery(preview?'Подбираем новый вариант. Ниже предыдущий план.':'Подбираем планировки.');
   const finish=(match)=>{
    if(serial!==latestRequest)return;
-   if(!applyMatch(match,preferred)){
+   const rows=match.rows||[];
+   const savedIndex=q.planId?rows.findIndex(row=>row.id===q.planId):-1;
+   if(!applyMatch(match,savedIndex>=0?savedIndex:preferred)){
     result.hidden=true;e('jumpPlan').hidden=true;
     setRecovery('Подходящий план не найден. Попробуйте увеличить допустимые габариты.','Изменить параметры',reviseBrief);
     e('planOrigin').textContent='';e('chatProgress').textContent='Уточните параметры';return;
    }
+   acceptedRows=rows;
    result.hidden=false;result.inert=false;studio.dataset.recovery='false';e('jumpPlan').hidden=false;empty.hidden=true;
    const compare=e('compareSection');if(compare)compare.hidden=options.length<2;
    if(animate||!preview)selectMode('2d');preview=true;
    e('chatProgress').textContent='Эскиз готов';e('planOrigin').textContent='';
-   if(announce&&preview&&!animate)bubble('assistant','Планировки обновлены.');
-   setChips([]);persist();e('resume').hidden=!safe.read();
+   if(q.planId&&savedIndex<0)bubble('assistant','Этот сохранённый вариант сейчас недоступен. На экране актуальные планировки по вашему запросу.');
+   else if(announce&&preview&&!animate)bubble('assistant','Планировки обновлены.');
+   setChips([]);
+   if(q.planId&&savedIndex<0)persist();else rememberVersion();
+   e('resume').hidden=!safe.read();
   };
   const local=()=>IRGEOffer.resolve(q,{...settings,requestId:q.requestId});
   if(document.documentElement.dataset.planServer==='enabled'){
@@ -132,8 +148,13 @@
   e('chatProgress').textContent='Планировки готовы';showResult();
  }
  function start(initial=''){
-  project={};history=[];log.replaceChildren();preview=false;result.hidden=true;e('jumpPlan').hidden=true;e('emptyPlan').hidden=false;setStudy(true);
+  project={workspaceId:requestToken()};history=[];log.replaceChildren();preview=false;result.hidden=true;e('jumpPlan').hidden=true;e('emptyPlan').hidden=false;setStudy(true);
+  dispatchProject('irge:project-context',project);
   if(initial)receive(initial,true);else question();
+ }
+ function applyChanges(entries){
+  if(entries.some(([key,value])=>project[key]!==value)){delete project.requestId;delete project.planId;}
+  for(const [key,value] of entries)project[key]=value;
  }
  function receive(raw,first=false){
   const s=raw.trim().slice(0,400);if(!s)return;
@@ -141,14 +162,14 @@
   if(!active){start(s);return;}
   bubble('user',s);input.value='';
   const q=pending(), found=parse(s,q?.[0]??(project.area<minArea(project)?'area':null));
-  if(found.unsupportedFloor){bubble('assistant','Сейчас демо строит только один этаж. Могу сделать одноэтажный вариант с тем же набором комнат.');delete found.unsupportedFloor;e('chatProgress').textContent='Доступен 1 этаж';setChips(['Продолжить с одним этажом']);project.pendingFloor=true;Object.entries(found).forEach(([k,v])=>{if(valid(k,v))project[k]=v;});return;}
+  if(found.unsupportedFloor){bubble('assistant','Сейчас доступен один этаж. Могу подобрать одноэтажный дом с тем же набором комнат.');delete found.unsupportedFloor;e('chatProgress').textContent='Доступен 1 этаж';setChips(['Продолжить с одним этажом']);project.pendingFloor=true;applyChanges(Object.entries(found).filter(([key,value])=>valid(key,value)));return;}
   if(project.pendingFloor){if(!/одним|один|1 этаж|одноэтаж/i.test(s)){bubble('assistant','Выберите одноэтажный вариант, если он подходит.');return;}delete project.pendingFloor;question();return;}
-  const entries=Object.entries(found);if(entries.length){const bad=entries.find(([k,v])=>!valid(k,v));if(bad){bubble('assistant','В демо этот параметр вне диапазона. Доступны 45–240 м², 1–5 спален, 1–3 санузла и 1–12 жильцов.');return;}if(entries.some(([k,v])=>project[k]!==v))delete project.requestId;for(const [k,v] of entries)project[k]=v;question();return;}
+  const entries=Object.entries(found);if(entries.length){const bad=entries.find(([k,v])=>!valid(k,v));if(bad){bubble('assistant','Доступны 45–240 м², 1–5 спален, 1–3 санузла и 1–12 жильцов.');return;}applyChanges(entries);question();return;}
   if(first){bubble('assistant','Уточню параметры по одному, чтобы собрать эскиз.');question();}
-  else{const m=pending();bubble('assistant',m?'Не получилось выделить ответ. Можно нажать один из вариантов ниже или ответить числом.':'В этой версии можно изменить площадь, число спален или санузлов и наличие котельной. Например: «150 м², 4 спальни».');}
+  else{const m=pending();bubble('assistant',m?'Выберите вариант ответа или введите число.':'Сейчас я могу изменить площадь, число спален, число санузлов и наличие котельной. Например, «150 м², 4 спальни».');}
  }
- form.onsubmit=x=>{x.preventDefault();receive(input.value);};
- function resetToBrief(){openIntake(true);}
+ form.onsubmit=x=>{x.preventDefault();receive(input.value);if(active&&preview&&!result.inert)persist();};
+ function resetToBrief(){revising=false;openIntake(true);}
  function openBrief(p,animate=false,save=true){
   if(p?.catalogueId){
    if(openCatalogue(p.catalogueId,save))return true;
@@ -158,7 +179,13 @@
   if(!p||nextQuestion(p,p.source==='catalogue')||p.area<minArea(p))return false;
   if(home.open)home.close();
   cataloguePreview=!save;e('catalogueKeep').hidden=save;
-  project={...p};history=[];preview=false;input.value='';log.replaceChildren();setStudy(true);tags();
+  const {transcript,...brief}=p;
+  project={...brief,workspaceId:p.workspaceId||requestToken()};history=[];preview=false;input.value='';log.replaceChildren();setStudy(true);tags();
+  setChips([]);
+  if(Array.isArray(transcript)&&transcript.length){
+   for(const message of transcript.slice(-15))if(['assistant','user'].includes(message?.who)&&typeof message.txt==='string')bubble(message.who,message.txt.slice(0,400));
+  }else if(project.wishes)bubble('user',project.wishes);
+  dispatchProject('irge:project-context',{...project,legacy:!p.workspaceId});
   e('chatProgress').textContent='Подбираю план';
   showResult(false,animate,[0,1,2,3,4].includes(p.variant)?p.variant:0);return true;
  }
@@ -168,7 +195,8 @@
   const plan=row.plan||row, brief=row.brief||{area:plan.area,bed:3,bath:2,utility:false};
   ++latestRequest;
   cataloguePreview=!save;
-  project={...brief,source:'catalogue',catalogueId:id};
+  const legacyId='catalogue:'+id;
+  project={...brief,source:'catalogue',catalogueId:id,workspaceId:legacyId,requestId:legacyId};
   history=[];log.replaceChildren();setChips([]);
   setStudy(true);tags();
   e('area').value=brief.area;e('bed').value=brief.bed;e('bath').value=brief.bath;e('utility').checked=brief.utility;
@@ -179,28 +207,38 @@
   e('compareSection').hidden=true;
   e('jumpPlan').hidden=false;
   e('catalogueKeep').hidden=save;
+  dispatchProject('irge:project-context',project);
   empty.hidden=true;result.hidden=false;result.inert=false;studio.dataset.recovery='false';
   applyMatch({plans:[plan],rows:[{source:'catalogue',id}]},0);
+  acceptedRows=[{id}];
   selectMode('2d');preview=true;
-  if(save)persist();
+  if(save)rememberVersion();
   e('resume').hidden=!safe.read();
   return true;
  }
  document.addEventListener('irge:catalogue-choice',event=>openCatalogue(event.detail));
  document.addEventListener('irge:catalogue-custom',event=>{
-  openIntake(true);
+  resetToBrief();
   e('describeOpen').click();
   e('houseDescription').value=event.detail;
  });
  e('catalogueKeep').onclick=()=>{
-  cataloguePreview=false;persist();
+  cataloguePreview=false;rememberVersion();
   e('catalogueKeep').hidden=true;
   e('resume').hidden=false;
   e('chatProgress').textContent='Эскиз сохранён';
  };
  document.addEventListener('shanyraq:ready',ev=>{
-  if(openBrief(ev.detail,true))document.dispatchEvent?.(new Event('irge:project-created'));
+  const {photo,...brief}=ev.detail;
+  const fresh=!revising;
+  brief.workspaceId=fresh?requestToken():project.workspaceId;
+  if(!fresh)brief.transcript=history.slice(-15);
+  revising=false;
+  if(!openBrief(brief,true))return;
+  if(fresh)document.dispatchEvent?.(new Event('irge:project-created'));
+  if(photo&&typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('irge:site-photo',{detail:photo}));
  });
+ document.addEventListener('irge:project-open',event=>openBrief(event.detail));
  e('resetProject').onclick=resetToBrief;
  e('resume').hidden=!safe.read();
  e('resume').onclick=()=>{const p=safe.read();if(!openBrief(p))openIntake(true);};

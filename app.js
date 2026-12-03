@@ -42,19 +42,23 @@ function renderAlternatives(){
   b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
-  const source=b.querySelector('.variant-source');if(source)source.textContent=/^house-[a-f0-9]{64}$/.test(matchRows[i]?.id||'')?'Готовый 3D-тур':'';
+  const source=b.querySelector('.variant-source');if(source)source.textContent=/^house-[a-f0-9]{64}$/.test(matchRows[i]?.id||'')?'Детальный 3D':'';
   b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
  }
 }
 function variantName(i){if(matchRows[i]?.source==='film')return 'План из ролика';return matchRows.length?'Вариант '+(i+1):['Компактный','Широкий','Вытянутый'][i]||'Вариант '+(i+1);}
-function planThumbnail(p,maxW,maxD,w=104,h=62){
+function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
  const scale=Math.min((w-14)/maxW,(h-14)/maxD),sx=(w-p.width*scale)/2,sy=(h-p.depth*scale)/2;
  const marks=p.rooms.map(r=>'<rect x="'+fn(sx+r.x*scale)+'" y="'+fn(sy+r.y*scale)+'" width="'+fn(r.w*scale)+'" height="'+fn(r.d*scale)+'" fill="'+r.color+'" stroke="#6c6357" stroke-width=".65"/>').join('');
  const doors=p.openings.map(o=>{
   const path=o.axis==='x'?'M'+fn(sx+o.from*scale)+' '+fn(sy+o.fixed*scale)+'H'+fn(sx+o.to*scale):'M'+fn(sx+o.fixed*scale)+' '+fn(sy+o.from*scale)+'V'+fn(sy+o.to*scale);
   return '<path d="'+path+'" stroke="#fffcf5" stroke-width="'+(o.kind==='entrance'?2.4:1.6)+'"/>';
  }).join('');
- return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false">'+marks+doors+'</svg>';
+ const names={living:'Гостиная',kitchen:'Кухня',bed:'Сп.'};
+ const labels=withLabels?p.rooms.filter(r=>names[r.t]&&r.w*scale>28&&r.d*scale>18).map(r=>
+  '<text x="'+fn(sx+(r.x+r.w/2)*scale)+'" y="'+fn(sy+(r.y+r.d/2)*scale)+'">'+names[r.t]+(r.t==='bed'?' '+(r.n.match(/\d+$/)?.[0]||''):'')+'</text>'
+ ).join(''):'';
+ return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false">'+marks+doors+labels+'</svg>';
 }
 (function setupCompare(){
  const dialog=$('compareDialog'),left=$('pairLeft'),right=$('pairRight');
@@ -99,7 +103,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62){
  function drawPair(){
   const [a,b]=indices.map(i=>options[i]);
   const maxW=Math.max(a.width,b.width),maxD=Math.max(a.depth,b.depth);
-  $('pairPlans').innerHTML=planThumbnail(a,maxW,maxD,180,112)+planThumbnail(b,maxW,maxD,180,112);
+  $('pairPlans').innerHTML=planThumbnail(a,maxW,maxD,160,146,true)+planThumbnail(b,maxW,maxD,160,146,true);
   for(const [position,select] of [[0,left],[1,right]]){
    select.value=String(indices[position]);
    for(const item of select.options)item.disabled=Number(item.value)===indices[1-position];
@@ -114,7 +118,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62){
   drawPairBudget(a,b);
   filterPair();
   [$('pairUseLeft'),$('pairUseRight')].forEach((btn,i)=>{
-   btn.textContent='Открыть '+(indices[i]+1);
+   btn.textContent='Выбрать вариант '+(indices[i]+1);
    btn.setAttribute('aria-label','Открыть: '+names[i]);
   });
  }
@@ -132,6 +136,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62){
  }
  function use(i){
   stopReveal();mode='2d';choose(indices[i]);document.dispatchEvent(new Event('irge:variant-selected'));dialog.close();
+  document.dispatchEvent(new Event('irge:workspace-plan'));
   const chosen=document.querySelector('[data-v="'+selected+'"]');chosen.focus({preventScroll:true});
   chosen.scrollIntoView({block:'nearest',inline:'nearest'});
  }
@@ -248,12 +253,11 @@ function render(){
  const p=options[selected];if(!p)return;
  const beds=p.rooms.filter(r=>r.t==='bed'),baths=p.rooms.filter(r=>r.t==='bath');
  const living=p.rooms.find(r=>r.t==='living'),small=p.rooms.some(r=>r.t!=='hall'&&(r.d<1.35||r.w<1.35));
- const src=matchRows[selected]?.source;
- $('chosenPlanIndex').textContent=variantName(selected)+(src==='initial'?' · из базы':src==='new'?' · новый эскиз':'');
+ $('chosenPlanIndex').textContent=variantName(selected);
  $('chosenPlanTitle').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':living?'Гостиная '+fmt(living.area)+' м²':'Выбранный эскиз';
- const notes=[beds.length+' '+(beds.length===1?'спальня':beds.length<5?'спальни':'спален'),baths.length+' '+(baths.length===1?'санузел':'санузла')];
- if(p.layout==='cross-hall')notes.push('из прихожей можно пройти к спальням, минуя гостиную');
- if(small)notes.push('проверьте узкие помещения на плане');
+ const notes=document.documentElement.dataset.workspaceTools?[]:[beds.length+' '+(beds.length===1?'спальня':beds.length<5?'спальни':'спален'),baths.length+' '+(baths.length===1?'санузел':'санузла')];
+ if(p.layout==='cross-hall')notes.push('Спальни доступны из прихожей, минуя гостиную.');
+ if(small)notes.push('Проверьте узкие помещения на плане.');
  $('chosenPlanNote').textContent=notes.join(' · ');
  $('summary').innerHTML='<div><dt>Площадь по контуру</dt><dd>'+fmt(p.area)+' м²</dd></div><div><dt>Габариты дома</dt><dd>'+fmt(p.width)+' × '+fmt(p.depth)+' м</dd></div>';
  const real=mode==='3d'&&matchedVisual()&&!preferLive;
@@ -321,7 +325,7 @@ function setupResultViews(){
  }
  $('planZoomOut').onclick=()=>zoomPlan(Math.max(1,planZoom-.25));
  $('planZoomIn').onclick=()=>zoomPlan(Math.min(2,planZoom+.25));
- const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen');
+ const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen'),entry=$('workspaceExplore');
  const technicalStates=new Set(['technical','pending','unsupported','missing','error','failed']);
  const coarse=window.matchMedia('(pointer: coarse)').matches;
  const walkHelp=coarse?'Потяните для обзора. Удерживайте стрелки для движения.':'Перетаскивание: обзор. WASD или стрелки: движение.';
@@ -356,7 +360,7 @@ function setupResultViews(){
  document.addEventListener('fullscreenchange',()=>{
   const fullscreen=document.fullscreenElement===surface;
   full.setAttribute('aria-pressed',String(fullscreen));
-  full.textContent=fullscreen?'Выйти из полного экрана':'На весь экран';
+  full.textContent=fullscreen?'Свернуть':'Полный экран';
  });
  function clearFrame(){
   clearTimeout(timeout);
@@ -378,16 +382,19 @@ function setupResultViews(){
   const canExplore=['available','loading','ready'].includes(state);
   controls.exterior.textContent=inExplorer?'Снаружи':canExplore?'Открыть 3D':'Технический 3D';
   controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
+  entry.setAttribute('aria-label',canExplore?'Открыть интерактивную 3D-модель':state==='checking'?'Открыть 3D':'Открыть техническую 3D-модель');
   if(plan)$('exploreTitle').textContent='Дом '+fmt(plan.area)+' м²';
   planTools.hidden=!inExplorer||selectedView!=='plan';
   $('planZoomOut').disabled=planZoom<=1;
-  $('exploreType').textContent=selectedView==='plan'?'Планировка':live?'Интерактивная 3D-модель':state==='loading'||state==='checking'?'Подготовка 3D':'Техническая модель';
+  const busy=state==='loading'||state==='checking';
+  shell.dataset.assetState=state;
+  $('exploreType').textContent=selectedView==='plan'?'Планировка':live?'Интерактивная 3D-модель':busy?'Технический предпросмотр':'Техническая модель';
   stage.dataset.liveVisible=String(live);
   if(frame)frame.dataset.visible=String(live);
-  stage.setAttribute('aria-busy',String(['checking','loading'].includes(state)&&selectedView!=='plan'));
+  stage.setAttribute('aria-busy',String(busy&&selectedView!=='plan'));
   fallback.hidden=!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
   fallback.textContent=selectedView==='fly'?'Технический полёт':'Техническая прогулка';
-  retry.hidden=!offerKey||!['pending','missing','error','failed'].includes(state);
+  retry.hidden=inExplorer&&selectedView==='plan'||!offerKey||!['pending','missing','error','failed'].includes(state);
   const messages={
    checking:'Проверяем 3D-модель.',
    technical:'Доступна техническая модель.',

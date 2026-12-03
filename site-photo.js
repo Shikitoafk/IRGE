@@ -4,7 +4,7 @@
  const picker=$('siteVariant'), variantInfo=$('siteVariantInfo');
  const status=$('siteStatus'), controls=['siteX','siteY','siteScale','siteAngle','siteTilt'].map($);
  let url='',loading='',pointer=null;
- let variant=0,referenceDiagonal=0,referenceHeight=0;
+ let variant=0,referenceDiagonal=0,referenceHeight=0,workspaceId=null;
  function setVariant(index){
   variant=index;const plan=options[variant];if(!plan)return;
   variantInfo.textContent=fmt(plan.area)+' м² по контуру · '+fmt(plan.width)+' × '+fmt(plan.depth)+' м';
@@ -28,15 +28,30 @@
  function remove(){
   if(url)URL.revokeObjectURL(url);if(loading)URL.revokeObjectURL(loading);
   url=loading='';photo.removeAttribute('src');input.value='';result.hidden=true;status.textContent='';
+  $('siteUploadLabel').textContent='Добавить фото';
   controls.forEach(x=>x.value=x.defaultValue);
  }
- $('siteOpen').onclick=()=>{if(!options[selected]||dlg.open)return;preparePicker();dlg.showModal();redraw();};
+ const embedded=()=>dlg.parentElement.id==='workspaceLandPanel';
+ function openPlot(){
+  if(!options[selected]||dlg.open)return;
+  if(embedded()){
+   document.dispatchEvent(new Event('irge:workspace-land'));
+   dlg.show();
+  }else dlg.showModal();
+  preparePicker();redraw();
+ }
+ function closePlot(){
+  if(embedded()){$('workspacePlan').click();$('workspacePlan').focus({preventScroll:true});}
+  else{dlg.close();$('legacySiteOpen').focus({preventScroll:true});}
+ }
+ $('siteOpen').onclick=$('legacySiteOpen').onclick=openPlot;
+ document.addEventListener('irge:plan-rendered',()=>{if(embedded()&&dlg.open)preparePicker();});
  $('siteUse').onclick=()=>{
   if(!dlg.open||!options[variant])return;
   stopReveal();choose(variant);document.dispatchEvent(new Event('irge:variant-selected'));
-  dlg.close();$('siteOpen').focus({preventScroll:true});
+  closePlot();
  };
- $('siteClose').onclick=()=>dlg.close();
+ $('siteClose').onclick=closePlot;
  $('siteSave').onclick=()=>{
   if(!url||result.hidden||!photo.naturalWidth||!house.width)return;
   redraw();
@@ -59,8 +74,7 @@
  $('siteRemove').onclick=()=>{remove();input.focus();};
  document.addEventListener('irge:project-created',remove);
  controls.forEach(e=>e.addEventListener('input',redraw));
- input.addEventListener('change',async()=>{
-  const file=input.files[0];
+ async function loadPhoto(file){
   if(!file)return;
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024){status.textContent='Выберите JPG, PNG или WebP не больше 15 МБ.';input.value='';return;}
   if(loading)URL.revokeObjectURL(loading);
@@ -69,8 +83,19 @@
   if(loading!==next)return;
   if(url)URL.revokeObjectURL(url);
   url=next;loading='';photo.src=url;result.hidden=false;
-  status.textContent='Фото готово. Можно менять эскизы без повторной загрузки.';
+  $('siteUploadLabel').textContent='Заменить фото';
+  status.textContent='Фото участка добавлено.';
   redraw();
+ }
+ input.addEventListener('change',()=>loadPhoto(input.files[0]));
+ document.addEventListener('irge:site-photo',event=>loadPhoto(event.detail));
+ document.addEventListener('irge:project-context',event=>{
+  const {orientation,width,depth,workspaceId:nextId}=event.detail;
+  if(workspaceId&&workspaceId!==nextId)remove();
+  workspaceId=nextId;
+  const info=$('siteContext');
+  info.textContent=[orientation&&'Въезд · '+orientation,(width||depth)&&'Предел дома · '+[width&&width+' м шириной',depth&&depth+' м глубиной'].filter(Boolean).join(', ')].filter(Boolean).join('   /   ');
+  info.hidden=!info.textContent;
  });
  photo.addEventListener('load',redraw);
  house.onpointerdown=e=>{
