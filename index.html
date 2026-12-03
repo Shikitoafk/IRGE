@@ -42,7 +42,7 @@
  <div><p id="chosenPlanIndex" class="chosen-index"></p><h3 id="chosenPlanTitle">Выбранный эскиз</h3><p id="chosenPlanNote"></p></div>
  <dl id="summary" class="summary" aria-label="Габариты выбранного дома"></dl>
 </header>
-<div class="toolbar"><span id="drawingKind" class="kind">Эскиз дома</span><div class="tools"><button id="to2d" aria-pressed="false">2D-план</button><button id="to3d" aria-pressed="true">3D-вид</button><button id="siteOpen" type="button">На участке</button></div></div>
+<div class="toolbar"><span id="drawingKind" class="kind">Эскиз дома</span><div class="tools"><button id="to2d" aria-pressed="false">2D-план</button><button id="to3d" aria-pressed="true">3D-вид</button><button id="siteOpen" type="button" aria-haspopup="dialog">На участке</button></div></div>
 <div class="viewport" data-mode="3d"><canvas id="view" tabindex="0" aria-label="3D-модель: стрелки вращают, плюс и минус меняют масштаб"></canvas><div id="plan" style="width:100%;height:100%" hidden></div><span id="sceneLabel" class="scene-label" aria-hidden="true">ОБЪЁМ / ВАРИАНТ 01</span><p id="legend" class="legend">Потяните для вращения.</p><span class="axis" aria-hidden="true">СЕТКА: 1 М</span><figure id="viewReal" hidden><img src="irge-render-120-example.webp" alt="Иллюстрация фасада дома 120 м²" loading="lazy"><figcaption>AI-иллюстрация по этому эскизу. Не фото дома.</figcaption></figure></div>
 <div class="view-details"><p id="planOrigin" role="status"></p><button id="viewSwitch" type="button" hidden>Интерактивная модель</button></div>
 
@@ -125,13 +125,19 @@
 <section id="tourPoints" hidden aria-labelledby="tourPointsTitle"><div class="point-guide"><h3 id="tourPointsTitle">Точки на плане</h3><p id="tourCurrentPoint" role="status"></p><p>Открыты только комнаты, до которых можно пройти через дверь. Перетаскивайте вид или используйте стрелки для обзора.</p></div><div id="tourPointMap" role="group" aria-label="Точки обзора на плане выбранного дома"></div><div id="tourPointNext" role="group" aria-label="Соседние точки обзора"></div></section>
 </dialog>
 <dialog id="siteDialog" aria-labelledby="siteTitle"><header><div><span>IRGE / ПРИМЕРКА</span><h2 id="siteTitle">Дом на вашем участке</h2></div><button id="siteClose" type="button" class="plain">Закрыть</button></header>
-<p>Загрузите фото с уровня глаз, на котором видно место для дома. Фото не отправляется на сервер.</p>
+<p id="siteIntro">Загрузите одно фото с уровня глаз и сравните варианты на нём. Фото остаётся только в этой вкладке.</p>
 <div class="site-upload"><label for="siteFile">Фото участка</label><input id="siteFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <p id="siteStatus" role="status"></p>
-<div id="siteResult" hidden><div id="siteScene"><img id="sitePhoto" alt="Загруженное фото участка"><canvas id="siteHouse" aria-hidden="true"></canvas></div>
-<p>Перетащите дом или настройте положение ползунками.</p>
+<div id="siteResult" hidden>
+<div class="site-plan-picker">
+ <label for="siteVariant">Эскиз на фото<select id="siteVariant" aria-describedby="siteVariantInfo"></select></label>
+ <span id="siteVariantInfo"></span>
+</div>
+<div id="siteScene"><img id="sitePhoto" alt="Загруженное фото участка"><canvas id="siteHouse" aria-hidden="true"></canvas></div>
+<div class="site-actions"><button id="siteUse" type="button">Открыть этот эскиз</button><button id="siteSave" type="button" class="plain">Скачать PNG</button><button id="siteRemove" type="button" class="plain">Убрать фото</button></div>
+<p class="site-arrange-note">Перетащите дом. При переключении положение и масштаб не меняются.</p><details class="site-adjust"><summary>Настроить ракурс и масштаб</summary>
 <div class="site-controls"><label>Горизонталь<input id="siteX" type="range" min="0" max="100" value="51"></label><label>Вертикаль<input id="siteY" type="range" min="0" max="100" value="67"></label><label>Масштаб<input id="siteScale" type="range" min="20" max="160" value="78"></label><label>Поворот<input id="siteAngle" type="range" min="-180" max="180" value="-27"></label><label>Наклон камеры<input id="siteTilt" type="range" min="0" max="45" value="18"></label></div>
-<div class="site-actions"><button id="siteSave" type="button">Скачать примерку PNG</button><button id="siteRemove" type="button" class="plain">Убрать фото</button></div></div>
-<p class="site-note">Примерка по фото, не привязка к границам участка. Масштаб и ракурс настраиваются вручную.</p></dialog>
+</details></div>
+<p class="site-note">Визуальная примерка, не проверка границ или отступов. Масштаб относительно фото задаётся вручную.</p></dialog>
 <dialog class="film" id="filmDialog" aria-label="Видео проекта"><header><strong>IRGE · архитектурный фильм</strong><button type="button" class="plain" id="filmClose">Закрыть</button></header><video id="film" controls playsinline preload="none" poster="irge-flow-tour.webp" data-src="irge-flow-tour.mp4"></video><p>Фильм о переходе от чертежа к объёму. Вашу планировку можно обойти в 3D-туре.</p></dialog>
 <script src="engine.js"></script><script src="fixtures.js"></script><script src="catalogue-engine.js"></script><script src="hybrid-catalogue.js"></script><script src="match-cache.js"></script><script src="unique-offer.js"></script><script src="engineer-pack.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="panorama-plan.js"></script><script src="panorama-assets.js"></script><script src="panorama-view.js"></script><script src="tour.js"></script><script src="catalogue-ui.js"></script><script src="budget.js"></script><script src="budget-ui.js"></script></body></html>

@@ -223,7 +223,8 @@ function draw(p,canvasOverride=canvas, scene=null){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  const a=scene?.angle??yaw,el=scene?.tilt??elevation;
  const c=Math.cos(a),s=Math.sin(a),ce=Math.cos(el),se=Math.sin(el);
- const sc=Math.min(w/(Math.hypot(p.width,p.depth)*1.13),h/(Math.hypot(p.width,p.depth)*.76+p.height))*(scene?.scale??zoom);
+ const diagonal=scene?.referenceDiagonal??Math.hypot(p.width,p.depth),referenceHeight=scene?.referenceHeight??p.height;
+ const sc=Math.min(w/(diagonal*1.13),h/(diagonal*.76+referenceHeight))*(scene?.scale??zoom);
  const u=(x,y,z)=>{x-=p.width/2;y-=p.depth/2;const dep=x*s+y*c;return [(scene?scene.x*w:w/2)+(x*c-y*s)*sc,(scene?scene.y*h:h*.535)+(dep*se-z*ce)*sc,dep*ce+z*se];};
  if(!scene){ctx.lineWidth=.7;ctx.strokeStyle='#d3b98432';
  const mx=Math.ceil(p.width+2),my=Math.ceil(p.depth+2);
