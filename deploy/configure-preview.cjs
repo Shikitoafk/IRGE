@@ -14,8 +14,12 @@ const routes = ['/api/plans/match', '/api/houses/resolve', '/api/house-assets/:h
 const config = {
   $schema: 'https://openapi.vercel.sh/vercel.json',
   framework: null,
-  buildCommand: 'node deploy/prepare-frontend.cjs',
+  buildCommand: 'node deploy/build-vercel.cjs',
   outputDirectory: 'dist',
+  headers: ['baked.glb', 'roof.glb'].map(file => ({
+    source: '/api/house-assets/:hash/' + file,
+    headers: [{ key: 'Content-Type', value: 'model/gltf-binary' }]
+  })),
   rewrites: routes.map(source => ({ source, destination: upstream.origin + source }))
 };
 fs.writeFileSync(path.resolve(__dirname, '..', 'vercel.json'), JSON.stringify(config, null, 2) + '\n');
