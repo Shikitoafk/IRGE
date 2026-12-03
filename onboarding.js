@@ -29,7 +29,8 @@
   const detail=e('introDetail'), showArea=it.k==='area', showMore=it.k==='family'&&raw>=6;
   e('introDetailWrap').hidden=!showArea&&!showMore;
   e('introDetailLabel').textContent=showArea?'Точная площадь, м²':'Сколько человек (6–12)';
-  detail.min=showArea?45:6;detail.max=showArea?240:12;detail.value=(showArea||showMore)&&Number.isFinite(raw)?raw:'';
+  detail.min=showArea?45:6;detail.max=showArea?240:12;detail.step=showArea?'0.01':'1';
+  detail.value=(showArea||showMore)&&Number.isFinite(raw)?raw:'';
   next.disabled=!filled;
  }
  e('introDetail').addEventListener('input',ev=>{const k=steps[step].k,v=ev.target.valueAsNumber;answers[k]=v;next.disabled=!valid(k,v);for(const b of choices.children){const opt=steps[step].opts[[...choices.children].indexOf(b)][0];b.setAttribute('aria-pressed',String(opt==='more'?v>=6:+opt===v));}});

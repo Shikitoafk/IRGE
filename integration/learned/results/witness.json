@@ -1,0 +1,164 @@
+[
+  {
+    "brief": {
+      "area": 147.37,
+      "bed": 3,
+      "bath": 3,
+      "utility": true,
+      "width": 10.4,
+      "depth": 14.97,
+      "allowRotation": false
+    },
+    "seed": 111904,
+    "constrained": {
+      "emitted": false,
+      "witnessChecks": 3500,
+      "maskedTokens": 0,
+      "numericChecks": 0,
+      "numericFallbacks": 0,
+      "unavailable": 1
+    },
+    "direct": {
+      "attempts": 192,
+      "rawValid": 124,
+      "clear": 115,
+      "extraClearFromRepair": 4,
+      "uniqueClearHashes": 119
+    },
+    "procedural": {
+      "attempts": 24,
+      "valid": 24,
+      "clear": 21
+    },
+    "elapsedMs": 502.01829999999995
+  },
+  {
+    "brief": {
+      "area": 150,
+      "bed": 3,
+      "bath": 3,
+      "utility": true,
+      "width": 10.72,
+      "depth": 14.79,
+      "allowRotation": false
+    },
+    "seed": 114281,
+    "constrained": {
+      "emitted": false,
+      "witnessChecks": 3500,
+      "maskedTokens": 0,
+      "numericChecks": 0,
+      "numericFallbacks": 0,
+      "unavailable": 1
+    },
+    "direct": {
+      "attempts": 192,
+      "rawValid": 101,
+      "clear": 96,
+      "extraClearFromRepair": 10,
+      "uniqueClearHashes": 106
+    },
+    "procedural": {
+      "attempts": 24,
+      "valid": 24,
+      "clear": 23
+    },
+    "elapsedMs": 295.6233000000001
+  },
+  {
+    "brief": {
+      "area": 152.63,
+      "bed": 3,
+      "bath": 3,
+      "utility": true,
+      "width": 14.63,
+      "depth": 11.04,
+      "allowRotation": true
+    },
+    "seed": 116658,
+    "constrained": {
+      "emitted": false,
+      "witnessChecks": 3500,
+      "maskedTokens": 0,
+      "numericChecks": 0,
+      "numericFallbacks": 0,
+      "unavailable": 1
+    },
+    "direct": {
+      "attempts": 192,
+      "rawValid": 112,
+      "clear": 105,
+      "extraClearFromRepair": 10,
+      "uniqueClearHashes": 115
+    },
+    "procedural": {
+      "attempts": 24,
+      "valid": 24,
+      "clear": 23
+    },
+    "elapsedMs": 251.28200000000004
+  },
+  {
+    "brief": {
+      "area": 155.26,
+      "bed": 3,
+      "bath": 3,
+      "utility": true,
+      "width": 11.36,
+      "depth": 14.47,
+      "allowRotation": false
+    },
+    "seed": 119035,
+    "constrained": {
+      "emitted": false,
+      "witnessChecks": 3500,
+      "maskedTokens": 0,
+      "numericChecks": 0,
+      "numericFallbacks": 0,
+      "unavailable": 1
+    },
+    "direct": {
+      "attempts": 192,
+      "rawValid": 110,
+      "clear": 105,
+      "extraClearFromRepair": 6,
+      "uniqueClearHashes": 111
+    },
+    "procedural": {
+      "attempts": 24,
+      "valid": 24,
+      "clear": 24
+    },
+    "elapsedMs": 198.16229999999996
+  },
+  {
+    "brief": {
+      "area": 157.89,
+      "bed": 3,
+      "bath": 3,
+      "utility": true
+    },
+    "seed": 121412,
+    "constrained": {
+      "emitted": false,
+      "witnessChecks": 3500,
+      "maskedTokens": 0,
+      "numericChecks": 0,
+      "numericFallbacks": 0,
+      "unavailable": 1
+    },
+    "direct": {
+      "attempts": 192,
+      "rawValid": 108,
+      "clear": 105,
+      "extraClearFromRepair": 9,
+      "uniqueClearHashes": 114
+    },
+    "procedural": {
+      "attempts": 24,
+      "valid": 24,
+      "clear": 24
+    },
+    "elapsedMs": 210.83809999999994
+  }
+]

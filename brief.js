@@ -14,9 +14,11 @@ const toN=x=>/^[0-9]+$/.test(x)?+x:numbers[x];
 function parse(text, expected=null){
  const s=text.toLowerCase().replaceAll('ё','е').replace(/м\s*\^\s*2/g,'м2').replace(/(\d)\s+(?=м[²2])/g,'$1 ');const out={};
  for(const [k,a] of Object.entries(fields)){
-  const a1=s.match(new RegExp('(?:^|[^а-я0-9])'+n+'\\s*(?:'+a+')','iu'));
-  const a2=s.match(new RegExp('(?:'+a+')\\s*[:=—-]?\\s*'+n+'(?:$|[^а-я0-9])','iu'));
-  const m=a1||a2;if(m)out[k]=toN(m[1]);
+  const amount=k==='area'?'(\\d{1,3}(?:[.,]\\d{1,2})?|'+Object.keys(numbers).join('|')+')':n;
+  const boundary=k==='area'?'[^а-я0-9.,]':'[^а-я0-9]';
+  const a1=s.match(new RegExp('(?:^|'+boundary+')'+amount+'\\s*(?:'+a+')','iu'));
+  const a2=s.match(new RegExp('(?:'+a+')\\s*[:=—-]?\\s*'+amount+'(?:$|'+boundary+')','iu'));
+  const m=a1||a2;if(m)out[k]=k==='area'&&/^\d/.test(m[1])?Number(m[1].replace(',','.')):toN(m[1]);
  }
  const dimensions=s.match(/(?:^|[^\d.,])(\d{1,3}(?:[.,]\d{1,3})?)\s*[×xх]\s*(\d{1,3}(?:[.,]\d{1,3})?)\s*м(?![0-9²а-я])/iu);
  if(dimensions){out.width=Number(dimensions[1].replace(',','.'));out.depth=Number(dimensions[2].replace(',','.'));out.allowRotation=/можно\s+(?:развернуть|повернуть)|поворот\s+(?:разрешен|возможен|допустим)/iu.test(s)&&!/нельзя\s+(?:развернуть|повернуть)|без\s+поворота/iu.test(s);}
@@ -38,7 +40,7 @@ function parseBriefDescription(text){
  if(/(?:^|[^0-9])(?:[2-9]|1[0-9])[-– ]?этажн/i.test(s))out.unsupportedFloor=true;
  return out;
 }
-function valid(k,v){return k==='utility'||k==='allowRotation'?typeof v==='boolean':k==='width'||k==='depth'?Number.isFinite(v)&&v>=1&&v<=100:Boolean(limits[k]&&Number.isInteger(v)&&v>=limits[k][0]&&v<=limits[k][1]);}
+function valid(k,v){return k==='utility'||k==='allowRotation'?typeof v==='boolean':k==='width'||k==='depth'?Number.isFinite(v)&&v>=1&&v<=100:Boolean(limits[k]&&(k==='area'?Number.isFinite(v):Number.isInteger(v))&&v>=limits[k][0]&&v<=limits[k][1]);}
 function nextQuestion(p,skipFamily=false){return prompts.find(([k])=>!(skipFamily&&k==='family')&&!valid(k,p[k]))||null;}
 function minArea(p){const e=typeof module!=='undefined'&&module.exports?require('./engine.js').minimumConceptArea:minimumConceptArea;return e(p);}
 function planActions(p){
