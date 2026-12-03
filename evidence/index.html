@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRGE viewer verification</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; background: #f4f0e7; color: #242820; }
+  body { width: min(1160px, calc(100% - 40px)); margin: 38px auto 64px; }
+  h1 { margin: 0; font-size: clamp(28px, 4vw, 46px); line-height: 1.1; }
+  h2 { margin: 35px 0 8px; }
+  h3 { margin: 22px 0 7px; }
+  p { max-width: 70ch; }
+  a { color: #254c3f; }
+  .pair, .three { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  figure { margin: 0; }
+  img { width: 100%; display: block; height: auto; }
+  figcaption { margin-top: 4px; font-size: .9rem; }
+  @media (max-width: 650px) { .pair, .three { grid-template-columns: 1fr; } }
+</style>
+<h1>IRGE viewer verification</h1>
+<p>Chrome captures of the genuine 3D scenes. The archive's meshes and baked textures are used throughout. The paired views show the original and updated camera framing of the 118 m² offline reference.</p>
+
+<h2>118 m² reference walkthrough</h2>
+<h3>Exterior</h3>
+<div class="pair">
+  <figure><a href="exterior-before.jpg"><img src="exterior-before.jpg" alt="Original front-door view from the path"></a><figcaption>Original viewer</figcaption></figure>
+  <figure><a href="exterior-after.jpg"><img src="exterior-after.jpg" alt="Updated front-door view from the same path"></a><figcaption>Updated viewer</figcaption></figure>
+</div>
+<h3>Living room</h3>
+<div class="pair">
+  <figure><a href="living-before.jpg"><img loading="lazy" src="living-before.jpg" alt="Original living room camera facing the sofa"></a><figcaption>Original viewer</figcaption></figure>
+  <figure><a href="living-after.jpg"><img loading="lazy" src="living-after.jpg" alt="Updated living room camera framing the coffee table and sofa"></a><figcaption>Updated viewer</figcaption></figure>
+</div>
+<h3>Kitchen</h3>
+<div class="pair">
+  <figure><a href="kitchen-before.jpg"><img loading="lazy" src="kitchen-before.jpg" alt="Original kitchen view above the worktop"></a><figcaption>Original viewer</figcaption></figure>
+  <figure><a href="kitchen-after.jpg"><img loading="lazy" src="kitchen-after.jpg" alt="Updated kitchen view showing the worktop and cabinets"></a><figcaption>Updated viewer</figcaption></figure>
+</div>
+<h3>Bedroom</h3>
+<div class="pair">
+  <figure><a href="bedroom-before.jpg"><img loading="lazy" src="bedroom-before.jpg" alt="Original bedroom camera facing the headboard"></a><figcaption>Original viewer</figcaption></figure>
+  <figure><a href="bedroom-after.jpg"><img loading="lazy" src="bedroom-after.jpg" alt="Updated bedroom camera framing the bed and nightstand"></a><figcaption>Updated viewer</figcaption></figure>
+</div>
+<h3>Bathroom</h3>
+<div class="pair">
+  <figure><a href="bathroom-before.jpg"><img loading="lazy" src="bathroom-before.jpg" alt="Original bathroom camera facing the back wall"></a><figcaption>Original viewer</figcaption></figure>
+  <figure><a href="bathroom-after.jpg"><img loading="lazy" src="bathroom-after.jpg" alt="Updated bathroom camera showing the tub and toilet"></a><figcaption>Updated viewer</figcaption></figure>
+</div>
+
+<h2>Three houses delivered by the local API</h2>
+<div class="three">
+  <figure><a href="96-roof-off.jpg"><img loading="lazy" src="96-roof-off.jpg" alt="Roof removed from the two-bedroom 96-square-metre house"></a><figcaption>96 m² · <a href="96-overview.jpg">Exterior</a> · <a href="96-plan.jpg">Plan</a></figcaption></figure>
+  <figure><a href="118-roof-off.jpg"><img loading="lazy" src="118-roof-off.jpg" alt="Roof removed from the three-bedroom 118-square-metre house"></a><figcaption>118 m² · <a href="118-overview.jpg">Exterior</a> · <a href="118-plan.jpg">Plan</a></figcaption></figure>
+  <figure><a href="160-roof-off.jpg"><img loading="lazy" src="160-roof-off.jpg" alt="Roof removed from the four-bedroom 160-square-metre house"></a><figcaption>160 m² · <a href="160-overview.jpg">Exterior</a> · <a href="160-plan.jpg">Plan</a></figcaption></figure>
+</div>
+<p><a href="118-website-cutaway.jpg">118 m² cutaway on the staged IRGE results page</a></p>
+</html>

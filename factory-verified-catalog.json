@@ -1,0 +1,38 @@
+[
+  {
+    "id": "house-a4f0bbd48f16",
+    "area": 96,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "width": 10.415781687028781,
+    "depth": 9.21678303987044,
+    "state": "built",
+    "attempts": 1,
+    "output": "{\"assetFiles\":[{\"name\":\"baked.glb\",\"size\":4440220},{\"name\":\"roof.glb\",\"size\":3028},{\"name\":\"illumination.png\",\"size\":809164},{\"name\":\"albedo.png\",\"size\":600592}],\"manifest\":\"house-spec.json\",\"renderMs\":16564,\"renderQuality\":\"proof-low\",\"engineeringReview\":false,\"publish\":false}",
+    "error": null
+  },
+  {
+    "id": "house-1441ca686a85",
+    "area": 118,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "width": 11.547746877059687,
+    "depth": 10.21844358525162,
+    "state": "built",
+    "attempts": 1,
+    "output": "{\"assetFiles\":[{\"name\":\"baked.glb\",\"size\":4836828},{\"name\":\"roof.glb\",\"size\":3032},{\"name\":\"illumination.png\",\"size\":759887},{\"name\":\"albedo.png\",\"size\":570445}],\"manifest\":\"house-spec.json\",\"renderMs\":19896,\"renderQuality\":\"proof-low\",\"engineeringReview\":false,\"publish\":false}",
+    "error": null
+  },
+  {
+    "id": "house-f37d6196a4b6",
+    "area": 160,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "width": 13.446716337198222,
+    "depth": 11.898815739675062,
+    "state": "built",
+    "attempts": 1,
+    "output": "{\"assetFiles\":[{\"name\":\"baked.glb\",\"size\":5497696},{\"name\":\"roof.glb\",\"size\":3032},{\"name\":\"illumination.png\",\"size\":726142},{\"name\":\"albedo.png\",\"size\":565202}],\"manifest\":\"house-spec.json\",\"renderMs\":19273,\"renderQuality\":\"proof-low\",\"engineeringReview\":false,\"publish\":false}",
+    "error": null
+  }
+]

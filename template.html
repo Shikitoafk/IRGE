@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IRGE · Живой 3D</title>
+<style>
+:root{color-scheme:dark;font:15px/1.4 system-ui,sans-serif;color:#fff6e6;background:#202822;--ink:#fff6e6;--sub:#c7cabc;--accent:#e7c089;--line:#47544b}
+*{box-sizing:border-box}body{margin:0;min-width:280px}button,a{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #d8ad6f;outline-offset:3px}
+.bar{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:9px clamp(12px,3vw,36px);border-bottom:1px solid #38463d}
+.mark{display:flex;align-items:center;gap:14px}.mark strong{font-size:24px;letter-spacing:.04em}.mark span{font-size:13px;color:var(--sub)}
+.nav{display:flex;gap:5px;flex-wrap:wrap}.nav button,.action{min-height:42px;border:0;border-radius:5px;background:#344338;padding:7px 12px}.nav button[aria-pressed=true],.primary{background:var(--accent);color:#202822;font-weight:750}
+main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:1px;background:#39453d}
+#stage{height:clamp(345px,77dvh,906px);position:relative;overflow:hidden;background:#33413b}
+#screen{display:block;width:100%;height:100%;touch-action:none;outline-offset:-4px;cursor:grab}
+.badge{position:absolute;top:14px;left:14px;background:#233129e8;color:var(--ink);padding:6px 10px;border-radius:4px;pointer-events:none}
+.badge small{display:block;color:#e4ccb1;font-size:11px}.badge #place{font-size:15px;font-weight:700}
+#loading{position:absolute;inset:auto 15% 46%;text-align:center;padding:12px;background:#29382c;color:#fff6e6;border-radius:5px}
+.controls,.side{display:grid;gap:10px;padding:15px;background:#242f28;align-content:start}.side h2{font-size:16px;margin:0}.side p{font-size:13px;margin:0;color:var(--sub)}
+#map{position:relative;width:100%;margin-top:4px}#map button{position:absolute;display:grid;place-items:center;line-height:1.15;color:#332c23;font-size:10px;border:1px solid #343a32;padding:0 2px;text-align:center;overflow:hidden}#map button.current{outline:2px solid #f7bd70;z-index:2}
+#rooms-picker summary{cursor:pointer;font-weight:700;padding:6px 0}
+#walkpad{display:none;position:absolute;bottom:12px;left:12px;gap:5px;grid-template-columns:repeat(3,43px);touch-action:none}
+#walkpad button{width:43px;height:43px;background:#20312bdd;border:1px solid #d6dcca;color:#fff;font-size:18px;border-radius:6px;touch-action:none}
+#walkpad :nth-child(1){grid-column:2}#walkpad :nth-child(2){grid-column:1}#walkpad :nth-child(4){grid-column:3}
+aside hr{width:100%;border:0;border-top:1px solid var(--line)}
+footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
+[hidden]{display:none!important}
+@media(max-width:740px){main{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side h2,.side p,.side hr{grid-column:1/-1}#lock{display:none}#stage{height:clamp(315px,63dvh,595px)}}
+@media(pointer:coarse),(max-width:740px){body[data-mode=walk] #walkpad{display:grid}}
+.embedded body{min-width:0;overflow:hidden}
+.embedded :is(.bar,footer,.badge small){display:none}
+.embedded main{display:block;position:relative}
+.embedded #stage{height:100dvh}
+.embedded .badge,.embedded .side{display:none}
+.embedded body[data-mode=walk] :is(.badge,.side){display:block}
+.embedded .side{position:absolute;bottom:12px;right:12px;background:none;padding:0}
+.embedded .side>:not(#reset):not(#rooms-picker){display:none}
+.embedded #rooms-picker,.embedded #reset{background:#20312bf5;border:1px solid #d6dcca;border-radius:5px}
+.embedded #rooms-picker{margin-bottom:6px;padding:0 10px}
+.embedded #rooms-picker summary{min-height:42px;align-content:center}
+.embedded #rooms-picker[open]{width:min(230px,calc(100vw - 28px));padding-bottom:10px}
+</style>
+<body data-mode="walk" __BAKED__>
+<header class="bar"><div class="mark"><strong>IRGE</strong><span id="house-title">Лаборатория</span></div><nav class="nav" aria-label="Режим осмотра"><button type="button" data-mode-button="walk" aria-pressed="true">Прогулка</button><button type="button" data-mode-button="aerial">Облёт</button><button type="button" data-mode-button="plan">Сверху</button></nav></header>
+<main><section id="stage" aria-label="Модель дома"><canvas id="screen" tabindex="0" aria-label="Живая 3D-сцена. Стрелки или WASD для движения. Потяните мышью, чтобы оглядеться."></canvas>
+<div class="badge"><small>ОДИН И ТОТ ЖЕ ДОМ</small><span id="place">Перед домом</span></div><div id="loading" role="status">Открываю 3D-сцену…</div>
+<div id="walkpad" aria-label="Движение"><button type="button" data-walk="w" aria-label="Вперёд">↑</button><button type="button" data-walk="a" aria-label="Влево">←</button><button type="button" data-walk="s" aria-label="Назад">↓</button><button type="button" data-walk="d" aria-label="Вправо">→</button></div>
+</section><aside class="side"><h2 id="house-size">Дом</h2><p id="house-summary"></p>
+<button type="button" class="action primary" id="go">Пройти в гостиную</button><button type="button" class="action" id="reset">Вернуться во двор</button><button type="button" class="action" id="lock">Захватить мышь</button><button type="button" class="action" id="roof" hidden>Снять крышу</button>
+<hr><details id="rooms-picker" open><summary>Комнаты</summary><div id="map" aria-label="Комнаты исходного плана"></div></details><p>Клик по комнате открывает её в той же модели. В прогулке стены останавливают камеру.</p>
+</aside></main>
+<footer>Лабораторная версия: реальная геометрия и движение камеры, не построенный дом. Для субботы используйте уже проверенный режим показа.</footer>
+<script type="application/json" id="house-data">__HOUSE__</script>
+<script type="application/octet-stream" id="asset-base">__BASE__</script>
+<script type="application/octet-stream" id="asset-roof">__ROOF__</script>
+<script type="application/octet-stream" id="asset-sky">__SKY__</script>
+<script type="application/octet-stream" id="asset-atlas">__ATLAS__</script>
+<script>__BUNDLE__</script>

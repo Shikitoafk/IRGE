@@ -1,0 +1,11 @@
+[
+  {
+    "id": "house-1441ca686a85",
+    "area": 118,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "width": 11.547746877059687,
+    "depth": 10.21844358525162,
+    "output": "{\"assetFiles\":[{\"name\":\"baked.glb\",\"size\":4836828},{\"name\":\"roof.glb\",\"size\":3032},{\"name\":\"illumination.png\",\"size\":759887},{\"name\":\"albedo.png\",\"size\":570445}],\"manifest\":\"house-spec.json\",\"renderMs\":19896,\"renderQuality\":\"proof-low\",\"engineeringReview\":false,\"publish\":false}"
+  }
+]
