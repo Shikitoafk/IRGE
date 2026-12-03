@@ -1,0 +1,78 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.5333)",
+  "metrics": [
+    {
+      "area": 96,
+      "mobile": false,
+      "fps": 57,
+      "cutawayMs": 54,
+      "walkMs": 30,
+      "firstFrameMs": 3577,
+      "colliders": 13,
+      "textures": 95,
+      "estimatedTextureMiB": 468,
+      "estimatedProbeMiB": 0
+    },
+    {
+      "area": 118,
+      "mobile": false,
+      "fps": 63,
+      "cutawayMs": 56,
+      "walkMs": 36,
+      "recoveryMs": 1222,
+      "firstFrameMs": 2827,
+      "colliders": 22,
+      "textures": 110,
+      "estimatedTextureMiB": 512,
+      "estimatedProbeMiB": 0
+    },
+    {
+      "area": 160,
+      "mobile": false,
+      "fps": 75,
+      "cutawayMs": 45,
+      "walkMs": 31,
+      "firstFrameMs": 1422,
+      "colliders": 25,
+      "textures": 104,
+      "estimatedTextureMiB": 492,
+      "estimatedProbeMiB": 0
+    },
+    {
+      "area": 96,
+      "mobile": true,
+      "fps": 84,
+      "cutawayMs": 54,
+      "walkMs": 37,
+      "firstFrameMs": 2138,
+      "colliders": 13,
+      "textures": 95,
+      "estimatedTextureMiB": 228,
+      "estimatedProbeMiB": 0
+    },
+    {
+      "area": 118,
+      "mobile": true,
+      "fps": 96,
+      "cutawayMs": 56,
+      "walkMs": 41,
+      "firstFrameMs": 1745,
+      "colliders": 22,
+      "textures": 110,
+      "estimatedTextureMiB": 258,
+      "estimatedProbeMiB": 0
+    },
+    {
+      "area": 160,
+      "mobile": true,
+      "fps": 92,
+      "cutawayMs": 45,
+      "walkMs": 47,
+      "firstFrameMs": 1717,
+      "colliders": 25,
+      "textures": 104,
+      "estimatedTextureMiB": 245,
+      "estimatedProbeMiB": 0
+    }
+  ]
+}

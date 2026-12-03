@@ -1,0 +1,17 @@
+{
+  "browser": "158.0.8127.89",
+  "results": [
+    {
+      "mbps": 4,
+      "assetLatencyMs": 150,
+      "firstUsableMs": 68028,
+      "verifiedBytes": 32323442,
+      "phases": [
+        "model",
+        "materials",
+        "lighting",
+        "final"
+      ]
+    }
+  ]
+}

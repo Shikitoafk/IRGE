@@ -1,0 +1,80 @@
+{
+  "startupGuard": {
+    "nonLoopbackRejected": true,
+    "railwayRejected": true
+  },
+  "default": {
+    "catalog": 3,
+    "procedural": 2
+  },
+  "optional": {
+    "catalogueCheck": 3,
+    "catalog": 0,
+    "learned": 5,
+    "plans": 5
+  },
+  "fallback": [
+    {
+      "area": 147.37,
+      "plans": 5,
+      "learned": 0
+    },
+    {
+      "area": 150,
+      "plans": 5,
+      "learned": 0
+    },
+    {
+      "area": 152.63,
+      "plans": 5,
+      "learned": 0
+    },
+    {
+      "area": 155.26,
+      "plans": 5,
+      "learned": 0
+    },
+    {
+      "area": 157.89,
+      "plans": 5,
+      "learned": 0
+    }
+  ],
+  "demo": {
+    "hash": "169c9fd785c4d54d0c6116f25dd1579a80d27e3f45962918fb51a0abfcbffed8",
+    "offerRows": 5,
+    "catalog": 0,
+    "learned": 5,
+    "badge": "План от обученной модели",
+    "source": {
+      "kind": "learned",
+      "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+      "checkpoint": "pilot-4-a16051a",
+      "seed": 104773,
+      "trial": 17,
+      "geometryHash": "169c9fd785c4d54d0c6116f25dd1579a80d27e3f45962918fb51a0abfcbffed8",
+      "decoding": "constrained",
+      "geometry": "deterministic",
+      "rehearsal": true
+    },
+    "assetDigests": 3,
+    "realProduct": true,
+    "wasd": true,
+    "guidedLiving": true,
+    "roofAndPlan": true,
+    "browser": "158.0.8127.89",
+    "errors": 0,
+    "externalRequests": 0
+  },
+  "mobile": {
+    "viewportWidth": 320,
+    "reducedMotion": true,
+    "technicalCanvasHidden": true,
+    "cancelAndReopen": true,
+    "source": "169c9fd785c4d54d0c6116f25dd1579a80d27e3f45962918fb51a0abfcbffed8",
+    "assetRequests": 3,
+    "touchRoomSelection": true,
+    "errors": 0
+  },
+  "replayAfterRestart": true
+}
