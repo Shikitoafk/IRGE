@@ -7,10 +7,12 @@ import Contract from './contract.cjs';
 const $=id=>document.getElementById(id);
 const canvas=$('screen');
 const loading=$('loading');
+const retryScene=$('retry-scene');
 const parentOrigin=window.parent!==window&&/^https?:$/.test(location.protocol)?location.origin:null;
 const expected=new URLSearchParams(location.search).get('hash');
 const referenceAssets=new URLSearchParams(location.search).get('assets')==='reference';
 const mobile=matchMedia('(pointer: coarse)').matches;
+const materialTextureLimit=768;
 const embedded=Boolean($('house-data').textContent.trim());
 const waitMessage='Открываю 3D-сцену…';
 const failedMessage='3D-сцена недоступна. Откройте технический вид или попробуйте ещё раз.';
@@ -18,6 +20,14 @@ const clockStart=performance.now();
 let sourceHash=null;
 let controls=null;
 let requestedMode=null;
+
+function failScene() {
+  loading.hidden=false;
+  loading.textContent=parentOrigin?failedMessage:'3D-сцена недоступна. Попробуйте открыть её ещё раз.';
+  retryScene.hidden=Boolean(parentOrigin);
+  report('failed');
+}
+retryScene.onclick=()=>location.reload();
 
 function report(state) {
   if(parentOrigin) window.parent.postMessage({type:'irge-view-status',state,hash:sourceHash},parentOrigin);
@@ -232,14 +242,20 @@ function roomProbes(renderer,scene,spec) {
   const pmrem=new T.PMREMGenerator(renderer);
   const target=new T.WebGLCubeRenderTarget(mobile?64:128,{type:T.HalfFloatType});
   const cube=new T.CubeCamera(.05,60,target);
+  const probes=[];
   try {
-    return spec.p.rooms.map(r=>{
+    for(const r of spec.p.rooms) {
       cube.position.set(r.x+r.w/2,1.35,-(r.y+r.d/2));
       cube.updateMatrixWorld(true);
       cube.update(renderer,scene);
+      if(renderer.getContext().isContextLost()) throw Error('WebGL context lost during probe capture');
       const surface=pmrem.fromCubemap(target.texture);
-      return {map:surface.texture,scale:1,surface};
-    });
+      probes.push({map:surface.texture,scale:1,surface});
+    }
+    return probes;
+  } catch(error) {
+    for(const probe of probes) probe.surface.dispose();
+    throw error;
   } finally {target.dispose();pmrem.dispose();}
 }
 
@@ -290,7 +306,7 @@ async function sceneAssets(renderer,scene,bundle) {
   if(!roles.has('glass')) addGlass(scene,house,lightmapped);
   if(lightmapped) {
     if(!light) throw Error('Lightmapped bundle without illumination');
-    if(mobile) await limitTextures(materialTextures([main.scene,cover.scene]),1024);
+    if(mobile) await limitTextures(materialTextures([main.scene,cover.scene]),materialTextureLimit);
     skyEnv=prepareLightmapped(renderer,scene,[main.scene,cover.scene],light);
   } else {
     scene.add(new T.HemisphereLight('#eef7ff','#625b43',1.65));
@@ -544,6 +560,7 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
       if(env?.map&&scene.environment!==env.map) {scene.environment=env.map;scene.environmentIntensity=env.scale;}
     }
     renderer.render(scene,mode==='plan'?ortho:camera);
+    if(renderer.getContext().isContextLost()) return;
     frames++;
     if(!ready) {
       ready=true;
@@ -661,28 +678,31 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
     event.preventDefault();lost=true;ready=false;
     cancelAnimationFrame(raf);raf=0;stopInput();stopGuide();
     delete document.body.dataset.ready;
+    retryScene.hidden=true;
     loading.textContent='Восстанавливаем 3D-сцену…';loading.hidden=false;
-    restoreTimer=setTimeout(()=>{loading.textContent=failedMessage;report('failed');},5000);
+    clearTimeout(restoreTimer);
+    restoreTimer=setTimeout(failScene,5000);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
     clearTimeout(restoreTimer);
     try {
-      if(probes&&sky?.map) {
-        for(const probe of probes) probe.surface.dispose();
+      if(lightmapped&&sky?.map) {
+        for(const probe of probes??[]) probe.surface.dispose();
+        probes=null;
         scene.environment=sky.map;scene.environmentIntensity=sky.scale;
         const wasVisible=roof.visible;
         roof.visible=true;
         try {probes=roomProbes(renderer,scene,spec);} finally {roof.visible=wasVisible;}
       }
-      lost=false;loading.textContent=waitMessage;drawSoon();
+      lost=false;retryScene.hidden=true;loading.textContent=waitMessage;drawSoon();
     } catch {
-      loading.textContent=failedMessage;report('failed');
+      failScene();
     }
   });
   window.__irgeView=()=>({mode,position:[...pos],yaw,pitch,room:nav.roomAt(pos),roofVisible:roof.visible,
     ready,source:spec.hash,frames,firstFrameMs,camera:camera.position.toArray(),colliderCount:colliders?.length??0,
     lightmapped:Boolean(lightmapped),probes:probes?.length??0,exposure:renderer.toneMappingExposure,memory:{...renderer.info.memory},
-    mobile,flightSpeed,estimatedTextureMiB:textures,estimatedProbeMiB:probes?Math.round(probes.reduce((sum,{surface})=>sum+8*surface.width*surface.height,0)/1048576):0,
+    mobile,flightSpeed,materialTextureLimit:mobile&&lightmapped?materialTextureLimit:null,estimatedTextureMiB:textures,estimatedProbeMiB:probes?Math.round(probes.reduce((sum,{surface})=>sum+8*surface.width*surface.height,0)/1048576):0,
     drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
   setMode(requestedMode??'walk');
   if(!parentOrigin) canvas.focus({preventScroll:true});
@@ -695,12 +715,17 @@ async function start() {
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.25:1.6));
   const scene=new T.Scene();scene.background=new T.Color('#a5b4ba');
-  const media=await sceneAssets(renderer,scene,bundle);
-  controls=createViewer(renderer,scene,bundle.house,media);
+  try {
+    const media=await sceneAssets(renderer,scene,bundle);
+    if(renderer.getContext().isContextLost()) throw Error('WebGL context lost before the first frame');
+    controls=createViewer(renderer,scene,bundle.house,media);
+  } catch(error) {
+    renderer.dispose();
+    throw error;
+  }
 }
 
 start().catch(error=>{
-  loading.textContent=failedMessage;
+  failScene();
   console.warn('IRGE 3D:',error.message);
-  report('failed');
 });

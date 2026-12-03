@@ -2,6 +2,8 @@
 
 `codex/irge-pbr-integration` starts at Frontend `ba0ef34d955d2bc54f24b50fddc49289449cd7f4`. It includes the rendering changes from Graphics Lab `eac923695cba25d796974bd3dfa0dcd84f093a85` and consumes that commit’s three verified PBR bundles. The local staging package includes Backend & AI `87304ccfe31e599b21ed7fe450e45cae627de535` and a separate, originally verified reference root. The production pitch remains a separate path.
 
+See [competition readiness](integration/READINESS.md) for the frozen release tag, staging rehearsal, and Graphics Lab intake.
+
 ## Rebuild and run locally
 
 Use Node.js 24 or 22.22.3, a WebGL2 Chromium browser, the three Graphics Lab outputs under `build/staging-assets`, and the original House Factory `examples/`. The source fixtures and generated asset directories remain separate.
@@ -40,6 +42,6 @@ See the [test report](integration/TEST-RESULTS.md) for the measured results and 
 
 ## Memory and compression
 
-Chrome's viewer statistics count uploaded textures and geometry. The reported MiB estimate uses unique material sources, four bytes per texel, optional mip levels, and an additional estimate for half-float reflection probes. It is an estimate of scene resources. Driver allocations, CPU image decode, render targets, and browser overhead are outside that measurement. The touch profile uploads material images at a maximum dimension of 1024 pixels, uses 64-pixel reflection probes, and caps pixel ratio at 1.25. It keeps the light atlas at its authored size and preserves all verified asset bytes. WebGL recovery regenerates the room reflections after the renderer restores its context.
+Chrome's viewer statistics count uploaded textures and geometry. The reported MiB estimate uses unique material sources, four bytes per texel, optional mip levels, and an additional estimate for half-float reflection probes. It is an estimate of scene resources. Driver allocations, CPU image decode, render targets, and browser overhead are outside that measurement. The touch profile uploads material images at a maximum dimension of 768 pixels, uses 64-pixel reflection probes, and caps pixel ratio at 1.25. It keeps the light atlas at its authored size and preserves all verified asset bytes. WebGL recovery regenerates the room reflections after the renderer restores its context.
 
 The delivered PBR GLBs use `EXT_texture_webp`. WebP reduces transfer size and still expands to GPU texels. A local compression comparison found about 20–25% total wire savings from Brotli quality 5 over the three raw asset files. Brotli is measured only and the portable preview serves the original bytes. KTX2 GPU compression would require a verified re-export and an offline decoder build. This branch leaves those decisions with Graphics Lab.

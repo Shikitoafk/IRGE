@@ -10,6 +10,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:1px;background:#
 #screen{display:block;width:100%;height:100%;touch-action:none;outline-offset:-4px;cursor:grab}
 .badge{position:absolute;top:14px;left:14px;background:#233129e8;color:var(--ink);padding:6px 10px;border-radius:4px;pointer-events:none}
 .badge small{display:block;color:#e4ccb1;font-size:11px}.badge #place{font-size:15px;font-weight:700}
+#retry-scene{position:absolute;top:calc(50% + 3rem);left:50%;transform:translateX(-50%);z-index:2}
 #loading{position:absolute;inset:auto 15% 46%;text-align:center;padding:12px;background:#29382c;color:#fff6e6;border-radius:5px}
 .controls,.side{display:grid;gap:10px;padding:15px;background:#242f28;align-content:start}.side h2{font-size:16px;margin:0}.side p{font-size:13px;margin:0;color:var(--sub)}
 #map{position:relative;width:100%;margin-top:4px}#map button{position:absolute;display:grid;place-items:center;line-height:1.15;color:#332c23;font-size:10px;border:1px solid #343a32;padding:0 2px;text-align:center;overflow:hidden}#map button.current{outline:2px solid #f7bd70;z-index:2}
@@ -43,7 +44,7 @@ footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
 <body data-mode="walk" __BAKED__>
 <header class="bar"><div class="mark"><strong>IRGE</strong><span id="house-title">Лаборатория</span></div><nav class="nav" aria-label="Режим осмотра"><button type="button" data-mode-button="walk" aria-pressed="true">Прогулка</button><button type="button" data-mode-button="aerial">Облёт</button><button type="button" data-mode-button="fly">Полёт</button><button type="button" data-mode-button="plan">Сверху</button></nav></header>
 <main><section id="stage" aria-label="Модель дома"><canvas id="screen" tabindex="0" aria-label="Живая 3D-сцена. Стрелки или WASD для движения. Потяните мышью, чтобы оглядеться."></canvas>
-<div class="badge"><small>ОДИН И ТОТ ЖЕ ДОМ</small><span id="place">Перед домом</span></div><div id="loading" role="status">Открываю 3D-сцену…</div>
+<div class="badge"><small>ОДИН И ТОТ ЖЕ ДОМ</small><span id="place">Перед домом</span></div><div id="loading" role="status">Открываю 3D-сцену…</div><button type="button" class="action" id="retry-scene" hidden>Открыть 3D заново</button>
 <div id="walkpad" aria-label="Движение"><button type="button" data-walk="w" aria-label="Вперёд">↑</button><button type="button" data-walk="a" aria-label="Влево">←</button><button type="button" data-walk="s" aria-label="Назад">↓</button><button type="button" data-walk="d" aria-label="Вправо">→</button></div>
 <div id="flightHeight" aria-label="Высота полёта"><button type="button" data-walk="up" aria-label="Выше">+</button><button type="button" data-walk="down" aria-label="Ниже">−</button></div>
 </section><aside class="side"><h2 id="house-size">Дом</h2><p id="house-summary"></p>
