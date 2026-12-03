@@ -9,15 +9,15 @@
       "geometryHash": "a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b",
       "specSha256": "7df0429aca94b1cbc4e61e32e5e1687d5205f6ded89cbbe5823a076a369783d5",
       "files": {
-        "baked.glb": "bd9c615c88ca038a62d0cf46dfab32a3930be5c58015305640d58fdb50c52242",
-        "roof.glb": "6811c3e11d52b44cdebf5e95fb1d033b4f79394f667cc2efbb8743def4b1e122",
-        "illumination.png": "fd024a56dd95ce496f19c83e714fa938d532d62d323b54ddd7f91e9b14c28e31"
+        "baked.glb": "cf8372e54e7371f5a643708d91fac74f665004178bb47a6de58bbe427f3709ff",
+        "roof.glb": "101f8bfb3abf39a96d2d558a6f349de6817e7c236d03d78f015baef485ada699",
+        "illumination.png": "4eee6c91cf5b30a7619c3ca5d840ad4707972378eec35b2bcc0531dd8a196401"
       }
     },
     "bytes": {
-      "baked.glb": 23490436,
+      "baked.glb": 23473692,
       "roof.glb": 1454436,
-      "illumination.png": 1958405
+      "illumination.png": 1958481
     }
   },
   {
@@ -51,15 +51,15 @@
       "geometryHash": "f37d6196a4b629cdfe67f1b57b6822eb08743b3f0767465144fb0e75745f95a5",
       "specSha256": "7a616fbd80c1e4b96682089df31ebdaf03d38fa770de4cb87904fda6feea0eb5",
       "files": {
-        "baked.glb": "5d4cac357fc6d295a33e7d1fae3bda70672bd15ce88f1ec4cbe971fcea742f27",
-        "roof.glb": "d2c0fdccaecc7c550029416d1f118a22251affd33f947c671907eeb5d2622a60",
-        "illumination.png": "b3f0f5c18046268f03988cff5d2c97dc05d6057503fe4be48bd57faaac9b6177"
+        "baked.glb": "c0373d6f8f8f9f60f5ddb5b3d4dff10bc3528395fed7defc1a5a30c9264dccc9",
+        "roof.glb": "dd659cca5df2e56653d5cb8101d8c22de65c14832f28371838e67673ebd87dba",
+        "illumination.png": "a66c3a2f0a9674066c2ab714d2e808e927edcddafa6ea4507dc7ab9669204c40"
       }
     },
     "bytes": {
-      "baked.glb": 27240172,
+      "baked.glb": 27189372,
       "roof.glb": 1465220,
-      "illumination.png": 1818531
+      "illumination.png": 1832031
     }
   }
 ]

@@ -239,13 +239,17 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
         soft('Lamp base', x - .07, y - .07, z, .14, .14, .26, F['ceramic'], .06)
         cone('Lamp shade', x, y, z + .38, .17, .13, .24, F['shade'], PROPS)
 
-    def curtains(g, inward):
+    def curtains(g, inward, room=None):
         """Two gathered linen panels beside a window on a ceiling track; inward = +1 if the room is on +axis."""
         along_x = g['w'] >= g['d']
         a0, a1 = (g['x'], g['x'] + g['w']) if along_x else (g['y'], g['y'] + g['d'])
         face = (g['y'] + g['d'] / 2) if along_x else (g['x'] + g['w'] / 2)
         off = face + inward * .18
         for lo, hi in ((a0 - .42, a0 + .06), (a1 - .06, a1 + .42)):
+            strip = (lo, off - .05, hi, off + .05) if along_x else (off - .05, lo, off + .05, hi)
+            if any(overlaps(strip, q) for q in placed):
+                print(f'[furnish] room {room} curtain panel left out: furniture in front of the window', flush=True)
+                continue
             n, folds = 28, 7
             verts, faces = [], []
             for i in range(n + 1):
@@ -318,10 +322,6 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
         rw, rd = ix1 - ix0, iy1 - iy0
         t = r['t']
         wins = windows_of(r)
-        if t in ('living', 'bed'):
-            for g in wins:
-                along_x = g['w'] >= g['d']
-                curtains(g, 1 if (g['y'] < D / 2 if along_x else g['x'] < W / 2) else -1)
 
         if t == 'living':
             # Sofa on the wall opposite the hall door, facing the window side of the room.
@@ -483,6 +483,11 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
                 box('Runner', ix0 + .6, iy0 + rd / 2 - .4, .0, rw - 1.2, .8, .01, F['rug'], PROPS)
             else:
                 box('Runner', ix0 + rw / 2 - .4, iy0 + .7, .0, .8, rd - 1.3, .01, F['rug'], PROPS)
+
+        if t in ('living', 'bed'):   # after the furniture, so a panel never runs through a piece
+            for g in wins:
+                along_x = g['w'] >= g['d']
+                curtains(g, 1 if (g['y'] < D / 2 if along_x else g['x'] < W / 2) else -1, i)
 
     # ------------------------------------------------------------ exterior: potted plants flanking the entrance
     entrance = next(o for o in p['openings'] if o['kind'] == 'entrance')
