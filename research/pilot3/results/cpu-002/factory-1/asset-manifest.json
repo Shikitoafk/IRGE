@@ -1,0 +1,13 @@
+{
+  "schema": "irge.house-assets/1",
+  "houseSpecSchema": "irge.house-spec/1",
+  "geometryVersion": "irge-pano-geometry-v1",
+  "geometryHash": "f27ff489ac55a05b3938f338a6958a1b8a0bbc1219ede24e31ac51b9ce67ee6c",
+  "specSha256": "ac41c6d15bbe5c70287df51d2e2044f34568959b1d307b6e1443f7ea5ce1bc96",
+  "files": {
+    "baked.glb": "37330ca88643f659e7fc84d5adc671baf4e360a60fd8ffb1615c226587eb7e17",
+    "roof.glb": "237280443c6b32a30d83046f09bb6bfdf1b638818a063ca5df8a10f36403fa65",
+    "illumination.png": "204ef1475f10cba9e8804ef1fc66218678d5eed3363c22b23b0109ca1b46e1ab"
+  },
+  "factoryBuiltAt": 1796308916489
+}

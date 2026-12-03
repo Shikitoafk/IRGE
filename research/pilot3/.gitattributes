@@ -1,0 +1,4 @@
+weights.json text eol=lf -diff linguist-generated=true
+results/**/*.json.gz binary linguist-generated=true
+results/**/house-spec.json -diff linguist-generated=true
+results/**/*.html -diff linguist-generated=true

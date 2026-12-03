@@ -1,0 +1,108 @@
+[
+  {
+    "id": "house-f27ff489ac55a05b3938f338a6958a1b8a0bbc1219ede24e31ac51b9ce67ee6c",
+    "hash": "f27ff489ac55a05b3938f338a6958a1b8a0bbc1219ede24e31ac51b9ce67ee6c",
+    "brief": {
+      "area": 155.66,
+      "bed": 4,
+      "bath": 2,
+      "utility": false
+    },
+    "attempts": 1,
+    "assetFiles": [
+      {
+        "name": "baked.glb",
+        "size": 6211532
+      },
+      {
+        "name": "roof.glb",
+        "size": 3020
+      },
+      {
+        "name": "illumination.png",
+        "size": 209778
+      },
+      {
+        "name": "albedo.png",
+        "size": 171580
+      }
+    ],
+    "manifest": "house-spec.json",
+    "renderMs": 12477,
+    "renderQuality": "proof-low",
+    "engineeringReview": false,
+    "publish": false,
+    "assetVerified": true,
+    "offlineHtmlBytes": 9281900
+  },
+  {
+    "id": "house-1d39a266a09a0770294cabe6b92ba1a1121ff806c19535608f0d428abe60b45a",
+    "hash": "1d39a266a09a0770294cabe6b92ba1a1121ff806c19535608f0d428abe60b45a",
+    "brief": {
+      "area": 162.02,
+      "bed": 4,
+      "bath": 2,
+      "utility": false
+    },
+    "attempts": 1,
+    "assetFiles": [
+      {
+        "name": "baked.glb",
+        "size": 6222764
+      },
+      {
+        "name": "roof.glb",
+        "size": 3032
+      },
+      {
+        "name": "illumination.png",
+        "size": 201220
+      },
+      {
+        "name": "albedo.png",
+        "size": 167861
+      }
+    ],
+    "manifest": "house-spec.json",
+    "renderMs": 10898,
+    "renderQuality": "proof-low",
+    "engineeringReview": false,
+    "publish": false,
+    "assetVerified": true
+  },
+  {
+    "id": "house-898105777a0a8506a26fafbcdb7cde33a565ea31a6008ba6a49c5d25d8349acc",
+    "hash": "898105777a0a8506a26fafbcdb7cde33a565ea31a6008ba6a49c5d25d8349acc",
+    "brief": {
+      "area": 122.02,
+      "bed": 3,
+      "bath": 2,
+      "utility": false
+    },
+    "attempts": 1,
+    "assetFiles": [
+      {
+        "name": "baked.glb",
+        "size": 5681900
+      },
+      {
+        "name": "roof.glb",
+        "size": 3032
+      },
+      {
+        "name": "illumination.png",
+        "size": 202450
+      },
+      {
+        "name": "albedo.png",
+        "size": 169364
+      }
+    ],
+    "manifest": "house-spec.json",
+    "renderMs": 9741,
+    "renderQuality": "proof-low",
+    "engineeringReview": false,
+    "publish": false,
+    "assetVerified": true
+  }
+]

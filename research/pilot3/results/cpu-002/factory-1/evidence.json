@@ -1,0 +1,25 @@
+{
+  "hash": "f27ff489ac55a05b3938f338a6958a1b8a0bbc1219ede24e31ac51b9ce67ee6c",
+  "trial": 4,
+  "topology": "cross:bed/bed/bath/bed/bed",
+  "family": "cross-hall",
+  "rawValid": true,
+  "rawClear": true,
+  "repairs": [],
+  "newToPilot2Corpus": true,
+  "newShapeToPairedRules": true,
+  "newTopologyToPairedRules": true,
+  "scene": {
+    "fixtureGroups": 6,
+    "fixtureCollisions": 0,
+    "doorObstructions": 0,
+    "rooms": 10,
+    "roomsWithPortalRoute": 10,
+    "allRoomsGraphReachable": true,
+    "windows": 6,
+    "circulationAreaFraction": 0.16913332638448625
+  },
+  "seed": 34735,
+  "caseIndex": 14,
+  "preIdentificationHash": "2e3b6d9f4ad8efa5629d3af570375ce6c0f84a81a6f0bb6d5a3841d6a3469d99"
+}
