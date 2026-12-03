@@ -6,11 +6,13 @@ let p,mode='orbit',withRoof=true,paused=false,angle=-.86,pos=[0,0],yaw=.2,pitch=
 const keys=new Set(), touch=new Map(), PI=Math.PI, clamp=lim;
 let fly=[0,0,2],velocity=[0,0,0],wasLocked=false,unlockedAt=-Infinity;
 let pointGraph=null,point=-1,pointEpoch=0,pointDirty=false,panorama=null,panoramaAsset=null;
-let panoramicDemo=false,panoramaPending=false,streetMotion=null,streetEpoch=0;
+let panoramicDemo=false,pitchMode=false,panoramaPending=false,streetMotion=null,streetEpoch=0;
 const doorLayer=$('tourDoorTargets'),sourceLabel=$('tourSceneSource'),imageMemo=new Map(),depthMemo=new Map();
 let panoIds=new Set();
-const pointNeighbors=()=>pointGraph?.nodes[point]?.neighbors.filter(d=>!panoramicDemo||panoIds.has(pointGraph.nodes[d.i].id))||[];
-const canUsePoint=i=>IRGEPanoramaPlan.canJump(pointGraph,point,i)&&(!panoramicDemo||panoIds.has(pointGraph.nodes[i]?.id));
+const pitchRooms=new Set(['outside','room-1','room-3']);
+const pointAllowed=i=>!panoramicDemo||panoIds.has(pointGraph.nodes[i]?.id)&&(!pitchMode||pitchRooms.has(pointGraph.nodes[i]?.id));
+const pointNeighbors=()=>pointGraph?.nodes[point]?.neighbors.filter(d=>pointAllowed(d.i))||[];
+const canUsePoint=i=>IRGEPanoramaPlan.canJump(pointGraph,point,i)&&pointAllowed(i);
 function loadPano(src){
  if(!imageMemo.has(src))imageMemo.set(src,new Promise((resolve,reject)=>{
   const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Panorama not available'));img.src=src;
@@ -123,14 +125,14 @@ function draw(){
  if(target===pcv){if(panorama.draw(front,right,up,panoramaAsset.imageYaw??panoramaAsset.yaw)){drawDoorTargets(eye,front,right,up,w/h);return;}clearPanorama();draw();return;}
  painter.draw(eye,right,up,front);
 }
-function clearPanorama(){panoramaAsset=null;panoramaPending=false;pcv.hidden=true;cv.hidden=false;doorLayer.hidden=true;
+function clearPanorama(){panoramaAsset=null;panoramaPending=false;pcv.hidden=true;cv.hidden=pitchMode;doorLayer.hidden=true;
  sourceLabel.textContent='3D-модель';sourceLabel.dataset.source='geometry';
 }
 function tryPanorama(node){
  const epoch=++pointEpoch,plan=p;
  const stillCurrent=()=>epoch===pointEpoch&&p===plan&&mode==='hotspots'&&dlg.open;
  if(!IRGEPanoramaAssets.length){clearPanorama();return;}
- if(panoramicDemo){panoramaPending=true;doorLayer.hidden=true;sourceLabel.textContent='Загружаю панораму…';}
+ if(panoramicDemo){panoramaPending=true;doorLayer.hidden=true;sourceLabel.textContent='Загружаю панораму…';$('pitchRetry').hidden=true;}
  else clearPanorama();
  IRGEPanoramaPlan.hash(plan).then(async h=>{
   if(!stillCurrent())return;
@@ -146,14 +148,17 @@ function tryPanorama(node){
   sourceLabel.textContent=asset.kind==='geometry-render'?'Рендер 360°':'ИИ-визуализация · эскиз';
   sourceLabel.dataset.source=asset.kind;
   doorLayer.hidden=asset.kind!=='geometry-render';
-  if(wasPano&&!reduced.matches)pcv.animate([{opacity:.72},{opacity:1}],{duration:150,easing:'ease-out'});
+  if(wasPano&&!reduced.matches&&!pitchMode)pcv.animate([{opacity:.72},{opacity:1}],{duration:150,easing:'ease-out'});
   draw();
-  if(panoramicDemo)loadDepth(asset).catch(()=>{});
+  if(panoramicDemo&&!pitchMode)loadDepth(asset).catch(()=>{});
   if(panoramicDemo)for(const k of pointNeighbors()){
    const next=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,h,pointGraph.nodes[k.i]);
-   if(next){loadPano(next.image).catch(()=>{});loadDepth(next).catch(()=>{});}
+   if(next){loadPano(next.image).catch(()=>{});if(!pitchMode)loadDepth(next).catch(()=>{});}
   }
- }).catch(()=>{if(stillCurrent()){clearPanorama();if(panoramicDemo)help.textContent='Не удалось загрузить панораму. Здесь открыта исходная 3D-модель.';pointDirty=true;}});
+ }).catch(()=>{if(stillCurrent()){
+   if(pitchMode){panoramaPending=false;doorLayer.hidden=true;sourceLabel.textContent='Панорама не загрузилась';$('pitchRetry').hidden=false;}
+   else{clearPanorama();if(panoramicDemo)help.textContent='Не удалось загрузить панораму. Здесь открыта исходная 3D-модель.';pointDirty=true;}
+ }});
 }
 function updatePoints(){
  const node=pointGraph?.nodes[point];if(!node)return;
@@ -165,7 +170,9 @@ function updatePoints(){
  const next=$('tourPointNext'),focused=next.contains(document.activeElement);
  next.replaceChildren(...pointNeighbors().map(k=>{
   const target=pointGraph.nodes[k.i],button=document.createElement('button');button.type='button';
-  button.textContent=target.name;button.onclick=()=>jumpPoint(k.i);return button;
+  button.textContent=pitchMode?({'outside':'Во двор','room-1':node.id==='outside'?'Зайти внутрь':'В прихожую','room-3':'В гостиную'})[target.id]||target.name:target.name;
+  if(pitchMode){button.classList.toggle('pitch-main-step',target.id==='room-3'||target.id==='room-1'&&node.id==='outside');}
+  button.onclick=()=>jumpPoint(k.i);return button;
  }));
  const hadDoorFocus=doorLayer.contains(document.activeElement);
  doorLayer.replaceChildren(...pointNeighbors().map(k=>{
@@ -178,7 +185,7 @@ function updatePoints(){
   b.setAttribute('aria-label','Перейти: '+target.name);b.doorXY=k.xy;b.onclick=()=>jumpPoint(k.i);return b;
  }));
  if(hadDoorFocus)(pcv.hidden?cv:pcv).focus({preventScroll:true});
- if(focused)$('tourPointMap').querySelector('[aria-current=true]')?.focus({preventScroll:true});
+ if(focused){if(pitchMode)(pcv.hidden?$('pitchPlan'):pcv).focus({preventScroll:true});else $('tourPointMap').querySelector('[aria-current=true]')?.focus({preventScroll:true});}
 }
 function commitPoint(i,view=null){
  const node=pointGraph.nodes[i];point=i;yaw=view?.yaw??node.yaw;pitch=view?.pitch??node.pitch;
@@ -198,7 +205,7 @@ function streetFrame(now){
 function jumpPoint(i,first=false){
  if(mode!=='hotspots'||!pointGraph?.nodes[i]?.reachable||!first&&!canUsePoint(i)||streetMotion)return;
  const node=pointGraph.nodes[i];
- if(first||!panoramicDemo||!panoramaAsset||!panorama?.prepareMotion||reduced.matches){commitPoint(i);return;}
+ if(first||pitchMode||!panoramicDemo||!panoramaAsset||!panorama?.prepareMotion||reduced.matches){commitPoint(i);return;}
  const path=IRGEPanoramaMotion.route(pointGraph,point,i,yaw,pitch),a=panoramaAsset,
        b=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,a.planHash,node);
  if(!path||!b?.depth||!a.depth){commitPoint(i);return;}
@@ -315,10 +322,10 @@ function setMode(next){
  $('tourResetCamera').hidden=mode!=='free';$('tourLock').hidden=mode!=='free';$('tourKeys').hidden=mode!=='free';$('flightPad').hidden=mode!=='free';
  if(mode==='hotspots'){
   if(!pointGraph){setMode('orbit');return;}
-  help.textContent=panoramicDemo?'Потяните, чтобы осмотреться. Стрелка на двери — перейти. W — шаг к двери впереди.':'Нажмите на точку в соседней комнате.';
+  help.textContent=pitchMode?'Потяните вид, чтобы осмотреться.':panoramicDemo?'Потяните, чтобы осмотреться. Стрелка на двери — перейти. W — шаг к двери впереди.':'Нажмите на точку в соседней комнате.';
   $('tourPointHint').textContent=panoramicDemo?'Снаружи и четыре точки внутри. Остальные комнаты доступны в режиме «3D-прогулка».':'Перетаскивайте вид, чтобы осмотреться. На плане отмечены соседние комнаты.';
   makePointMap();
-  const outside=panoramicDemo&&new URLSearchParams(location.search).get('entry')!=='inside'?pointGraph.nodes.find(n=>n.id==='outside')?.index:null;
+  const outside=panoramicDemo&&(pitchMode||new URLSearchParams(location.search).get('entry')!=='inside')?pointGraph.nodes.find(n=>n.id==='outside')?.index:null;
   jumpPoint(outside??pointGraph.start,true);
  }else if(mode==='walk'){
   const h=p.rooms[TourRoute.hallIndex(p)];
@@ -329,7 +336,13 @@ function setMode(next){
 }
 function pause(v){paused=v;$('tourPause').textContent=v?'Запустить облёт':'Пауза';}
  $('tourOpen').onclick=()=>{
-  p=options[selected];if(!p)return;dlg.showModal();
+  p=options[selected];if(!p)return;
+  pitchMode=matchRows[selected]?.source==='film'&&(document.body.dataset.pitchStart==='true'||new URLSearchParams(location.search).get('pitch')==='1');
+  dlg.dataset.pitch=String(pitchMode);
+  $('tourTitle').textContent=pitchMode?'Дом 118 м²':'Ваш дом в 3D';
+  $('tourKicker').textContent=pitchMode?'IRGE / ДЕМОНСТРАЦИЯ':'IRGE / 3D-СТУДИЯ';
+  $('pitchPlan').hidden=!pitchMode;$('pitchRetry').hidden=true;
+  dlg.showModal();
   try{painter??=makePainter();}catch{help.textContent='Браузер не смог открыть 3D-тур. План и обычная 3D-модель остаются доступны.';return;}
   const candidates=IRGEPanoramaAssets.filter(x=>x.kind==='geometry-render'&&x.planHash===IRGECinema.hash);
   panoIds=new Set(candidates.map(x=>x.hotspotId));
@@ -344,6 +357,8 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
   setMode(pointGraph?'hotspots':'orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
  };
  $('tourClose').onclick=()=>dlg.close();
+ $('pitchRetry').onclick=()=>{if(pitchMode&&pointGraph?.nodes[point])tryPanorama(pointGraph.nodes[point]);};
+ $('pitchPlan').onclick=()=>{if(!pitchMode)return;dlg.close();selectMode('2d');$('drawing').scrollIntoView({block:'start'});$('to2d').focus({preventScroll:true});};
  dlg.addEventListener('close',()=>{stopStreet();cancelAnimationFrame(frame);++pointEpoch;clearPanorama();last=0;keys.clear();touch.clear();route=grab=null;if(isLocked())document.exitPointerLock?.();});
  $('tourHotspots').onclick=()=>{if(painter&&pointGraph){setMode('hotspots');cv.focus({preventScroll:true});}};
  $('tourOrbit').onclick=()=>{if(painter)setMode('orbit');};

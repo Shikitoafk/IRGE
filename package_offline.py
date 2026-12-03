@@ -11,3 +11,6 @@ for file,kind in [('irge-demo-118.webp','image/webp'),('irge-demo-118.mp4','vide
 h+='\n<!-- Bundled typeface license\n'+Path('typography-license.txt').read_text().replace('-->','-- >')+'\n-->\n'
 for f in ['IRGE - Выбор дома.html']:
     Path(f).write_text(h)
+
+# A deterministic, direct-opening rehearsal build, no connection or login required.
+Path('IRGE - Субботний показ.html').write_text(h.replace('<body>','<body data-pitch-start="true">',1))

@@ -521,3 +521,28 @@ body:has(dialog.brief-modal[open]){overflow:hidden}
 #tourDialog[data-photo=true] #tourBadge{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .tour-door{display:grid;place-items:center}
+
+/* Rehearsal mode: an uninterrupted view, fixed camera points, no depth reprojection. */
+#tourDialog[data-pitch=true]{width:min(1390px,calc(100% - 20px));max-height:calc(100dvh - 20px);padding:clamp(10px,2vw,24px);border-radius:9px}
+#tourDialog[data-pitch=true] header{margin-bottom:8px;align-items:center}
+#tourDialog[data-pitch=true] h2{font-size:clamp(24px,4vw,41px);margin:2px 0 0}
+#tourDialog[data-pitch=true] :is(.tour-modes,.tour-controls,#tourPointMap,#tourPointHint,#tourPointsTitle){display:none}
+#tourDialog[data-pitch=true] .tour-scene{margin-top:0;background:#2b342c;min-height:240px}
+#tourDialog[data-pitch=true] #panoramaView{height:clamp(250px,67dvh,760px)}
+#tourDialog[data-pitch=true] #tourSceneSource{font-size:12px;max-width:55%;background:#202a23e6}
+#tourDialog[data-pitch=true] .tour-foot{display:flex;align-items:center;justify-content:space-between}
+#tourDialog[data-pitch=true] #tourHelp{margin:7px 0 10px}
+#tourDialog[data-pitch=true] #tourPoints{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:0;margin-top:6px}
+#tourDialog[data-pitch=true] #tourPointNext{display:flex;flex-wrap:wrap;gap:6px;padding:0;grid-row:auto}
+#tourDialog[data-pitch=true] :is(#tourPointNext button,#pitchPlan,#pitchRetry){min-height:44px;padding:7px 13px;font-weight:750;border:0;border-radius:4px;cursor:pointer;background:#e4d9c7;color:#2b342c}
+#tourDialog[data-pitch=true] #tourPointNext .pitch-main-step{background:#264235;color:#fff8e9}
+#tourDialog[data-pitch=true] #tourCurrentPoint{font-weight:750}
+@media(max-width:660px){
+ #tourDialog[data-pitch=true] #tourPoints{grid-template-columns:1fr;gap:5px}
+ #tourDialog[data-pitch=true] #panoramaView{height:clamp(240px,56dvh,540px)}
+ #tourDialog[data-pitch=true] :is(#tourPointNext button,#pitchPlan){justify-self:start}
+}
+@media(min-width:661px){
+ #tourDialog[data-pitch=true] #tourPointNext{grid-column:2;grid-row:1}
+ #tourDialog[data-pitch=true] #pitchPlan{grid-column:3;grid-row:1}
+}

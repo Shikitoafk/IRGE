@@ -161,7 +161,7 @@
  e('filmClose').onclick=()=>info.close();
  e('filmHouse').onclick=()=>{filmChosen=true;info.close();showFilmHouse();};
  const params=new URLSearchParams(location.search);
- if(params.get('demo')===IRGECinema.id){
+ if(params.get('demo')===IRGECinema.id||document.body.dataset.pitchStart==='true'){
   showFilmHouse();
   if(params.get('view')==='film')openFilm(e('filmOpen'));
   else if(params.get('view')!=='3d')document.addEventListener('DOMContentLoaded',()=>e('tourOpen').click(),{once:true});
