@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IRGE — помощник по планировке одноэтажного дома."><title>IRGE · Помощник по планировке</title>
 <link rel="stylesheet" href="onboarding.css"></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brandMark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M4 25c12 0 23-8 26-19M10 34c13-1 23-10 25-20M4 15c12 0 23 8 26 19M10 6c13 1 23 10 25 20" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="sendIcon" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
-<div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><div class="head-actions"><button type="button" class="plain" id="filmOpen">Фильм IRGE</button><button type="button" class="plain" id="resume" hidden>Мой эскиз</button></div></header>
+<div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><div class="head-actions"><button type="button" class="plain" id="catalogueOpen" hidden>Каталог</button><button type="button" class="plain" id="filmOpen">Фильм IRGE</button><button type="button" class="plain" id="resume" hidden>Мой эскиз</button></div></header>
 </div>
 <dialog id="welcome" class="brief-modal" aria-labelledby="introQuestion" aria-describedby="introHint">
  <div class="modal-inner">
@@ -18,6 +18,7 @@
    <p id="introError" class="intro-error" role="alert"></p>
    <div class="wizard-controls"><button id="introBack" class="back" type="button" hidden>Назад</button><button id="introSkip" class="back" type="button">Посмотреть пример</button><button id="introNext" class="next" type="submit" disabled>Далее</button></div>
   </form>
+   <button id="catalogueFromIntro" type="button" hidden>Выбрать дом из каталога</button>
    <button id="describeOpen" type="button" aria-expanded="false" aria-controls="describeForm">Описать дом одной фразой</button>
    <form id="describeForm" hidden>
     <label for="houseDescription">Ваш дом в нескольких словах</label>
@@ -26,33 +27,102 @@
     <p id="describeError" class="intro-error" role="alert"></p>
     <div class="wizard-controls"><button id="describeBack" class="back" type="button">К вопросам</button><button type="submit" class="next">Продолжить</button></div>
    </form>
+   <details id="intakeLimits" hidden><summary>Ограничить габариты дома</summary><div><label>Ширина до, м<input type="number" id="intakeWidth" min="1" max="100" step=".1"></label><label>Глубина до, м<input type="number" id="intakeDepth" min="1" max="100" step=".1"></label></div><label><input type="checkbox" id="intakeRotate"> Допускается поворот дома на 90°</label><p>Это допустимые габариты дома, не размеры участка.</p><p id="intakeLimitsError" role="alert"></p></details>
  </div>
 </dialog>
 <main class="studio wrap" id="workspace" data-sample="true"><div class="studio-head"><div><h2 id="assistantTitle" tabindex="-1">Студия планировки</h2><small id="briefStatus" aria-live="polite">Параметры появятся здесь</small> <a id="jumpPlan" class="jump" href="#drawing" hidden>К эскизу</a></div><button type="button" class="plain" id="resetProject">Новый проект <span aria-hidden="true">+</span></button></div><div class="study">
 <section id="emptyPlan" class="empty-plan" aria-label="Будущий эскиз" hidden><div><svg aria-hidden="true"><use href="#brandMark"/></svg><p>Здесь появятся план и 3D после нескольких коротких вопросов.</p></div></section>
-<section class="drawing" id="drawing" aria-label="Результат" hidden><div class="toolbar"><span id="drawingKind" class="kind">Пример эскиза</span><div class="tools"><button id="to2d" aria-pressed="false">2D-план</button><button id="to3d" aria-pressed="true">3D-модель</button></div></div>
-<div class="viewport" data-mode="3d"><canvas id="view" tabindex="0" aria-label="3D-модель: стрелки вращают, плюс и минус меняют масштаб"></canvas><div id="plan" style="width:100%;height:100%" hidden></div><span id="sceneLabel" class="scene-label" aria-hidden="true">ОБЪЁМ / ВАРИАНТ 01</span><p id="legend" class="legend">Потяните для вращения.</p><span class="axis" aria-hidden="true">СЕТКА: 1 М</span></div>
-<section class="compare-plans" aria-labelledby="compareTitle">
-<h3 id="compareTitle">Сравните планировки</h3>
-<p class="sr" id="compareHelp">Все планы показаны в одном масштабе. Выберите вариант, чтобы открыть его в студии.</p>
-<div class="variantbar" id="variants" role="group" aria-describedby="compareHelp" aria-label="Варианты планировки"><button type="button" data-v="0" aria-pressed="true"><span class="mini-plan" aria-hidden="true"></span><strong>Компактный</strong><span class="variant-measures"></span><span class="variant-benefit"></span></button><button type="button" data-v="1" aria-pressed="false"><span class="mini-plan" aria-hidden="true"></span><strong>Широкий</strong><span class="variant-measures"></span><span class="variant-benefit"></span></button><button type="button" data-v="2" aria-pressed="false"><span class="mini-plan" aria-hidden="true"></span><strong>Вытянутый</strong><span class="variant-measures"></span><span class="variant-benefit"></span></button></div>
+<section class="drawing" id="drawing" aria-label="Результат" hidden>
+<section id="compareSection" class="compare-plans" aria-labelledby="compareTitle">
+<div class="compare-head"><h3 id="compareTitle">Варианты дома</h3><button id="compareOpen" type="button" aria-haspopup="dialog">Сравнить два</button></div>
+<p class="sr" id="compareHelp">Эскизы в одном масштабе. Выбранный вариант откроется ниже.</p>
+<div class="variantbar" id="variants" role="group" aria-describedby="compareHelp" aria-label="Варианты планировки"><button type="button" data-v="0" aria-pressed="true"><span class="mini-plan" aria-hidden="true"></span><strong>Компактный</strong><span class="variant-measures"></span><span class="variant-benefit"></span><span class="variant-source"></span></button><button type="button" data-v="1" aria-pressed="false"><span class="mini-plan" aria-hidden="true"></span><strong>Широкий</strong><span class="variant-measures"></span><span class="variant-benefit"></span><span class="variant-source"></span></button><button type="button" data-v="2" aria-pressed="false"><span class="mini-plan" aria-hidden="true"></span><strong>Вытянутый</strong><span class="variant-measures"></span><span class="variant-benefit"></span><span class="variant-source"></span></button><button type="button" data-v="3" hidden aria-pressed="false"><span class="mini-plan" aria-hidden="true"></span><strong>Вариант 4</strong><span class="variant-measures"></span><span class="variant-benefit"></span><span class="variant-source"></span></button><button type="button" data-v="4" hidden aria-pressed="false"><span class="mini-plan" aria-hidden="true"></span><strong>Вариант 5</strong><span class="variant-measures"></span><span class="variant-benefit"></span><span class="variant-source"></span></button></div>
 </section>
-<div class="result-actions"><button id="tourOpen" type="button">Войти в 3D-тур</button><button id="siteOpen" type="button">Примерить на участке</button></div><div class="exports"><div class="actions"><button id="roof" aria-pressed="false">Показать крышу</button><button id="reset">Сбросить вид</button></div><div class="actions"><button id="svg">Скачать SVG</button><button id="obj">Скачать OBJ</button></div></div><div id="summary" class="summary" aria-live="polite"></div></section>
+<header class="chosen-plan">
+ <div><p id="chosenPlanIndex" class="chosen-index"></p><h3 id="chosenPlanTitle">Выбранный эскиз</h3><p id="chosenPlanNote"></p></div>
+ <dl id="summary" class="summary" aria-label="Габариты выбранного дома"></dl>
+</header>
+<div class="toolbar"><span id="drawingKind" class="kind">Эскиз дома</span><div class="tools"><button id="to2d" aria-pressed="false">2D-план</button><button id="to3d" aria-pressed="true">3D-вид</button><button id="siteOpen" type="button">На участке</button></div></div>
+<div class="viewport" data-mode="3d"><canvas id="view" tabindex="0" aria-label="3D-модель: стрелки вращают, плюс и минус меняют масштаб"></canvas><div id="plan" style="width:100%;height:100%" hidden></div><span id="sceneLabel" class="scene-label" aria-hidden="true">ОБЪЁМ / ВАРИАНТ 01</span><p id="legend" class="legend">Потяните для вращения.</p><span class="axis" aria-hidden="true">СЕТКА: 1 М</span><figure id="viewReal" hidden><img src="irge-render-120-example.webp" alt="Иллюстрация фасада дома 120 м²" loading="lazy"><figcaption>AI-иллюстрация по этому эскизу. Не фото дома.</figcaption></figure></div>
+<div class="view-details"><p id="planOrigin" role="status"></p><button id="viewSwitch" type="button" hidden>Интерактивная модель</button></div>
+
+<div class="result-actions"><button id="tourOpen" type="button">Войти в 3D-тур</button><button id="engineerPreview" type="button" aria-haspopup="dialog">Пакет инженеру</button><button id="catalogueKeep" type="button" hidden>Сохранить как мой эскиз</button></div><div class="exports"><div class="actions"><button id="roof" aria-pressed="false">Показать крышу</button><button id="reset">Сбросить вид</button></div><details class="file-options"><summary>Отдельные файлы и визуализация</summary><div class="actions"><button id="renderBriefOpen">Подготовить для Flow</button><button id="svg">Скачать SVG</button><button id="obj">Скачать OBJ</button><button id="roomSchedule">Ведомость комнат CSV</button></div></details></div>
+<details id="costEstimate" class="cost-estimate"><summary>Бюджет и материалы <span>необязательно</span></summary>
+ <p>Введите лимит и, если они есть, ставки подрядчика. Без них IRGE покажет размеры для запроса сметы, но не будет угадывать цену.</p>
+ <div id="budgetGeometry" hidden><dl class="cost-rows"><dt>Площадь по контуру</dt><dd id="budgetFootprint"></dd><dt>Периметр</dt><dd id="budgetPerimeter"></dd><dt>Наружные стены, грубо</dt><dd id="budgetFacade"></dd></dl></div>
+ <form id="budgetForm" autocomplete="off">
+  <div class="cost-inputs">
+   <label>Лимит, ₸<input name="ceiling" type="number" inputmode="numeric" min="1" max="100000000000" step="1" placeholder="Не задан"></label>
+   <label>Город или регион<input name="city" maxlength="80" placeholder="Например, Астана"></label>
+   <label>Состав работ<select name="scope"><option value="">Не выбран</option><option value="shell">Коробка</option><option value="warm-shell">Тёплый контур</option><option value="turnkey">Под ключ по вашей смете</option></select></label>
+   <label>Тип наружных стен<select name="material"><option value="">Не выбран</option><option value="brick">Кирпич</option><option value="gasblock">Газоблок</option><option value="block">Другие блоки</option><option value="frame">Каркас</option><option value="other">Другой или смешанный</option></select></label>
+  </div>
+  <fieldset class="cost-rates" aria-describedby="budgetRateHint"><legend>Ваши ставки, ₸ за м² площади по контуру</legend>
+   <p id="budgetRateHint">Все четыре числа должны относиться к одному городу, материалу и составу работ. Если предложение дано за м² полезной площади, здесь его нельзя использовать напрямую.</p>
+   <div class="cost-inputs"><label>Материалы, от<input name="materialsLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Материалы, до<input name="materialsHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Работы, от<input name="laborLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Работы, до<input name="laborHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label></div>
+  </fieldset>
+  <div class="cost-actions"><button type="submit">Рассчитать</button><button type="button" class="plain" id="budgetClear">Очистить бюджет</button></div>
+  <p id="budgetError" role="alert"></p>
+ </form>
+ <p id="budgetStatus" role="status"></p>
+ <section id="budgetReport" aria-label="Оценка бюджета" hidden><dl class="cost-rows"><dt>Материалы</dt><dd id="budgetMaterialsTotal"></dd><dt>Работы</dt><dd id="budgetLaborTotal"></dd><dt><strong>Всего</strong></dt><dd id="budgetGrandTotal"></dd></dl><p id="budgetCeilingResult"></p></section>
+ <details id="budgetReference" class="cost-checks" hidden><summary>Справочно: Астана · тёплый контур</summary><p><a href="https://sadi.kz/rascenki/stroitelstvo-domov/astana" target="_blank" rel="noopener noreferrer">SADI, строка SADI-DOM-02</a>, прайс 2026, проверено 2 декабря 2026. Работы и материалы вместе: <strong>от 172 400 ₸/м²</strong> у бригады и <strong>202 800 ₸/м²</strong> по АИСЦ (ТОО).</p><p>В позиции указаны железобетонный фундамент, газоблок или кирпич, кровля и ПВХ-окна. Это две ставки одного источника, не границы рыночного диапазона и не цена дома под ключ. Не пересчитываем их на ваш дом: база площади, состав работ, доставка и налоги должны совпадать с вашей сметой.</p></details>
+ <details class="cost-checks"><summary>Что сверить с подрядчиком и инженером</summary><p>Проверьте состав и дату предложения, доставку, налоги и резерв. Участок, грунты и земляные работы, тип фундамента, наружные сети и подключения, проект и разрешения не добавляются автоматически. Уточните, какие из этих статей уже входят в ставку.</p><p>Высота и размеры условные. Площадь наружных стен рассчитана до вычета окон и дверей, без кровли; это не ведомость закупки. План не предназначен для строительства без проверки инженером.</p></details>
+ <p class="cost-privacy">Расчёт сохраняется только в этом браузере, отдельно от эскиза. Город, бюджет и ставки не входят в пакет инженеру и не отправляются на сервер.</p>
+</details></section>
 <section class="chat" aria-label="Диалог"><div class="chat-head"><strong>Помощник IRGE</strong><span id="chatProgress">Пример</span></div><div class="messages" id="messages" role="log" aria-label="Диалог с IRGE"></div><div class="chips" id="choices" aria-label="Быстрые ответы"></div><form id="chatForm" class="composer"><label for="chatInput" class="sr">Ваш ответ</label><textarea id="chatInput" maxlength="400" placeholder="Ваш ответ или новое пожелание…"></textarea><button class="send" type="submit" aria-label="Отправить ответ"><svg aria-hidden="true"><use href="#sendIcon"/></svg></button></form></section>
 
-</div><p class="fineprint">Данные эскиза сохраняются только в этом браузере. В этой версии диалог и эскизы работают по правилам; обученная модель пока не подключена.</p></main>
+</div><p class="fineprint">Эскиз для обсуждения с инженером, не строительная документация. Фото участка остаётся в браузере.</p></main>
 <form id="brief" hidden><input id="area" type="number" value="120"><input id="bed" type="number" value="3"><input id="bath" type="number" value="2"><input id="utility" type="checkbox" checked><p id="error"></p></form>
+<dialog id="catalogueDialog" aria-labelledby="catalogueTitle">
+<header><div><p class="catalogue-kicker">IRGE / КАТАЛОГ</p><h2 id="catalogueTitle">Найдите план своего дома</h2></div><button id="catalogueClose" type="button" class="plain">Закрыть</button></header>
+<p class="catalogue-intro">Проверьте, что подходит вашей семье. Каждый эскиз можно открыть в 3D и примерить на фото участка.</p>
+<form id="catalogueSearch">
+<label>Ориентир, м²<input type="number" id="searchArea" min="45" max="240" value="120" placeholder="120"/></label>
+<label>Спальни<select id="searchBeds"><option value="">Любые</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Санузлы<select id="searchBaths"><option value="">Любые</option><option>1</option><option>2</option><option>3</option></select></label>
+<label>Котельная<select id="searchUtility"><option value="">Неважно</option><option value="yes">Нужна</option><option value="no">Без неё</option></select></label>
+<button type="submit">Подобрать</button>
+<label class="cat-origin">Подборка<select id="searchOrigin"><option value="procedural">Эскизы по правилам</option><option value="hybrid">Эксперимент: модель + коррекция</option></select></label>
+<details><summary>Ограничить габариты дома</summary><div><label>Ширина до, м<input type="number" id="searchWidth" min="1" max="100" step=".1"></label><label>Глубина до, м<input type="number" id="searchDepth" min="1" max="100" step=".1"></label></div></details>
+</form>
+<p id="catalogueStatus" role="status"></p><div id="catalogueList"></div>
+<footer><div><strong>Ничего не подошло?</strong><p>Соберите свой план и подготовьте материалы для визуализации.</p></div><button id="catalogueCustom" type="button">Собрать свой план</button></footer>
+</dialog>
+<dialog id="realExampleDialog" aria-labelledby="realExampleTitle"><header><div><p class="catalogue-kicker">IRGE / ЭСКИЗ 120 М²</p><h2 id="realExampleTitle">Как дом может выглядеть</h2></div><button type="button" id="realExampleClose" class="plain">Закрыть</button></header><img id="realExampleImg" src="irge-render-120-example.webp" alt="AI-иллюстрация одноэтажного дома с плоской крышей, одной входной дверью и тремя окнами сбоку" loading="lazy"><p>Иллюстрация фасада по эскизу 120 м². Не фото и не часть интерактивной 3D-модели.</p></dialog>
+<dialog id="renderBriefDialog" aria-labelledby="renderBriefTitle">
+<header><div><p class="catalogue-kicker">IRGE / ВИЗУАЛИЗАЦИЯ</p><h2 id="renderBriefTitle">Рендер этого дома</h2></div><button id="renderBriefClose" type="button" class="plain">Закрыть</button></header>
+<p>Загрузите PNG и промпт в Google Flow. Он создаёт иллюстрацию, а не редактируемую 3D-модель. Сверьте проёмы и форму дома с чертежом.</p>
+<label for="renderText" class="sr">Промпт для Flow</label><textarea readonly id="renderText" rows="8"></textarea>
+<div class="site-actions"><button id="renderPng" type="button">Скачать чертёж PNG</button><button id="renderCopy" type="button">Скопировать промпт</button><a href="https://flow.google.com/" target="_blank" rel="noopener">Открыть Flow</a></div><p id="renderMessage" role="status"></p>
+</dialog>
+<dialog id="engineerDialog" aria-labelledby="engineerTitle">
+ <header class="handoff-head"><div><p class="chosen-index" id="engineerVariant"></p><h2 id="engineerTitle">Пакет инженеру</h2></div><form method="dialog"><button type="submit" class="plain" autofocus>Закрыть</button></form></header>
+ <div class="handoff-body"><figure><div id="engineerSketch" aria-hidden="true"></div><figcaption id="engineerMetrics"></figcaption></figure>
+ <div><h3>Что внутри ZIP</h3><ul><li>Размерный план и проёмы <small>SVG</small></li><li>3D-модель без крыши <small>OBJ</small></li><li>Размеры помещений <small>CSV</small></li><li>Координаты и памятка <small>JSON / TXT</small></li></ul></div></div>
+ <p class="handoff-note"><strong>Эскиз для обсуждения, не для стройки.</strong> Фото участка, переписка и бюджет в ZIP не входят.</p>
+ <button id="engineerPack" type="button" class="handoff-download">Скачать ZIP</button>
+</dialog>
+<dialog id="compareDialog" aria-labelledby="pairTitle">
+<header class="pair-head"><div><h2 id="pairTitle">Два плана рядом</h2><p>Один масштаб. Площади округлены.</p></div><form method="dialog"><button type="submit" class="plain" aria-label="Закрыть сравнение">Закрыть</button></form></header>
+<div class="pair-controls"><label for="pairLeft">Первый план<select id="pairLeft" autofocus></select></label><label for="pairRight">Второй план<select id="pairRight"></select></label></div>
+<div id="pairPlans" class="pair-plans" aria-hidden="true"></div>
+<section id="pairBudget" class="pair-budget" aria-labelledby="pairBudgetTitle" hidden><h3 id="pairBudgetTitle">Оценка строительства</h3><div id="pairBudgetSummary" class="pair-budget-summary"></div><div id="pairBudgetValues" class="pair-budget-values"></div><p id="pairBudgetCap"></p></section>
+<label class="diff-filter"><input id="pairDiff" type="checkbox"> Только различия</label><p id="pairEqual" role="status" hidden>По этим параметрам планы совпадают. Сравните расположение комнат на схемах выше.</p><table class="pair-table"><caption class="sr">Характеристики двух планировок</caption><thead><tr><th scope="col">Параметр</th><th scope="col" id="pairLeftHead"></th><th scope="col" id="pairRightHead"></th></tr></thead><tbody id="pairStats"></tbody></table>
+<div class="pair-actions"><button id="pairUseLeft" type="button"></button><button id="pairUseRight" type="button"></button></div>
+</dialog>
 <dialog id="tourDialog" aria-labelledby="tourTitle"><header><div><span>IRGE / 3D-СТУДИЯ</span><h2 id="tourTitle">Ваш дом в 3D</h2></div><button type="button" class="plain" id="tourClose">Закрыть</button></header>
 <div class="tour-toolbar">
-<nav class="tour-controls tour-modes" aria-label="Режим камеры"><button type="button" id="tourOrbit" aria-pressed="true">Облёт</button><button type="button" id="tourWalk" aria-pressed="false">Прогулка</button><button type="button" id="tourFree" aria-pressed="false">Свободный полёт</button></nav>
+<nav class="tour-controls tour-modes" aria-label="Режим камеры"><button type="button" id="tourHotspots" aria-pressed="true">Точки обзора</button><button type="button" id="tourOrbit" aria-pressed="false">Облёт</button><button type="button" id="tourWalk" aria-pressed="false">Прогулка</button><button type="button" id="tourFree" aria-pressed="false">Свободный полёт</button></nav>
 <div class="tour-controls tour-actions" role="group" aria-label="Управление камерой"><button type="button" id="tourRoof" aria-pressed="true">Показать крышу</button><button type="button" id="tourPause">Пауза</button><button type="button" id="tourResetCamera" hidden>К дому</button><button type="button" id="tourLock" hidden>Захватить мышь</button></div>
 </div>
-<div class="tour-scene"><canvas id="tourView" tabindex="0" aria-label="3D-вид дома" aria-describedby="tourHelp"></canvas><div id="tourBadge" aria-hidden="true">СНАРУЖИ</div>
+<div class="tour-scene"><canvas id="tourView" tabindex="0" aria-label="3D-вид дома" aria-describedby="tourHelp"></canvas><canvas id="panoramaView" tabindex="0" aria-label="Панорама комнаты" aria-describedby="tourHelp" hidden></canvas><div id="tourBadge" aria-hidden="true">СНАРУЖИ</div><span id="tourSceneSource" hidden>3D-модель</span>
 <div id="flightPad" hidden role="group" aria-label="Управление полётом на экране">
 <div class="flight-move"><button type="button" data-flight="w" aria-label="Вперёд">↑</button><button type="button" data-flight="a" aria-label="Влево">←</button><button type="button" data-flight="s" aria-label="Назад">↓</button><button type="button" data-flight="d" aria-label="Вправо">→</button></div>
 <div class="flight-rise"><button type="button" data-flight="space" aria-label="Подняться">Выше</button><button type="button" data-flight="shift" aria-label="Опуститься">Ниже</button></div>
 </div></div>
 <div class="tour-foot"><p id="tourHelp" aria-live="polite"></p><div class="key-legend" id="tourKeys" hidden aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span><kbd>Пробел</kbd> выше</span><span><kbd>Shift</kbd> ниже</span></div></div><div id="tourRooms" aria-label="Комнаты" hidden></div>
+<section id="tourPoints" hidden aria-labelledby="tourPointsTitle"><div class="point-guide"><h3 id="tourPointsTitle">Точки на плане</h3><p id="tourCurrentPoint" role="status"></p><p>Открыты только комнаты, до которых можно пройти через дверь. Перетаскивайте вид или используйте стрелки для обзора.</p></div><div id="tourPointMap" role="group" aria-label="Точки обзора на плане выбранного дома"></div><div id="tourPointNext" role="group" aria-label="Соседние точки обзора"></div></section>
 </dialog>
 <dialog id="siteDialog" aria-labelledby="siteTitle"><header><div><span>IRGE / ПРИМЕРКА</span><h2 id="siteTitle">Дом на вашем участке</h2></div><button id="siteClose" type="button" class="plain">Закрыть</button></header>
 <p>Загрузите фото с уровня глаз, на котором видно место для дома. Фото не отправляется на сервер.</p>
@@ -64,4 +134,4 @@
 <div class="site-actions"><button id="siteSave" type="button">Скачать примерку PNG</button><button id="siteRemove" type="button" class="plain">Убрать фото</button></div></div>
 <p class="site-note">Примерка по фото, не привязка к границам участка. Масштаб и ракурс настраиваются вручную.</p></dialog>
 <dialog class="film" id="filmDialog" aria-label="Видео проекта"><header><strong>IRGE · архитектурный фильм</strong><button type="button" class="plain" id="filmClose">Закрыть</button></header><video id="film" controls playsinline preload="none" poster="irge-flow-tour.webp" data-src="irge-flow-tour.mp4"></video><p>Фильм о переходе от чертежа к объёму. Вашу планировку можно обойти в 3D-туре.</p></dialog>
-<script src="engine.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="tour.js"></script></body></html>
+<script src="engine.js"></script><script src="fixtures.js"></script><script src="catalogue-engine.js"></script><script src="hybrid-catalogue.js"></script><script src="match-cache.js"></script><script src="unique-offer.js"></script><script src="engineer-pack.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="panorama-plan.js"></script><script src="panorama-assets.js"></script><script src="panorama-view.js"></script><script src="tour.js"></script><script src="catalogue-ui.js"></script><script src="budget.js"></script><script src="budget-ui.js"></script></body></html>

@@ -1,34 +1,151 @@
 'use strict';
 const $=x=>document.getElementById(x), canvas=$('view'), ctx=canvas.getContext('2d');
+let matchRows=[],preferLive=false;
 let options=[],selected=0,mode='3d',roof=false,yaw=-2.38,elevation=.67,zoom=1,active=null;
 const fmt=(v)=>new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(v);
 function brief(){return {area:Number($('area').value),bed:Number($('bed').value),bath:Number($('bath').value),utility:$('utility').checked};}
-function choose(v){selected=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));render();}
+function choose(v){
+ selected=v;preferLive=false;
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));
+ render();
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{
+  if(selected!==v)return;
+  const rail=$('variants'), card=rail.querySelector('[aria-pressed="true"]');
+  if(!card||rail.scrollWidth<=rail.clientWidth)return;
+  const range=rail.getBoundingClientRect(), pos=card.getBoundingClientRect();
+  if(pos.left<range.left||pos.right>range.right)rail.scrollLeft+=pos.left-range.left-2;
+ });
+}
 function regenerate(preferred=0){
- try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
+ try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;matchRows=[];renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
  catch(e){$('error').textContent=e.message;}
 }
+function applyMatch(match,preferred){
+ if(!match?.plans?.length)return false;
+ options=match.plans;matchRows=match.rows||[];renderAlternatives();
+ choose(Math.max(0,Math.min(options.length-1,preferred)));
+ return true;
+}
+function matchedVisual(){return matchRows[selected]?.id==='irge-p1-120-3-2-n-1';}
 const fn=(x)=>x.toFixed(2);
 function renderAlternatives(){
- const M=7,w=104,h=62,scale=Math.min((w-2*M)/Math.max(...options.map(p=>p.width)),(h-2*M)/Math.max(...options.map(p=>p.depth)));
+ const group=$('variants');group.dataset.count=options.length;
+ const maxW=Math.max(...options.map(p=>p.width)),maxD=Math.max(...options.map(p=>p.depth));
  const livingAreas=options.map(p=>p.rooms.find(r=>r.t==='living').area);
+ $('compareOpen').hidden=options.length<2;
  for(const b of document.querySelectorAll('[data-v]')){
-  const i=Number(b.dataset.v),p=options[i],l=livingAreas[i],beds=p.rooms.filter(r=>r.t==='bed');
-  const sx=(w-p.width*scale)/2,sy=(h-p.depth*scale)/2;
-  const marks=p.rooms.map(r=>'<rect x="'+fn(sx+r.x*scale)+'" y="'+fn(sy+r.y*scale)+'" width="'+fn(r.w*scale)+'" height="'+fn(r.d*scale)+'" fill="'+r.color+'" stroke="#6c6357" stroke-width=".65"/>').join('');
-  b.querySelector('.mini-plan').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false">'+marks+'</svg>';
+  const i=Number(b.dataset.v),p=options[i],l=livingAreas[i];
+  b.hidden=!p;if(!p)continue;
+  const name=b.querySelector('strong');if(name)name.textContent=variantName(i);
+  const beds=p.rooms.filter(r=>r.t==='bed');
+  b.querySelector('.mini-plan').innerHTML=planThumbnail(p,maxW,maxD);
   b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
-  b.querySelector('.variant-benefit').textContent=largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
+  const source=b.querySelector('.variant-source');if(source)source.textContent=matchRows[i]?.source==='initial'?'Из базы':matchRows[i]?.source==='new'?'Новый эскиз':'';
+  b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
  }
 }
+function variantName(i){return matchRows.length?'Вариант '+(i+1):['Компактный','Широкий','Вытянутый'][i]||'Вариант '+(i+1);}
+function planThumbnail(p,maxW,maxD,w=104,h=62){
+ const scale=Math.min((w-14)/maxW,(h-14)/maxD),sx=(w-p.width*scale)/2,sy=(h-p.depth*scale)/2;
+ const marks=p.rooms.map(r=>'<rect x="'+fn(sx+r.x*scale)+'" y="'+fn(sy+r.y*scale)+'" width="'+fn(r.w*scale)+'" height="'+fn(r.d*scale)+'" fill="'+r.color+'" stroke="#6c6357" stroke-width=".65"/>').join('');
+ const doors=p.openings.map(o=>{
+  const path=o.axis==='x'?'M'+fn(sx+o.from*scale)+' '+fn(sy+o.fixed*scale)+'H'+fn(sx+o.to*scale):'M'+fn(sx+o.fixed*scale)+' '+fn(sy+o.from*scale)+'V'+fn(sy+o.to*scale);
+  return '<path d="'+path+'" stroke="#fffcf5" stroke-width="'+(o.kind==='entrance'?2.4:1.6)+'"/>';
+ }).join('');
+ return '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false">'+marks+doors+'</svg>';
+}
+(function setupCompare(){
+ const dialog=$('compareDialog'),left=$('pairLeft'),right=$('pairRight');
+ const m2=v=>fmt(v)+' м²',byType=(p,t)=>p.rooms.filter(r=>r.t===t).map(r=>r.area);
+ const least=(p,t)=>{const a=byType(p,t);return a.length?m2(Math.min(...a)):'—';};
+ const rows=[
+  ['Габариты',p=>fmt(p.width)+' × '+fmt(p.depth)+' м'],
+  ['Площадь по контуру',p=>m2(p.width*p.depth)],
+  ['Гостиная',p=>least(p,'living')],
+  ['Кухня',p=>least(p,'kitchen')],
+  ['Меньшая спальня',p=>least(p,'bed')],
+  ['Санузлы, площади',p=>byType(p,'bath').map(m2).join(' / ')||'—'],
+  ['Прихожая и коридор',p=>m2(byType(p,'hall').reduce((a,b)=>a+b,0))]
+ ];
+ let indices=[0,1],budgetData=null;
+ const budgetMoney=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:0});
+ const cash=n=>budgetMoney.format(n)+' ₸';
+ const budgetFit={within:'В пределах лимита',overlap:'Может выйти за лимит',over:'Выше лимита'};
+ document.addEventListener('irge:budget-change',e=>{
+  budgetData=e.detail;
+  if(dialog.open)drawPair();
+ });
+ function drawPairBudget(a,b){
+  const block=$('pairBudget'), summary=$('pairBudgetSummary'), values=$('pairBudgetValues'), cap=$('pairBudgetCap');
+  const quote=budgetData?[a,b].map(p=>IRGEBudget.estimate(budgetData,p)):null;
+  block.hidden=!quote?.every(e=>e.status==='quoted');
+  summary.replaceChildren();values.replaceChildren();cap.textContent='';
+  if(block.hidden)return;
+  const amounts=quote.map(e=>e.total.map((n,i)=>i?Math.ceil(n-1e-6):Math.floor(n+1e-6)));
+  const same=amounts[0].every((v,i)=>v===amounts[1][i])&&quote[0].within===quote[1].within;
+  const item=(place,i)=>{
+   const amount=document.createElement('strong');amount.textContent=budgetMoney.format(amounts[i][0])+'–'+cash(amounts[i][1]);
+   place.append(amount);
+   const label=budgetFit[quote[i].within];if(!label)return;
+   const tag=document.createElement('span');tag.className='pair-budget-fit';tag.dataset.fit=quote[i].within;tag.textContent=label;place.append(tag);
+  };
+  if(same){item(summary,0);cap.textContent='Для обоих планов. ';}
+  else for(const i of [0,1]){const part=document.createElement('div'),name=document.createElement('span');name.textContent=variantName(indices[i]);part.append(name);item(part,i);values.append(part);}
+  cap.textContent+=(quote[0].ceiling===null?'':'Лимит: '+cash(quote[0].ceiling)+'. ')+'По площади планов и вашим ставкам. Не смета.';
+  summary.hidden=!same;values.hidden=same;
+ }
+ function drawPair(){
+  const [a,b]=indices.map(i=>options[i]);
+  const maxW=Math.max(a.width,b.width),maxD=Math.max(a.depth,b.depth);
+  $('pairPlans').innerHTML=planThumbnail(a,maxW,maxD,180,112)+planThumbnail(b,maxW,maxD,180,112);
+  for(const [position,select] of [[0,left],[1,right]]){
+   select.value=String(indices[position]);
+   for(const item of select.options)item.disabled=Number(item.value)===indices[1-position];
+  }
+  const names=indices.map(variantName);
+  $('pairLeftHead').textContent=names[0];$('pairRightHead').textContent=names[1];
+  $('pairStats').replaceChildren(...rows.map(([label,get])=>{
+   const tr=document.createElement('tr'),values=[label,get(a),get(b)];tr.dataset.different=String(values[1]!==values[2]);
+   for(const [i,v] of values.entries()){const cell=document.createElement(i?'td':'th');if(!i)cell.scope='row';cell.textContent=v;tr.append(cell);}
+   return tr;
+  }));
+  drawPairBudget(a,b);
+  filterPair();
+  [$('pairUseLeft'),$('pairUseRight')].forEach((btn,i)=>{
+   btn.textContent='Открыть '+(indices[i]+1);
+   btn.setAttribute('aria-label','Открыть: '+names[i]);
+  });
+ }
+ function filterPair(){
+  const list=Array.from($('pairStats').rows),active=$('pairDiff').checked;
+  list.forEach(row=>row.hidden=active&&row.dataset.different==='false');
+  $('pairEqual').hidden=!active||list.some(row=>!row.hidden);
+ }
+ $('pairDiff').onchange=filterPair;
+ function openPair(){ $('pairDiff').checked=false;
+  if(options.length<2)return;
+  indices=[selected,(selected+1)%options.length];
+  for(const select of [left,right])select.replaceChildren(...options.map((_,i)=>new Option(variantName(i),String(i))));
+  drawPair();dialog.showModal();
+ }
+ function use(i){
+  stopReveal();mode='2d';choose(indices[i]);document.dispatchEvent(new Event('irge:variant-selected'));dialog.close();
+  const chosen=document.querySelector('[data-v="'+selected+'"]');chosen.focus({preventScroll:true});
+  chosen.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ [$('pairUseLeft'),$('pairUseRight')].forEach((btn,i)=>{btn.onclick=()=>use(i);});
+ left.onchange=()=>{indices[0]=Number(left.value);drawPair();};
+ right.onchange=()=>{indices[1]=Number(right.value);drawPair();};
+ $('compareOpen').onclick=openPair;
+})();
 function planFurniture(r,x,y,w,d){
  const icon={
   living:'<rect x="6" y="2" width="27" height="13" rx="3"/><path d="M10 7h19v6M11 3v4m17-4v4"/><rect x="15" y="20" width="12" height="6" rx="2"/><path d="M7 31h25m-21-2h17"/>',
   bed:'<rect x="11" y="3" width="20" height="27" rx="2"/><rect x="13" y="6" width="7" height="7" rx="1"/><rect x="22" y="6" width="7" height="7" rx="1"/><path d="M11 16h20M34 3h5v6h-5zM3 3h5v6H3z"/>',
   kitchen:'<path d="M3 4h33v7H10v17H3z"/><circle cx="18" cy="7.5" r="1.5"/><circle cx="23" cy="7.5" r="1.5"/><rect x="4.5" y="15" width="4" height="6" rx="1"/><rect x="19" y="17" width="16" height="10" rx="2"/><path d="M22 15v-2h9v2m-9 14v2h9v-2"/>',
-  bath:'<rect x="4" y="3" width="14" height="24" rx="4"/><rect x="7" y="7" width="8" height="16" rx="3"/><rect x="25" y="3" width="8" height="5" rx="1"/><ellipse cx="29" cy="12" rx="4" ry="5"/><rect x="24" y="21" width="11" height="7" rx="2"/>',
+  bath:(r.n==='Гостевой санузел'?'':'<rect x="4" y="3" width="14" height="24" rx="4"/><rect x="7" y="7" width="8" height="16" rx="3"/>')+'<rect x="25" y="3" width="8" height="5" rx="1"/><ellipse cx="29" cy="12" rx="4" ry="5"/><rect x="24" y="21" width="11" height="7" rx="2"/>',
   utility:'<rect x="6" y="5" width="13" height="19" rx="2"/><circle cx="12.5" cy="15" r="4"/><rect x="24" y="5" width="11" height="12" rx="1"/><path d="M25 20h10m-10 4h10"/>'
  }[r.t];
  if(!icon||w<90||d<65)return '';
@@ -46,13 +163,18 @@ function svg(p,hero=false){
   t+='<rect x="'+X(r.x)+'" y="'+Y(r.y)+'" width="'+fn(r.w*S)+'" height="'+fn(r.d*S)+'" fill="'+r.color+'" stroke="'+(hero?'#28251f':'#6c6357')+'" stroke-width="'+(hero?'3':'2')+'"/>';
   t+=planFurniture(r,+X(r.x),+Y(r.y),r.w*S,r.d*S);
   const x=X(r.x+r.w/2),y=Y(r.y+r.d*(r.w*S>=90&&r.d*S>=65?.70:.5)),tiny=r.d*S<45,label=r.t==='hall'?'Холл':r.n, size=Math.max(9,Math.min(15,r.w*S/(label.length*.57+1)));
-  if(r.t==='hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" transform="rotate(-90 '+x+' '+cy+')" font-size="13" font-weight="700">Коридор · '+fmt(r.area)+' м²</text>';}
+  if(r.t==='hall'&&p.layout==='cross-hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" font-size="'+(r.w>3?12:9)+'"'+(r.w<=3?' transform="rotate(-90 '+x+' '+cy+')"':'')+' font-weight="700">'+r.n+' · '+fmt(r.area)+' м²</text>';}
+  else if(r.t==='hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" transform="rotate(-90 '+x+' '+cy+')" font-size="13" font-weight="700">Коридор · '+fmt(r.area)+' м²</text>';}
   else{t+='<text x="'+x+'" y="'+fn(Number(y)-(tiny?0:3))+'" font-size="'+size+'" font-weight="700">'+r.n+'</text>';if(!tiny)t+='<text x="'+x+'" y="'+fn(Number(y)+14)+'" font-size="11">'+fmt(r.area)+' м²'+(hero?'':' · '+fmt(r.w)+' × '+fmt(r.d)+' м')+'</text>';}
  }
  for(const op of p.openings){
   const path=op.axis==='x'?'M'+X(op.from)+' '+Y(op.fixed)+'H'+X(op.to):'M'+X(op.fixed)+' '+Y(op.from)+'V'+Y(op.to);
   t+='<path d="'+path+'" stroke="'+(hero?'#faf8f3':op.kind==='entrance'?'#f7f8f4':'#fffaf3')+'" stroke-width="5"/>';
   if(!hero&&op.kind==='entrance')t+='<text x="'+X((op.from+op.to)/2)+'" y="44" font-size="11">вход</text>';
+ }
+ if(!hero)for(const b of mesh(p,false).filter(b=>b.name==='window-glass')){
+  if(b.w>b.d){const y=Y(b.y+b.d/2);t+='<path d="M'+X(b.x)+' '+y+'H'+X(b.x+b.w)+'" stroke="#568381" stroke-width="5"/>';continue;}
+  const x=X(b.x+b.w/2);t+='<path d="M'+x+' '+Y(b.y)+'V'+Y(b.y+b.d)+'" stroke="#568381" stroke-width="5"/>';
  }
  if(hero){
   const xd=fn(M+w+19),ym=fn(M+d/2),yt=Y(0),yb=Y(p.depth);
@@ -73,7 +195,7 @@ function stopReveal(){
  clearTimeout(revealTimer);cancelAnimationFrame(revealFrame);revealTimer=revealFrame=0;
  $('plan').classList.remove('assemble');canvas.classList.remove('lift');
 }
-function selectMode(next){stopReveal();mode=next;render();}
+function selectMode(next){stopReveal();mode=next;preferLive=false;render();}
 function revealPlan(){
  stopReveal();
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){selectMode('3d');return;}
@@ -108,30 +230,63 @@ function draw(p,canvasOverride=canvas, scene=null){
  ctx.beginPath();for(let i=-2;i<=mx;i++){const a=u(i,-2,-.26),b=u(i,my,-.26);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
  for(let j=-2;j<=my;j++){const a=u(-2,j,-.26),b=u(mx,j,-.26);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();}
  if(scene){ctx.save();ctx.translate(scene.x*w,scene.y*h);ctx.scale(1,.26);ctx.filter='blur(10px)';ctx.beginPath();ctx.ellipse(0,0,p.width*sc*.52,p.depth*sc*.42,0,0,2*Math.PI);ctx.fillStyle='#211d1670';ctx.fill();ctx.restore();}
- const polys=[];for(const b of mesh(p,scene?true:roof)){const ps=vertices(b).map(v=>u(...v));
+ const polys=[],parts=mesh(p,scene?true:roof);
+ if(scene)parts.push(...exteriorDetail(p));else if(!roof)parts.push(...roomFixtures(p));
+ for(const b of parts){const ps=vertices(b).map(v=>u(...v));
  for(let i=0;i<faces.length;i++){if(b.name==="foundation"&&i===1)continue;const [nx,ny,nz]=normals[i];if(nx*s*ce+ny*c*ce+nz*se<.00001)continue;
-  const v=faces[i].map(j=>ps[j]);polys.push({v,z:v.reduce((z,a)=>z+a[2],0)/4,color:shade(b.color,[.68,1,.78,.87,.82,.88][i])});}}
- polys.sort((a,b)=>a.z-b.z);ctx.lineWidth=.62;ctx.strokeStyle='#211d1680';
+  const v=faces[i].map(j=>ps[j]);const col=scene&&b.name.includes('roof')?'#434742':b.color;polys.push({v,z:v.reduce((z,a)=>z+a[2],0)/4,cover:scene&&b.name.includes('roof')?1:0,color:shade(col,[.69,1,.78,.92,.84,.89][i])});}}
+ polys.sort((a,b)=>a.cover-b.cover||a.z-b.z);ctx.lineWidth=scene?.33:.55;ctx.strokeStyle=scene?'#30261a42':'#211d1677';
  for(const o of polys){ctx.beginPath();ctx.moveTo(o.v[0][0],o.v[0][1]);for(const [x,y] of o.v.slice(1))ctx.lineTo(x,y);ctx.closePath();ctx.fillStyle=o.color;ctx.fill();ctx.stroke();}
 }
 function render(){
  const p=options[selected];if(!p)return;
- $('summary').innerHTML='<span>Площадь: <b>'+fmt(p.area)+' м²</b></span><span>Габариты: <b>'+fmt(p.width)+' × '+fmt(p.depth)+' м</b></span><span>Помещения: <b>'+p.rooms.length+'</b></span>';
- const small=p.rooms.filter(r=>r.t!=='hall'&&(r.d<1.35||r.w<1.35));if(small.length)$('summary').insertAdjacentHTML('beforeend','<span class="warn">Проверьте пропорции узких помещений в 2D.</span>');
- $('plan').hidden=mode!=='2d';canvas.hidden=mode!=='3d';
+ const beds=p.rooms.filter(r=>r.t==='bed'),baths=p.rooms.filter(r=>r.t==='bath');
+ const living=p.rooms.find(r=>r.t==='living'),small=p.rooms.some(r=>r.t!=='hall'&&(r.d<1.35||r.w<1.35));
+ const src=matchRows[selected]?.source;
+ $('chosenPlanIndex').textContent=variantName(selected)+(src==='initial'?' · из базы':src==='new'?' · новый эскиз':'');
+ $('chosenPlanTitle').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':living?'Гостиная '+fmt(living.area)+' м²':'Выбранный эскиз';
+ const notes=[beds.length+' '+(beds.length===1?'спальня':beds.length<5?'спальни':'спален'),baths.length+' '+(baths.length===1?'санузел':'санузла')];
+ if(p.layout==='cross-hall')notes.push('из прихожей можно пройти к спальням, минуя гостиную');
+ if(small)notes.push('проверьте узкие помещения на плане');
+ $('chosenPlanNote').textContent=notes.join(' · ');
+ $('summary').innerHTML='<div><dt>Площадь по контуру</dt><dd>'+fmt(p.area)+' м²</dd></div><div><dt>Габариты дома</dt><dd>'+fmt(p.width)+' × '+fmt(p.depth)+' м</dd></div>';
+ const real=mode==='3d'&&matchedVisual()&&!preferLive;
+ $('viewReal').hidden=!real;
+ $('viewSwitch').hidden=mode!=='3d'||!matchedVisual();
+ $('viewSwitch').textContent=real?'Интерактивная модель':'Реалистичный фасад';
+ $('plan').hidden=mode!=='2d';canvas.hidden=mode!=='3d'||real;
  $('to2d').setAttribute('aria-pressed',String(mode==='2d'));$('to3d').setAttribute('aria-pressed',String(mode==='3d'));
- $('roof').disabled=mode==='2d';$('reset').disabled=mode==='2d';
- $('sceneLabel').textContent=(mode==='3d'?'Объём':'План')+' · вариант '+(selected+1);canvas.parentElement.dataset.mode=mode;
- $('legend').textContent=mode==='3d'?'Потяните для вращения · Колесо для масштаба':'Белые разрывы отмечают проёмы';
- if(mode==='3d')draw(p);else $('plan').innerHTML=svg(p);
+ $('roof').disabled=mode==='2d'||real;$('reset').disabled=mode==='2d'||real;
+ $('sceneLabel').textContent=(mode==='3d'?'Объём':'План')+(p.catalogueId?' · '+p.catalogueId:' · вариант '+(selected+1));canvas.parentElement.dataset.mode=real?'real':mode;
+ $('legend').textContent=mode==='3d'?'Интерактивный эскиз · Потяните для вращения':'Белые разрывы отмечают проёмы';
+ if(mode==='3d'){if(!real)draw(p);}else $('plan').innerHTML=svg(p);
+ if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('irge:plan-rendered',{detail:{area:p.area,width:p.width,depth:p.depth,height:p.height}}));
 }
 function download(s,name,type){const u=URL.createObjectURL(new Blob([s],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 $('brief').addEventListener('submit',e=>{e.preventDefault();regenerate();});
 for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{stopReveal();choose(+b.dataset.v);document.dispatchEvent(new Event('irge:variant-selected'));};
-$('to2d').onclick=()=>selectMode('2d');$('to3d').onclick=()=>selectMode('3d');
+$('to2d').onclick=()=>selectMode('2d');$('to3d').onclick=()=>selectMode('3d');$('viewSwitch').onclick=()=>{preferLive=!preferLive;render();};
 $('roof').onclick=()=>{stopReveal();roof=!roof;$('roof').setAttribute('aria-pressed',String(roof));$('roof').textContent=roof?'Скрыть крышу':'Показать крышу';render();};
 $('reset').onclick=()=>{stopReveal();yaw=-2.38;elevation=.67;zoom=1;render();};
 $('svg').onclick=()=>download(svg(options[selected]),'irge-'+(selected+1)+'.svg','image/svg+xml');
+$('roomSchedule').onclick=()=>{const p=options[selected];if(p)download(IRGEPack.csv(p),'irge-rooms.csv','text/csv;charset=utf-8');};
+const engineerDialog=$('engineerDialog');
+let engineerSelection=null;
+$('engineerPreview').onclick=()=>{
+ const p=options[selected];if(!p||engineerDialog.open)return;
+ engineerSelection={p,index:selected};
+ $('engineerVariant').textContent=variantName(selected);
+ $('engineerMetrics').textContent=fmt(p.area)+' м² по контуру · '+fmt(p.width)+' × '+fmt(p.depth)+' м';
+ $('engineerSketch').innerHTML=planThumbnail(p,p.width,p.depth,230,148);
+ engineerDialog.showModal();
+};
+engineerDialog.addEventListener('close',()=>{if(!engineerDialog.open)engineerSelection=null;});
+$('engineerPack').onclick=()=>{
+ if(!engineerDialog.open||!engineerSelection)return;
+ const {p,index}=engineerSelection;
+ const files=IRGEPack.files(p,{drawing:svg(p),model:obj(p,false)});
+ download(IRGEPack.zip(files),'IRGE-plan-'+(index+1)+'-engineer.zip','application/zip');
+};
 $('obj').onclick=()=>download(obj(options[selected],roof),'irge-'+(selected+1)+'.obj','text/plain');
 const lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 canvas.onpointerdown=e=>{stopReveal();active={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);};

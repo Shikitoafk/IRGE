@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const Match=require('./match-cache.js'), Engine=require('./engine.js');
+const base={area:120,bed:3,bath:2,utility:false};
+const unusual={area:137,bed:2,bath:1,utility:false};
+const compact={area:54,bed:2,bath:1,utility:false};
+const createStorage = data => ({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)});
+const data=new Map(),storage=createStorage(data);
+
+const known=Match.resolve(base,{storage});
+assert.equal(known.origin,'catalogue');
+assert(known.rows.some(x=>x.source==='procedural'));
+if (fs.existsSync(path.join(__dirname,'hybrid-catalogue.js'))) assert(known.rows.some(x=>x.source==='hybrid'));
+assert.equal(data.size,0,'known fit did not enter the custom cache');
+const limited=Match.resolve(base,{storage,width:10,depth:12.4});
+assert(limited.plans.length>0);
+assert(limited.plans.every(p=>p.width<=10.000001 && p.depth<=12.400001));
+assert.equal(Match.resolve(base,{storage,width:8,depth:9}).origin,'unavailable');
+assert.equal(Match.resolve({...base,area:121},{storage}).origin,'catalogue');
+assert.equal(Match.resolve({...base,area:121},{storage,areaTolerance:0}).origin,'generated');
+assert.equal(Match.resolve(unusual,{storage}).origin,'generated');
+const m=Match.resolve(unusual,{storage:createStorage(data)});  // Fresh adapter, as after a reload.
+assert.equal(m.origin,'cache');
+assert.equal(m.cacheScope,'local');
+const reused=Match.resolve({...unusual,area:139},{storage:createStorage(data)});
+assert.equal(reused.origin,'cache');
+assert.equal(reused.rows[0].deltaArea,-2);
+assert.equal(reused.rows[0].id,m.rows[0].id);
+
+const original=Engine.generate; let calls=0;
+Engine.generate=(...args)=>{calls++;return original(...args);};
+assert.equal(Match.resolve(unusual,{storage:createStorage(data)}).origin,'cache');
+assert.equal(calls,0,'cache hit does not call generator');
+const firstCompact=Match.resolve(compact,{storage:createStorage(data)});
+assert.equal(firstCompact.origin,'generated');
+assert(firstCompact.plans.length>0);
+assert(firstCompact.plans.every(p=>p.area===54 && p.rooms.filter(r=>r.t==='bed').length===2));
+assert(Match.resolve(compact,{storage:createStorage(data)}).origin==='cache');
+Engine.generate=original;
+
+const readOnly={getItem:()=>{throw Error('disabled');},setItem:()=>{throw Error('quota');}};
+assert.equal(Match.resolve(unusual,{storage:readOnly}).cacheScope,'session');
+assert.equal(Match.resolve(unusual,{storage:readOnly}).origin,'cache');
+assert.equal(Match.resolve(unusual,{storage:createStorage(new Map([[Match.storageKey,'{bad json']]))}).origin,'generated');
+const stale = {version:99,entries:[]};
+assert.equal(Match.resolve(unusual,{storage:createStorage(new Map([[Match.storageKey,JSON.stringify(stale)]]))}).origin,'generated');
+const corrupt=JSON.parse(data.get(Match.storageKey));
+const record=corrupt.entries.find(x=>x.key===m.key);
+for (const p of record.plans) p.rooms[0].n='"><svg onload=invalid>';
+assert.equal(Match.resolve(unusual,{storage:createStorage(new Map([[Match.storageKey,JSON.stringify(corrupt)]]))}).origin,'generated');
+assert.equal(Match.resolve(base,{storage:createStorage(new Map()),forceGenerate:true}).origin,'generated');
+assert.throws(()=>Match.resolve({...base,bed:0}),RangeError);
+assert.throws(()=>Match.resolve(base,{width:'over 10'}),RangeError);
+
+const vmStorage=createStorage(new Map());
+const context=vm.createContext({localStorage:vmStorage});
+for (const name of ['engine.js','catalogue-engine.js','match-cache.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),context);
+assert.equal(vm.runInContext('IRGEMatch.resolve({area:54,bed:2,bath:1,utility:false}).origin',context),'generated');
+assert.equal(vm.runInContext('IRGEMatch.resolve({area:54,bed:2,bath:1,utility:false}).origin',context),'cache');
+console.log('Matching: fixed/hybrid sources, exact geometry and dimensions, 54 m² custom generation, persisted nearest reuse, corruption and no-storage fallback passed.');

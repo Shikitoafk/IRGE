@@ -4,3 +4,10 @@ dist/
 *.pt
 *.ipynb
 .env*
+
+# Local SQLite cache, standalone exports, and browser test captures.
+*.sqlite
+*.sqlite-*
+IRGE - *.html
+node_modules/
+qa-tools/

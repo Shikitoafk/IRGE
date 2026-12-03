@@ -1,15 +1,16 @@
 'use strict';
 (()=>{
-const cv=$('tourView'),dlg=$('tourDialog'),rooms=$('tourRooms'),badge=$('tourBadge'),help=$('tourHelp');
+const cv=$('tourView'),dlg=$('tourDialog'),rooms=$('tourRooms'),badge=$('tourBadge'),help=$('tourHelp'),pcv=$('panoramaView');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let p,mode='orbit',withRoof=true,paused=false,angle=-.86,pos=[0,0],yaw=.2,pitch=0,route=null,frame=0,last=0,grab=null,blocks=[],geometry=[],painter,activeRoom=-1;
 const keys=new Set(), touch=new Map(), PI=Math.PI, clamp=lim;
 let fly=[0,0,2],velocity=[0,0,0],wasLocked=false,unlockedAt=-Infinity;
+let pointGraph=null,point=-1,pointEpoch=0,pointDirty=false,panorama=null,panoramaAsset=null;
 const isLocked=()=>document.pointerLockElement===cv;
 const pressed=k=>keys.has(k)||Array.from(touch.values()).includes(k);
 const dirs=[[0,0,-1],[0,0,1],[0,-1,0],[1,0,0],[0,1,0],[-1,0,0]], colors={bed:'#dbc9ae',living:'#cdb694',bath:'#a8aaa1',hall:'#d9c4a4',utility:'#bfb8ab',kitchen:'#c5ab88'};
 function world(){
- const base=mesh(p,mode!=='walk'&&withRoof).filter(b=>mode!=='walk'||!b.name.includes('window-glass')).map(b=>{
+ const base=mesh(p,mode==='hotspots'||mode!=='walk'&&withRoof).filter(b=>mode!=='walk'||!b.name.includes('window-glass')).map(b=>{
   let color=b.color;
   if(b.name.startsWith('floor-'))color=colors[b.name.slice(6)]||color;
   if(b.name==='flat-concept-roof')color='#605747';
@@ -21,6 +22,7 @@ function world(){
  box('base-ground',-2.5,-2.5,-.34,p.width+5,p.depth+5,.063,'#c0b393');
  box('front-path',p.width/2-.64,-2.5,-.277,1.28,2.55,.035,'#e2d4b8');
  const interior=mode!=='orbit'||!withRoof;
+ if(interior)base.push(...roomFixtures(p));
  if(interior)for(const r of p.rooms){
   if(r.t==='hall'||r.w<1.35||r.d<1.35)continue;
   const left=r.x===0,depth=Math.min(r.d*.50,1.85),size=Math.min(r.w*.43,1.57),x=left?r.x+.20:r.x+r.w-size-.20,y=r.y+.19;
@@ -28,7 +30,7 @@ function world(){
    box('bed-base',x,y,0,size,depth,.30,'#99795d');
    box('bed-linen',x+.04,y+.04,.30,size-.08,depth-.08,.13,'#c3ac8a');
    box('pillow',x+.11,y+.11,.43,size-.22,.31,.09,'#f2e8d4');
-  }else if(r.t==='living'||r.t==='kitchen'){
+  }else if(r.t==='living'){
    box('cabinet',x,y,0,Math.min(.64,size),depth,.57,'#96745a');
    box('cabinet-top',x-.03,y-.03,.57,Math.min(.70,size),depth+.06,.07,'#e1cbb0');
   }
@@ -71,18 +73,75 @@ function fallback(){
  }};
 }
 function draw(){
- if(!painter||!dlg.open||!cv.clientWidth)return;
- const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
- if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+ const target=mode==='hotspots'&&panoramaAsset?pcv:cv;
+ if(!painter||!dlg.open||!target.clientWidth)return;
+ const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(target.clientWidth*d),h=Math.round(target.clientHeight*d);
+ if(target.width!==w||target.height!==h){target.width=w;target.height=h;}
  let eye,a,e;
  if(mode==='orbit'){
   const dist=Math.hypot(p.width,p.depth)*Math.max(1.08,.95*h/w);
   eye=[p.width/2+Math.sin(angle)*dist,p.depth/2-Math.cos(angle)*dist,dist*(.38+.08*Math.sin(angle-.7))];
   a=Math.atan2(p.width/2-eye[0],p.depth/2-eye[1]);
   e=Math.atan2(1.25-eye[2],dist);
- }else{eye=mode==='free'?fly:[...pos,1.53];a=yaw;e=pitch;}
+ }else{eye=mode==='free'?fly:mode==='hotspots'&&pointGraph?.nodes[point]?pointGraph.nodes[point].eye:[...pos,1.53];a=yaw;e=pitch;}
  const front=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)],right=[Math.cos(a),-Math.sin(a),0],up=[-Math.sin(a)*Math.sin(e),-Math.cos(a)*Math.sin(e),Math.cos(e)];
+ if(target===pcv){if(panorama.draw(front,right,up,panoramaAsset.yaw))return;clearPanorama();draw();return;}
  painter.draw(eye,right,up,front);
+}
+function clearPanorama(){panoramaAsset=null;pcv.hidden=true;cv.hidden=false;
+ $('tourSceneSource').textContent='3D-модель';$('tourSceneSource').dataset.source='geometry';
+}
+function tryPanorama(node){
+ const epoch=++pointEpoch,plan=p;clearPanorama();
+ if(!IRGEPanoramaAssets.length)return;
+ IRGEPanoramaPlan.hash(plan).then(h=>{
+  if(epoch!==pointEpoch||p!==plan||mode!=='hotspots'||!dlg.open)return;
+  const asset=IRGEPanoramaPlan.boundAsset(IRGEPanoramaAssets,h,node);if(!asset)return;
+  const img=new Image();img.onload=()=>{
+   if(epoch!==pointEpoch||p!==plan||mode!=='hotspots'||!dlg.open)return;
+   try{panorama??=IRGEPanoramaView.create(pcv);if(!panorama?.load(img))return;}catch{return;}
+   panoramaAsset=asset;const focused=document.activeElement===cv;cv.hidden=true;pcv.hidden=false;
+   if(focused)pcv.focus({preventScroll:true});$('tourSceneSource').textContent='ИИ-визуализация · эскиз';
+   $('tourSceneSource').dataset.source='ai-illustration';draw();
+  };img.src=asset.image;
+ }).catch(()=>{});
+}
+function updatePoints(){
+ const node=pointGraph?.nodes[point];if(!node)return;
+ $('tourCurrentPoint').textContent='Сейчас: '+node.name;
+ for(const b of $('tourPointMap').querySelectorAll('button')){
+  const i=Number(b.dataset.hotspot);b.setAttribute('aria-current',String(i===point));
+  b.setAttribute('aria-disabled',String(i===point||!IRGEPanoramaPlan.canJump(pointGraph,point,i)));
+ }
+ const next=$('tourPointNext'),focused=next.contains(document.activeElement);
+ next.replaceChildren(...node.neighbors.map(k=>{
+  const target=pointGraph.nodes[k.i],button=document.createElement('button');button.type='button';
+  button.textContent=target.name;button.onclick=()=>jumpPoint(k.i);return button;
+ }));
+ if(focused)$('tourPointMap').querySelector('[aria-current=true]')?.focus({preventScroll:true});
+}
+function jumpPoint(i,first=false){
+ if(mode!=='hotspots'||!pointGraph?.nodes[i]?.reachable||!first&&!IRGEPanoramaPlan.canJump(pointGraph,point,i))return;
+ const node=pointGraph.nodes[i];point=i;yaw=node.yaw;pitch=node.pitch;
+ badge.textContent=node.name.toUpperCase();tryPanorama(node);updatePoints();draw();
+}
+function makePointMap(){
+ const map=$('tourPointMap');map.replaceChildren();if(!pointGraph)return;
+ const q=Math.max(p.width,p.depth)+1.55,x0=(q-p.width)/2,y0=(q-p.depth)/2;
+ const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');
+ s.setAttribute('viewBox','0 0 '+q+' '+q);s.setAttribute('preserveAspectRatio','none');s.setAttribute('aria-hidden','true');
+ const rect=(x,y,w,d,fill,stroke,sw)=>{const r=document.createElementNS(ns,'rect');
+  for(const [k,v] of Object.entries({x,y,width:w,height:d,fill,stroke,'stroke-width':sw}))r.setAttribute(k,String(v));s.append(r);
+ };
+ for(const r of p.rooms)rect(x0+r.x,y0+r.y,r.w,r.d,r.color,'#766656',.045);
+ for(const e of pointGraph.links){const [x,y]=e.xy;rect(x0+x-.085,y0+y-.085,.17,.17,'#39312a','none',0);}
+ map.append(s);
+ for(const node of pointGraph.nodes){
+  const b=document.createElement('button');b.type='button';b.dataset.hotspot=String(node.index);b.dataset.hotspotId=node.id;
+  b.textContent=String(node.index+1);b.title=node.name;b.setAttribute('aria-label',node.name);
+  b.style.left=(100*(x0+node.eye[0])/q)+'%';b.style.top=(100*(y0+node.eye[1])/q)+'%';
+  b.onclick=()=>jumpPoint(node.index);map.append(b);
+ }
 }
 function roomUpdate(){
  if(mode!=='walk')return;
@@ -145,41 +204,57 @@ function tick(now){
  const elapsed=Math.max(0,(now-(last||now))/1000),dt=Math.min(.08,elapsed);last=now;
  if(mode==='orbit'){if(!paused&&!grab)angle+=Math.min(elapsed,.25)*(Math.PI/13);}
  else if(mode==='free')freeMove(dt);
+ else if(mode==='hotspots'){
+  const h=+keys.has('arrowright')-+keys.has('arrowleft'),v=+keys.has('arrowup')-+keys.has('arrowdown');
+  if(h||v){yaw+=dt*1.4*h;pitch=clamp(pitch+dt*1.3*v,-1.42,1.42);pointDirty=true;}
+  if(pointDirty){pointDirty=false;draw();}frame=requestAnimationFrame(tick);return;
+ }
  else{if(route)updateRoute(elapsed);else move(dt);roomUpdate();}
  draw();frame=requestAnimationFrame(tick);
 }
 function setMode(next){
  if(isLocked()&&next!=='free')document.exitPointerLock?.();
+ ++pointEpoch;clearPanorama();
  mode=next;route=null;keys.clear();touch.clear();grab=null;dlg.dataset.camera=mode;
  $('tourOrbit').setAttribute('aria-pressed',String(mode==='orbit'));$('tourWalk').setAttribute('aria-pressed',String(mode==='walk'));
  $('tourFree').setAttribute('aria-pressed',String(mode==='free'));
- $('tourRoof').hidden=mode==='walk';$('tourPause').hidden=mode!=='orbit';rooms.hidden=mode!=='walk';
+ $('tourHotspots').setAttribute('aria-pressed',String(mode==='hotspots'));
+ $('tourPoints').hidden=mode!=='hotspots';$('tourSceneSource').hidden=mode!=='hotspots';
+ $('tourRoof').hidden=mode==='walk'||mode==='hotspots';$('tourPause').hidden=mode!=='orbit';rooms.hidden=mode!=='walk';
  $('tourResetCamera').hidden=mode!=='free';$('tourLock').hidden=mode!=='free';$('tourKeys').hidden=mode!=='free';$('flightPad').hidden=mode!=='free';
- if(mode==='walk'){
+ if(mode==='hotspots'){
+  if(!pointGraph){setMode('orbit');return;}
+  help.textContent='Нажмите на точку в соседней комнате.';
+  makePointMap();jumpPoint(pointGraph.start,true);
+ }else if(mode==='walk'){
   const h=p.rooms[TourRoute.hallIndex(p)];
   pos=[h.x+h.w/2,Math.min(.70,h.d/2) ];pitch=-.13;yaw=0;activeRoom=-1;roomUpdate();
   help.textContent='Выберите комнату или идите сами на WASD. Камера проходит через двери, не сквозь стены.';
  }else if(mode==='free'){badge.textContent='СВОБОДНЫЙ ПОЛЁТ';resetFlight();lockState();}else{badge.textContent='СНАРУЖИ';help.textContent='Плавный облёт дома. Перетащите вид, чтобы повернуть камеру.';}
- world();draw();
+ world();draw();pointDirty=true;
 }
 function pause(v){paused=v;$('tourPause').textContent=v?'Запустить облёт':'Пауза';}
  $('tourOpen').onclick=()=>{
   p=options[selected];if(!p)return;dlg.showModal();
   try{painter??=makePainter();}catch{help.textContent='Браузер не смог открыть 3D-тур. План и обычная 3D-модель остаются доступны.';return;}
   blocks=mesh(p,false).filter(TourRoute.blocking);
+  pointGraph=IRGEPanoramaPlan.build(p);$('tourHotspots').disabled=!pointGraph;
   rooms.replaceChildren(...p.rooms.map((r,i)=>{const b=document.createElement('button');b.type='button';b.textContent=r.n;b.onclick=()=>go(i);return b;}));
   angle=-.86;withRoof=true;$('tourRoof').textContent='Скрыть крышу';$('tourRoof').setAttribute('aria-pressed','true');pause(reduced.matches);
-  setMode('orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
+  setMode(pointGraph?'hotspots':'orbit');cancelAnimationFrame(frame);last=0;frame=requestAnimationFrame(tick);
  };
  $('tourClose').onclick=()=>dlg.close();
- dlg.addEventListener('close',()=>{cancelAnimationFrame(frame);last=0;keys.clear();touch.clear();route=grab=null;if(isLocked())document.exitPointerLock?.();});
+ dlg.addEventListener('close',()=>{cancelAnimationFrame(frame);++pointEpoch;clearPanorama();last=0;keys.clear();touch.clear();route=grab=null;if(isLocked())document.exitPointerLock?.();});
+ $('tourHotspots').onclick=()=>{if(painter&&pointGraph){setMode('hotspots');cv.focus({preventScroll:true});}};
  $('tourOrbit').onclick=()=>{if(painter)setMode('orbit');};
  $('tourWalk').onclick=()=>{if(painter){setMode('walk');cv.focus({preventScroll:true});}};
  $('tourPause').onclick=()=>pause(!paused);
  $('tourRoof').onclick=()=>{withRoof=!withRoof;$('tourRoof').setAttribute('aria-pressed',String(withRoof));$('tourRoof').textContent=withRoof?'Скрыть крышу':'Показать крышу';world();draw();};
- cv.onpointerdown=e=>{if(!painter)return;cv.focus({preventScroll:true});cv.setPointerCapture(e.pointerId);grab={id:e.pointerId,x:e.clientX,y:e.clientY};route=null;};
- cv.onpointermove=e=>{if(!grab||grab.id!==e.pointerId)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;grab={id:e.pointerId,x:e.clientX,y:e.clientY};if(mode==='orbit')angle+=dx*.008;else{yaw+=dx*.007;pitch=clamp(pitch-dy*.006,-.88,.88);}draw();};
- cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{grab=null;};
+ for(const canvas of [cv,pcv]){
+  canvas.onpointerdown=e=>{if(!painter)return;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);grab={id:e.pointerId,x:e.clientX,y:e.clientY};route=null;};
+  canvas.onpointermove=e=>{if(!grab||grab.id!==e.pointerId)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;grab={id:e.pointerId,x:e.clientX,y:e.clientY};if(mode==='orbit')angle+=dx*.008;else{yaw+=dx*.007;const max=mode==='hotspots'?1.42:.88;pitch=clamp(pitch-dy*.006,-max,max);}draw();};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{grab=null;};
+ }
  $('tourFree').onclick=()=>{if(painter){setMode('free');cv.focus({preventScroll:true});}};
  $('tourResetCamera').onclick=()=>{resetFlight();cv.focus({preventScroll:true});};
  $('tourLock').onclick=()=>{
@@ -194,8 +269,11 @@ function pause(v){paused=v;$('tourPause').textContent=v?'Запустить об
  }
  const physical={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:'space',ShiftLeft:'shift',ShiftRight:'shift',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
  const getKey=e=>physical[e.code]||({ ' ':'space' })[e.key]||e.key.toLowerCase();
- cv.onkeydown=e=>{const k=getKey(e);if(!Object.values(physical).includes(k)||((k==='space'||k==='shift')&&mode!=='free'))return;e.preventDefault();if(mode!=='orbit'){route=null;keys.add(k);}else if(k==='arrowleft'||k==='arrowright'){angle+=k==='arrowleft'?-.10:.10;draw();}};
- cv.onkeyup=e=>keys.delete(getKey(e));
- cv.onblur=()=>{keys.clear();velocity=[0,0,0];};
+ for(const canvas of [cv,pcv]){
+  canvas.onkeydown=e=>{const k=getKey(e);if(!Object.values(physical).includes(k)||((k==='space'||k==='shift')&&mode!=='free')||(mode==='hotspots'&&!k.startsWith('arrow')))return;e.preventDefault();if(mode!=='orbit'){route=null;keys.add(k);}else if(k==='arrowleft'||k==='arrowright'){angle+=k==='arrowleft'?-.10:.10;draw();}};
+  canvas.onkeyup=e=>keys.delete(getKey(e));
+  canvas.onblur=()=>{keys.clear();velocity=[0,0,0];};
+ }
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{pointDirty=true;}).observe(cv.parentElement);
  window.addEventListener('blur',()=>{keys.clear();touch.clear();velocity=[0,0,0];});
 })();

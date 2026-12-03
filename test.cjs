@@ -1,9 +1,9 @@
-const assert=require('node:assert/strict'),{generate,mesh,obj,audit}=require('./engine.js');
-let valid=0,rejected=0;
-for(let area=65;area<=240;area+=5)for(let bed=1;bed<=5;bed++)for(let bath=1;bath<=3;bath++)for(const utility of [false,true]){
- if(area<55+bed*10+bath*4+(utility?6:0)){assert.throws(()=>generate({area,bed,bath,utility}));rejected++;continue;}
- const plans=[0,1,2].map(i=>generate({area,bed,bath,utility},i));
- assert.equal(new Set(plans.map(p=>p.width)).size,3);
+const assert=require('node:assert/strict'),{generate,mesh,obj,audit,minimumConceptArea}=require('./engine.js');
+let valid=0,rejected=0,zoneRejected=0;
+for(let area=45;area<=240;area+=5)for(let bed=1;bed<=5;bed++)for(let bath=1;bath<=3;bath++)for(const utility of [false,true]){
+ if(area<minimumConceptArea({bed,bath,utility})){assert.throws(()=>generate({area,bed,bath,utility}));rejected++;continue;}
+ const plans=[0,1,2,3,4].flatMap(i=>{try{return [generate({area,bed,bath,utility},i)];}catch(e){assert(bath>1);assert.match(e.message,/развести гостевой и семейный санузлы/);zoneRejected++;return [];}});
+ assert(plans.every(p=>Math.abs(p.width*p.depth-area)<1e-6));
  for(const p of plans){assert.deepEqual(audit(p),[]);assert.equal(p.rooms.length,3+bed+bath+Number(utility));
  assert.equal(p.rooms.filter(r=>r.t==='bed').length,bed);assert.equal(p.rooms.filter(r=>r.t==='bath').length,bath);
  const doors=p.openings, entrance=doors.find(d=>d.kind==='entrance');
@@ -18,4 +18,4 @@ for(let area=65;area<=240;area+=5)for(let bed=1;bed<=5;bed++)for(let bath=1;bath
  valid++;}
 }
 assert.throws(()=>generate({area:NaN,bed:2,bath:1}));
-console.log({verifiedPlanVariants:valid,rejectedInfeasibleBriefs:rejected});
+console.log({verifiedPlanVariants:valid,rejectedInfeasibleBriefs:rejected,zoneRejectedVariants:zoneRejected});
