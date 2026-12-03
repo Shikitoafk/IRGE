@@ -14,6 +14,7 @@ const models = [
   ['modern_ceiling_lamp_01', '1k'], ['wooden_table_02', '1k'], ['dining_chair_02', '1k'],
   ['side_table_01', '1k'], ['hanging_picture_frame_02', '1k'], ['book_encyclopedia_set_01', '1k'],
   ['ceramic_vase_01', '1k'], ['wooden_bowl_01', '1k'], ['shrub_04', '1k'], ['tree_small_02', '1k'],
+  ['shrub_02', '1k'], ['shrub_03', '1k'], ['throw_pillows_01', '1k'], ['outdoor_table_chair_set_01', '1k'],
 ];
 // [id, resolution, maps]. Surfaces are tiled by export_pbr.py at their real-world size.
 const surfaces = [
@@ -21,7 +22,7 @@ const surfaces = [
   ['box_profile_metal_sheet', '1k'], ['long_white_tiles', '1k'], ['large_grey_tiles', '1k'], ['marble_01', '1k'],
   ['kitchen_wood', '1k'], ['fine_grained_wood', '1k'], ['rough_linen', '1k'], ['wool_boucle', '1k'],
   ['waffle_pique_cotton', '1k'], ['poly_wool_herringbone', '1k'], ['leafy_grass', '2k'], ['square_concrete_pavers', '1k'],
-  ['gravel', '1k'], ['oak_veneer_01', '1k'],
+  ['gravel', '1k'], ['oak_veneer_01', '1k'], ['wood_chips', '1k'], ['wood_planks_grey', '1k'],
 ];
 const maps = { diff: 'Diffuse', nor: 'nor_gl', rough: 'Rough' };
 

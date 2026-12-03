@@ -129,8 +129,8 @@ def lin(h):
 # Physically plausible albedos (linear). Paint ~0.75, light oak ~0.35, grass ~0.12.
 M = {
     # Paint is flat colour: the plaster scan only lends a faint normal, its albedo blotches read as dirt.
-    'paint': pbr('Warm white paint', 'white_plaster_02', 1.0, lin('E9E4DA'), .85, normal=.15, rough_map=False, albedo=False),
-    'ceiling': pbr('Ceiling paint', 'white_plaster_02', 1.2, lin('F3F1EC'), .92, normal=.1, rough_map=False, albedo=False),
+    'paint': pbr('Warm white paint', 'white_plaster_02', 1.0, lin(os.getenv('IRGE_PAINT', 'E2D8C6')), .85, normal=.15, rough_map=False, albedo=False),
+    'ceiling': pbr('Ceiling paint', 'white_plaster_02', 1.2, lin('ECE7DE'), .92, normal=.1, rough_map=False, albedo=False),
     'stucco': pbr('Mineral render', 'plastered_wall_02', 2.2, lin('E6DFD2'), .9, normal=.8),
     'plinth': pbr('Board-formed concrete plinth', 'concrete_wall_008', 2.7, lin('B9B4AB'), .9),
     'oak': pbr('Oiled oak plank floor', 'wood_floor', 1.7, lin('FFF4E6'), .55, normal=.6),
@@ -148,7 +148,14 @@ M = {
     'grass': pbr('Lawn', 'leafy_grass', 1.6, lin('98C27A'), .95),   # the scan is dry straw; tint to a kept lawn
     'pavers': pbr('Concrete pavers', 'square_concrete_pavers', 1.8, lin('D2CDC4'), .9),
     'gravel': pbr('Washed gravel', 'gravel', 2.0, lin('C9C2B6'), .95),
+    'fence': pbr('Silvered timber board fence', 'wood_planks_grey', 1.5, lin('F2E6D8'), .8, normal=.7),
+    'mulch': pbr('Bark mulch bed', 'wood_chips', 2.0, lin('B8AA9C'), .95),
 }
+_g = M['grass'].node_tree
+_mix = next(n for n in _g.nodes if n.type == 'MIX')
+_vc = _g.nodes.new('ShaderNodeVertexColor')
+_vc.layer_name = 'Col'
+_g.links.new(_vc.outputs['Color'], _mix.inputs['B'])
 
 # ---------------------------------------------------------------- geometry helpers
 SHELL, COVER, SITE, PROPS, DECOR = [], [], [], [], []   # export groups (DECOR: not lightmapped)
@@ -323,20 +330,74 @@ for r in p['rooms']:
 # ---------------------------------------------------------------- site
 door_mid = (entrance['from'] + entrance['to']) / 2
 # Near lawn carries the house shadow at full site density; the far ring reaches the horizon at a low density.
-near, far = 9.0, 70.0
-box('Site lawn', -near, -near - 4, GROUND - .1, W + 2 * near, D + 2 * near + 4, .1, M['grass'], SITE)
+near, far = 9.0, float(os.getenv('IRGE_LAWN_FAR', '26'))   # beyond it the HDRI meadow and orchard read as the view
+
+
+def lawn(name, x0, y0, x1, y1, cell):
+    """Lawn as a grid whose vertex colours carry the tint and a slow mottling, so it never reads as one carpet."""
+    from mathutils import noise
+    nx, ny = max(1, round((x1 - x0) / cell)), max(1, round((y1 - y0) / cell))
+    verts = [(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, GROUND) for j in range(ny + 1) for i in range(nx + 1)]
+    faces = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i)
+             for j in range(ny) for i in range(nx)]
+    o = mesh_obj(name, verts, faces, M['grass'], SITE)
+    green, dry = Vector(lin('98C27A')), Vector(lin('B4B67C'))
+    col = o.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+    for k, (x, y, _) in enumerate(verts):
+        v = .65 * noise.noise(Vector((x / 7.0, y / 7.0, 1.3))) + .35 * noise.noise(Vector((x / 2.3, y / 2.3, 7.1)))
+        c = green.lerp(dry, min(1, max(0, noise.noise(Vector((x / 11.0, y / 11.0, 4.2))) * 1.6 + .25))) * (1 + .16 * v)
+        col.data[k].color = (*c, 1)
+    return o
+
+
+lawn('Site lawn', -near, -near - 4, W + near, D + near, .75)
 for x0, y0, x1, y1 in ((-far, -far, W + far, -near - 4), (-far, D + near, W + far, D + far),
                        (-far, -near - 4, -near, D + near), (W + near, -near - 4, W + far, D + near)):
-    box('Far lawn', x0, y0, GROUND - .1, x1 - x0, y1 - y0, .1, M['grass'], SITE)
+    lawn('Far lawn', x0, y0, x1, y1, 3.0)
 box('Gravel strip', -.6, -.6, GROUND, W + 1.2, D + 1.2, .012, M['gravel'], SITE)
 box('Entrance landing', door_mid - .9, -1.15, GROUND, 1.8, 1.08, .135, M['pavers'], SHELL)
 box('Entrance step', door_mid - .9, -1.15, GROUND + .135, 1.8, .66 + .41, .125, M['pavers'], SHELL)
-for i in range(9):
+
+# Plot boundary: a 1.8 m vertical silvered-timber board fence on graphite posts, bark-mulch beds inside it. Windows look onto
+# a planted boundary with the HDRI orchard above it instead of a lawn running out to a flat horizon.
+PLOT = (-5.6, W + 5.6, -9.2, D + 6.2)
+FENCE_H = 1.8
+px0, px1, py0, py1 = PLOT
+gate = (door_mid - .7, door_mid + .7)
+for i in range(round((-py0 - 1.75) / .62) + 1):
     box('Path paver', door_mid - .55, -1.75 - i * .62, GROUND, 1.1, .56, .02, M['pavers'], SITE)
+for axis, fixed, a, b, inward in (('x', py0, px0, gate[0], 1), ('x', py0, gate[1], px1, 1), ('x', py1, px0, px1, -1),
+                                  ('y', px0, py0, py1, 1), ('y', px1, py0, py1, -1)):
+    def rect(lo, hi, off, thick):   # (x, y, w, d) of a strip along this run, off measured inward from the boards
+        c = fixed + inward * off
+        return (lo, min(c, c + inward * thick), hi - lo, thick) if axis == 'x' else (min(c, c + inward * thick), lo, thick, hi - lo)
+    x, y, w, d = rect(a, b, -.01, .022)
+    box('Fence boards', x, y, GROUND + .04, w, d, FENCE_H - .04, M['fence'], SITE)
+    x, y, w, d = rect(a, b, -.02, .044)
+    box('Fence cap', x, y, GROUND + FENCE_H, w, d, .025, M['frame'], SITE)
+    n = max(1, round((b - a) / 2.4))
+    for k in range(n + 1):
+        t = a + (b - a) * k / n - .03
+        x, y, w, d = rect(t, t + .06, .012, .05)
+        box('Fence post', x, y, GROUND, w, d, FENCE_H + .02, M['frame'], SITE)
+    lo, hi = (a, b) if axis == 'x' else (py0 + .912, py1 - .912)   # side beds stop where the front/back beds run
+    if axis == 'x' and inward == 1:   # leave the path clear at the gate
+        lo, hi = (lo, hi - .25) if a < gate[0] else (lo + .25, hi)
+    x, y, w, d = rect(lo, hi, .012, .9)
+    box('Planting bed', x, y, GROUND, w, d, .008, M['mulch'], SITE)
+box('Garden gate', gate[0] + .03, py0 - .035, GROUND + .06, gate[1] - gate[0] - .06, .025, FENCE_H - .1, M['fence'], SITE)
+box('Gate handle', gate[1] - .16, py0 + .0, GROUND + 1.0, .03, .05, .16, M['frame'], SITE)
+# Every site mesh carries the colour attribute (white unless it is lawn): a join would fill missing ones with black.
+for o in SITE:
+    if 'Col' not in o.data.color_attributes:
+        c = o.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+        for e in c.data:
+            e.color = (1, 1, 1, 1)
 
 # ---------------------------------------------------------------- furniture (room-relative, real CC0 assets)
 if FURNISH:
     import furnish
+    furnish.PLOT = PLOT
     furnish.dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng)
     DECOR += furnish.DECOR
 
@@ -347,8 +408,8 @@ world.use_nodes = True
 wt = world.node_tree
 bg = wt.nodes['Background']
 env_path = os.path.join(ASSETS, 'garden.exr')
-SUN_AZ = math.radians(float(os.getenv('IRGE_SUN_AZIMUTH', '205')))   # from +x toward +y; front faces -y
-SUN_EL = math.radians(float(os.getenv('IRGE_SUN_ELEVATION', '28')))
+SUN_AZ = math.radians(float(os.getenv('IRGE_SUN_AZIMUTH', '250')))   # from +x toward +y; front faces -y
+SUN_EL = math.radians(float(os.getenv('IRGE_SUN_ELEVATION', '38')))
 if os.path.exists(env_path):
     et = wt.nodes.new('ShaderNodeTexEnvironment')
     et.image = bpy.data.images.load(env_path, check_existing=True)
@@ -357,12 +418,18 @@ if os.path.exists(env_path):
     tc = wt.nodes.new('ShaderNodeTexCoord')
     wt.links.new(tc.outputs['Generated'], mp.inputs['Vector'])
     wt.links.new(mp.outputs['Vector'], et.inputs['Vector'])
-    wt.links.new(et.outputs['Color'], bg.inputs['Color'])
+    # Bake-only warm cast on the sky light (bounce off dry meadow and walls); the displayed sky keeps the raw HDRI.
+    tint = wt.nodes.new('ShaderNodeMix')
+    tint.data_type, tint.blend_type = 'RGBA', 'MULTIPLY'
+    tint.inputs['Factor'].default_value = 1.0
+    tint.inputs['B'].default_value = (*lin(os.getenv('IRGE_SKY_TINT', 'FFF2E2')), 1)
+    wt.links.new(et.outputs['Color'], tint.inputs['A'])
+    wt.links.new(tint.outputs['Result'], bg.inputs['Color'])
 bg.inputs['Strength'].default_value = float(os.getenv('IRGE_SKY', '0.9'))
 sun = bpy.data.lights.new('Sun', 'SUN')
 sun.energy = float(os.getenv('IRGE_SUN', '3.2'))
-sun.angle = math.radians(1.2)
-sun.color = (1.0, .93, .84)
+sun.angle = math.radians(float(os.getenv('IRGE_SUN_ANGLE', '4.5')))   # soft, slightly hazy afternoon shadows
+sun.color = (1.0, .9, .77)
 so = bpy.data.objects.new('Sun', sun)
 scene.collection.objects.link(so)
 direction = Vector((math.cos(SUN_EL) * math.cos(SUN_AZ), math.cos(SUN_EL) * math.sin(SUN_AZ), math.sin(SUN_EL)))
@@ -492,7 +559,9 @@ if 'site' in groups:
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.select_all(action='SELECT')
-bpy.ops.uv.pack_islands(rotate=True, margin=float(os.getenv('IRGE_ISLAND_MARGIN', '0.0035')), scale=True)
+# FRACTION: a fixed 4 px gap at any atlas size. The default (SCALED) inflates the gap around thousands of small islands
+# and left half the atlas empty.
+bpy.ops.uv.pack_islands(rotate=True, margin=float(os.getenv('IRGE_ISLAND_MARGIN', 4 / ATLAS)), margin_method='FRACTION', scale=True)
 bpy.ops.object.mode_set(mode='OBJECT')
 log('lightmap UVs packed', sum(len(o.data.polygons) for o in targets), 'faces')
 

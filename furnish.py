@@ -12,9 +12,12 @@ is lit in the viewer by per-room reflection probes captured from the baked rooms
 import bpy, math, os
 from mathutils import Matrix, Vector
 
+import library
+
 REFERENCE = '1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406'   # navigation.cjs
 DECOR = []
 _cache = {}
+PLOT = None   # (x0, x1, y0, y1) of the fenced plot, set by export_pbr.py
 # Poly Haven models face -Y; rotation about Z that turns that front toward a plan direction.
 FACE = {'-y': 0.0, '+x': math.pi / 2, '+y': math.pi, '-x': -math.pi / 2}
 
@@ -30,6 +33,7 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
         # Fabric scans lend relief only; their printed colours (plaid boucle, dark linen) would fight the palette.
         'boucle': pbr('Oat boucle upholstery', 'wool_boucle', .45, lin('CFC4B2'), .95, normal=1.0, albedo=False),
         'linen': pbr('Natural linen', 'rough_linen', .6, lin('B8A58C'), .9, normal=.8, albedo=False),
+        'accent': pbr('Terracotta linen', 'rough_linen', .5, lin('B0775A'), .9, normal=.8, albedo=False),
         'curtain': pbr('Sheer linen curtain', 'rough_linen', .5, lin('EDE8DF'), .9, normal=.5, albedo=False),
         'cotton': pbr('Waffle cotton bedding', 'waffle_pique_cotton', .35, lin('F3F1EC'), .9, normal=.8, albedo=False),
         'rug': pbr('Wool herringbone rug', 'poly_wool_herringbone', .9, lin('CFC6B8'), .95, normal=.8),
@@ -203,30 +207,15 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
     def soft(name, x, y, z, w, d, h, mat, bevel=.03, group=None):
         return box(name, x, y, z, w, d, h, mat, PROPS if group is None else group, bevel=bevel)
 
+    def put(o):
+        return adopt(o, PROPS)
+
     def sofa(x0, y0, length, depth=.92):
-        """Low modern sofa in boucle facing +x: oak plinth, base, back, arms and loose cushions."""
-        soft('Sofa plinth', x0 + .05, y0 + .05, .0, depth - .1, length - .1, .1, F['oak'], .01)
-        soft('Sofa base', x0, y0, .1, depth, length, .28, F['boucle'], .05)
-        soft('Sofa back', x0, y0 + .02, .38, .2, length - .04, .40, F['boucle'], .08)
-        soft('Sofa arm', x0 + .2, y0, .38, depth - .22, .2, .22, F['boucle'], .08)
-        soft('Sofa arm', x0 + .2, y0 + length - .2, .38, depth - .22, .2, .22, F['boucle'], .08)
-        seats = 3 if length > 2.1 else 2
-        span = (length - .4) / seats
-        for i in range(seats):
-            soft('Sofa cushion', x0 + .21, y0 + .2 + i * span + .01, .382, depth - .23, span - .02, .14, F['boucle'], .06)
-            soft('Back cushion', x0 + .205, y0 + .2 + i * span + .03, .524, .19, span - .06, .34, F['boucle'], .08)
+        library.sofa(put, F, x0, y0, length, depth, rng, F['accent'])
 
     def bed(x0, yc, length, width, duvet, head=1.05):
-        """Upholstered bed, headboard on the wall at x0, length along +x."""
-        y0 = yc - width / 2
-        soft('Bed headboard', x0, y0 - .04, .0, .09, width + .08, head, F['boucle'], .03)
-        soft('Bed frame', x0 + .09, y0, .0, length - .09, width, .32, F['boucle'], .03)
-        soft('Mattress', x0 + .11, y0 + .02, .32, length - .13, width - .04, .2, F['cotton'], .05)
         mat = pbr(f'Duvet {duvet[0]:.3f}', 'waffle_pique_cotton', .35, duvet, .92, normal=.9, albedo=False)
-        soft('Duvet', x0 + .62, y0 - .01, .46, length - .64, width + .02, .1, mat, .05)
-        soft('Throw', x0 + length - .62, y0 - .03, .53, .42, width + .06, .05, F['linen'], .02)
-        for k in (0, 1):
-            soft('Pillow', x0 + .14, y0 + .06 + k * (width / 2), .52, .38, width / 2 - .12, .16, F['cotton'], .07)
+        library.bed(put, F, x0, yc, length, width, mat, head, rng)
 
     def cone(name, x, y, z, r1, r2, depth, mat, group):
         bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=r1, radius2=r2, depth=depth, location=(x, y, z))
@@ -312,8 +301,14 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
         'kitchen-burner': ('burner', 0),
     }
     for f in spec['fixtures']:
+        if f['name'].startswith('toilet-'):   # authored toilet below, fitted inside these boxes
+            continue
         mat, bevel = fixture_mat.get(f['name'], ('lacquer', 0))
         box(f['name'], f['x'], f['y'], f['z'], f['w'], f['d'], f['h'], F[mat], PROPS, bevel=bevel)
+    centre = lambda f: (f['x'] + f['w'] / 2, f['y'] + f['d'] / 2)
+    for c in [f for f in spec['fixtures'] if f['name'] == 'toilet-cistern']:
+        library.toilet(put, F, [f for f in spec['fixtures'] if f['name'].startswith('toilet-') and
+                                math.dist(centre(f), centre(c)) < 1.0])
 
     # ------------------------------------------------------------ rooms
     beds = 0
