@@ -50,7 +50,13 @@
   persist();
   if(!cataloguePreview)dispatchProject('irge:project-version',snapshot());
  }
- document.addEventListener('irge:variant-selected',()=>{if(active&&preview&&!result.inert)rememberVersion();});
+ document.addEventListener('irge:variant-selected',()=>{
+  if(!active||!preview||result.inert)return;
+  if(project.planId&&!acceptedRows.some(row=>row.id===project.planId)){
+   empty.hidden=true;studio.dataset.recovery='false';
+  }
+  rememberVersion();
+ });
  let latestRequest=0;
  function setRecovery(message,label='',action=null){
   empty.hidden=false;
@@ -107,7 +113,11 @@
    const compare=e('compareSection');if(compare)compare.hidden=options.length<2;
    if(animate||!preview)selectMode('2d');preview=true;
    e('chatProgress').textContent='Эскиз готов';e('planOrigin').textContent='';
-   if(q.planId&&savedIndex<0)bubble('assistant','Этот сохранённый вариант сейчас недоступен. На экране актуальные планировки по вашему запросу.');
+   if(q.planId&&savedIndex<0){
+    const message='Сохранённая планировка недоступна. Выберите актуальный вариант ниже.';
+    setRecovery(message);
+    bubble('assistant',message);
+   }
    else if(announce&&preview&&!animate)bubble('assistant','Планировки обновлены.');
    setChips([]);
    if(q.planId&&savedIndex<0)persist();else rememberVersion();
@@ -190,6 +200,7 @@
   showResult(false,animate,[0,1,2,3,4].includes(p.variant)?p.variant:0);return true;
  }
  function openCatalogue(id,save=false){
+  if(typeof IRGECatalogue==='undefined'||typeof IRGEHybrid==='undefined')return false;
   const row=IRGECatalogue.byId(id)||IRGEHybrid.find(plan=>plan.catalogueId===id);
   if(!row)return false;
   const plan=row.plan||row, brief=row.brief||{area:plan.area,bed:3,bath:2,utility:false};

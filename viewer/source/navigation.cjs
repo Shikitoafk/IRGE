@@ -20,7 +20,7 @@ function entrance(plan) {
   };
 }
 
-function createNavigation(spec, colliders) {
+function createNavigation(spec, colliders, {roomFraming=false}={}) {
   const p=spec.p;
   const entry=entrance(p);
   const yard = Math.max(6.45,Math.min(9,p.width*.55));
@@ -72,8 +72,33 @@ function createNavigation(spec, colliders) {
     return true;
   }
 
+  const roomPoses=new Map();
+
+  function frameRoom(r,seed) {
+    if(r.t==='hall') return seed;
+    const inRoom=b=>b.x+b.w*.5>r.x&&b.x+b.w*.5<r.x+r.w&&b.y+b.d*.5>r.y&&b.y+b.d*.5<r.y+r.d;
+    const furniture=(colliders??[]).filter(b=>inRoom(b)&&b.w*b.d>.22);
+    const cabinet=spec.fixtures.filter(b=>inRoom(b)&&(/^kitchen-cabinet$/.test(b.name)&&r.t==='kitchen'||/^bath-(shell|vanity)$/.test(b.name)&&r.t==='bath'));
+    const details=cabinet.length?cabinet:furniture.sort((a,b)=>b.w*b.d-a.w*a.d).slice(0,1);
+    const focus=details.length?details.reduce(([x,y],b)=>[x+(b.x+b.w*.5)/details.length,y+(b.y+b.d*.5)/details.length],[0,0])
+      :[r.x+r.w*.5,r.y+r.d*.5];
+    const ideal=r.t==='bath'?1.75:Math.min(2.8,Math.hypot(r.w,r.d)*.57);
+    let best=seed,score=Infinity;
+    for(let x=r.x+.32;x<r.x+r.w-.30;x+=.22) for(let y=r.y+.32;y<r.y+r.d-.30;y+=.22) {
+      const length=distance([x,y],focus);
+      if(length<Math.min(1.15,ideal*.58)||blocked(x,y)) continue;
+      const clear=[[-.14,0],[.14,0],[0,-.14],[0,.14]].every(([dx,dy])=>!blocked(x+dx,y+dy));
+      const cost=Math.abs(length-ideal)+distance([x,y],seed)*.17+(clear?0:.48);
+      if(cost>=score) continue;
+      score=cost;
+      best=[x,y,Math.atan2(focus[0]-x,focus[1]-y),-Math.atan2(r.t==='bath'?.44:.50,length)];
+    }
+    return best;
+  }
+
   function pose(i) {
     if(i<0) return [...outside,entry.yaw,.012];
+    if(roomPoses.has(i)) return roomPoses.get(i);
     const r=p.rooms[i];
     const node=spec.nodes?.nodes?.find(item=>item.index===i);
     let [x,y,yaw,pitch]=[r.x+r.w/2,r.y+r.d/2,node?.yaw??0,node?.pitch??-.04];
@@ -84,14 +109,17 @@ function createNavigation(spec, colliders) {
       if(r.t==='bath') [x,y,yaw,pitch]=[r.x+r.w*.44,r.y+r.d*.46,0,-.20];
     }
     const desired=[x,y];
-    if(!blocked(x,y)) return [x,y,yaw,pitch];
-    let best=null;
-    for(let a=r.x+.20;a<r.x+r.w-.18;a+=.15) {
-      for(let b=r.y+.20;b<r.y+r.d-.18;b+=.15) {
-        if(!blocked(a,b) && (!best || distance([a,b],desired)<distance(best,desired))) best=[a,b];
+    let best=blocked(x,y)?null:desired;
+    if(!best) {
+      for(let a=r.x+.20;a<r.x+r.w-.18;a+=.15) {
+        for(let b=r.y+.20;b<r.y+r.d-.18;b+=.15) {
+          if(!blocked(a,b) && (!best || distance([a,b],desired)<distance(best,desired))) best=[a,b];
+        }
       }
     }
-    return best ? [...best,yaw,pitch] : null;
+    const result=best?(roomFraming?frameRoom(r,[...best,yaw,pitch]):[...best,yaw,pitch]):null;
+    roomPoses.set(i,result);
+    return result;
   }
 
   function passage(from,to) {

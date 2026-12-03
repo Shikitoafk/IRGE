@@ -326,12 +326,13 @@ function setupResultViews(){
  $('planZoomOut').onclick=()=>zoomPlan(Math.max(1,planZoom-.25));
  $('planZoomIn').onclick=()=>zoomPlan(Math.min(2,planZoom+.25));
  const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen'),entry=$('workspaceExplore');
+ const quality=$('assetQuality'),assetVariants=document.documentElement.dataset.assetVariants==='enabled';
  const technicalStates=new Set(['technical','pending','unsupported','missing','error','failed']);
  const coarse=window.matchMedia('(pointer: coarse)').matches;
  const walkHelp=coarse?'Потяните для обзора. Удерживайте стрелки для движения.':'Перетаскивание: обзор. WASD или стрелки: движение.';
- const flyHelp=coarse?'Стрелки: движение. + и −: высота.':'WASD: движение. Пробел и C: высота.';
+ const flyHelp=coarse?'Стрелки: движение. + и −: высота.':'WASD: движение. Пробел и C: высота. Колесо: скорость.';
  let plan,offerKey,planId,binding,frame,viewer,viewerHost,lookup,load,timeout,view='exterior',state='technical',sentMode;
- let epoch=0,previousFocus;
+ let epoch=0,previousFocus,referenceMode=false;
  const exploring=()=>shell.matches(':modal');
  function enterExplorer(){
   if(exploring())return;
@@ -388,7 +389,9 @@ function setupResultViews(){
   $('planZoomOut').disabled=planZoom<=1;
   const busy=state==='loading'||state==='checking';
   shell.dataset.assetState=state;
-  $('exploreType').textContent=selectedView==='plan'?'Планировка':live?'Интерактивная 3D-модель':busy?'Технический предпросмотр':'Техническая модель';
+  $('exploreType').textContent=selectedView==='plan'?'Планировка':live?(referenceMode?'Базовая 3D-модель':'Интерактивная 3D-модель'):busy?'Технический предпросмотр':'Техническая модель';
+  quality.hidden=!assetVariants||!binding?.response||!inExplorer||!live;
+  quality.textContent=referenceMode?'Детальная 3D':'Базовая 3D';
   stage.dataset.liveVisible=String(live);
   if(frame)frame.dataset.visible=String(live);
   stage.setAttribute('aria-busy',String(busy&&selectedView!=='plan'));
@@ -421,6 +424,11 @@ function setupResultViews(){
   $('reset').hidden=selectedView==='plan'||live||!$('viewReal').hidden;
  }
  function fail(){
+  if(assetVariants&&binding?.response&&!referenceMode){check(true);return;}
+  if(!offerKey&&binding?.response&&binding.hash===IRGECinema.hash){
+   const hash=binding.hash;
+   clearFrame();binding={hash};state='available';show();start();return;
+  }
   clearFrame();
   state='failed';
   show();
@@ -444,6 +452,7 @@ function setupResultViews(){
   state='loading';show();
   timeout=setTimeout(()=>{if(load===request)fail();},25000);
   const sceneUrl=new URL(binding.response?'viewer/irge.html':'viewer/irge-118.html',location.href);
+  if(referenceMode)sceneUrl.searchParams.set('assets','reference');
   try{
    const [response,host]=await Promise.all([fetch(sceneUrl,{method:'HEAD',signal:request.signal}),getViewerHost()]);
    if(load!==request)return;
@@ -467,29 +476,42 @@ function setupResultViews(){
    if(load===request)fail();
   }
  }
- async function findAsset(current,key,id,signal){
+ async function findAsset(current,key,id,signal,useReference){
   const hash=await IRGEPanoramaPlan.hash(current);
   if(!hash)return {state:'technical'};
+  const preset=!key&&hash===IRGECinema.hash;
+  const localDemo={state:'available',binding:{hash}};
   if(!key){
-   return hash===IRGECinema.hash?{state:'available',binding:{hash}}:{state:'technical'};
+   if(!preset)return {state:'technical'};
+   if(!assetVariants)return localDemo;
+   try{
+    const response=await fetch('/api/plans/match',{method:'POST',headers:{'content-type':'application/json'},signal,
+     body:JSON.stringify({brief:{area:118,bed:3,bath:2,utility:false},requestId:'irge-staging-demo-118'})});
+    if(!response.ok)return localDemo;
+    const offer=await response.json();
+    const row=offer.rows?.find(row=>row.id==='house-'+hash);
+    if(!row||await IRGEPanoramaPlan.hash(row.plan)!==hash)return localDemo;
+    key=offer.key;id=row.id;
+   }catch{return localDemo;}
   }
   if(typeof id!=='string'||!id)return {state:'error'};
-  const response=await fetch('/api/houses/resolve',{
-   method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({offerKey:key,planId:id}),signal
-  });
-  if(response.status===404)return {state:'missing'};
-  if(!response.ok)return {state:'error'};
+  const headers={'content-type':'application/json'};
+  if(useReference)headers['X-IRGE-Assets']='reference';
+  const response=await fetch('/api/houses/resolve',{method:'POST',headers,body:JSON.stringify({offerKey:key,planId:id}),signal});
+  if(response.status===404)return preset?localDemo:{state:'missing'};
+  if(!response.ok)return preset?localDemo:{state:'error'};
   const result=await response.json();
   const spec=result.houseSpec;
   if(result.planId!==id||result.geometryVersion!==IRGEPanoramaPlan.version||
      result.geometryHash!==hash||spec?.schema!=='irge.house-spec/1'||spec.hash!==hash||
      await IRGEPanoramaPlan.hash(spec.p)!==hash)return {state:'failed'};
-  if(result.status==='generation_required')return {state:'pending'};
-  if(result.status==='generation_unsupported')return {state:'unsupported'};
+  if(result.status==='generation_required')return preset?localDemo:{state:'pending'};
+  if(result.status==='generation_unsupported')return preset?localDemo:{state:'unsupported'};
   if(result.status!=='asset'||result.asset?.schema!=='irge.house-assets/1')return {state:'failed'};
   return {state:'available',binding:{hash,response:result}};
  }
- async function check(){
+ async function check(useReference=false){
+  referenceMode=useReference;
   const serial=++epoch;
   lookup?.abort();
   clearFrame();
@@ -498,7 +520,7 @@ function setupResultViews(){
   show();
   const lookupTimer=setTimeout(()=>request.abort(),10000);
   try{
-   const result=await findAsset(plan,offerKey,planId,request.signal);
+   const result=await findAsset(plan,offerKey,planId,request.signal,useReference);
    if(serial!==epoch)return;
    binding=result.binding;state=result.state;
   }catch{
@@ -543,7 +565,8 @@ function setupResultViews(){
  controls.fly.onclick=()=>selectView('fly');
  tour.textContent='Панорамы 360°';
  fallback.onclick=technicalNavigation;
- retry.onclick=check;
+ retry.onclick=()=>check();
+ quality.onclick=()=>check(!referenceMode);
  document.addEventListener('irge:plan-rendered',update);
  update();
 }
