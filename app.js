@@ -46,7 +46,7 @@ function renderAlternatives(){
   b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
  }
 }
-function variantName(i){return matchRows.length?'Вариант '+(i+1):['Компактный','Широкий','Вытянутый'][i]||'Вариант '+(i+1);}
+function variantName(i){if(matchRows[i]?.source==='film')return 'План из ролика';return matchRows.length?'Вариант '+(i+1):['Компактный','Широкий','Вытянутый'][i]||'Вариант '+(i+1);}
 function planThumbnail(p,maxW,maxD,w=104,h=62){
  const scale=Math.min((w-14)/maxW,(h-14)/maxD),sx=(w-p.width*scale)/2,sy=(h-p.depth*scale)/2;
  const marks=p.rooms.map(r=>'<rect x="'+fn(sx+r.x*scale)+'" y="'+fn(sy+r.y*scale)+'" width="'+fn(r.w*scale)+'" height="'+fn(r.d*scale)+'" fill="'+r.color+'" stroke="#6c6357" stroke-width=".65"/>').join('');

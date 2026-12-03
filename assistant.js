@@ -4,8 +4,9 @@
  let project={},history=[],active=false,preview=false,cataloguePreview=false;
  const safe={read(){try{return JSON.parse(localStorage.getItem(storage)||'null')}catch{return null}},write(o){try{localStorage.setItem(storage,JSON.stringify(o))}catch{}},clear(){try{localStorage.removeItem(storage)}catch{}}};
  function bubble(who,txt){history.push({who,txt});const p=document.createElement('p');p.className='bubble '+who;p.textContent=txt;log.append(p);log.scrollTop=log.scrollHeight;}
- function setStudy(show){active=show;if(show){studio.dataset.sample='false';e('assistantTitle').textContent='План вашего дома';e('drawingKind').textContent='Ваш эскиз';e('assistantTitle').focus({preventScroll:true});}else stopReveal();window.scrollTo(0,0);}
+ function setStudy(show){delete studio.dataset.filmHouse;active=show;if(show){studio.dataset.sample='false';e('assistantTitle').textContent='План вашего дома';e('drawingKind').textContent='Ваш эскиз';e('assistantTitle').focus({preventScroll:true});}else stopReveal();window.scrollTo(0,0);}
  function showExample(){
+  delete studio.dataset.filmHouse;
   active=false;preview=false;project={};history=[];log.replaceChildren();
   studio.dataset.sample='true';e('assistantTitle').textContent='Студия планировки';e('drawingKind').textContent='Пример эскиза';
   e('briefStatus').textContent='Пример · один этаж, 120 м²';e('chatProgress').textContent='Пример';
@@ -19,8 +20,9 @@
  }
  function openIntake(reset=false){
   if(reset)document.dispatchEvent(new Event('shanyraq:reset'));
-  e('introSkip').textContent=active?'Вернуться к плану':'Посмотреть пример';
-  e('introClose').setAttribute('aria-label',active?'Закрыть опрос и вернуться к плану':'Закрыть опрос и открыть пример');
+  const hasPlan=active||studio.dataset.filmHouse==='true';
+  e('introSkip').textContent=hasPlan?'Вернуться к плану':'Посмотреть пример';
+  e('introClose').setAttribute('aria-label',hasPlan?'Закрыть опрос и вернуться к плану':'Закрыть опрос и открыть пример');
   stopReveal();if(!home.open)home.showModal();e('introQuestion').focus({preventScroll:true});
  }
  function closeIntake(){if(home.open)home.close();e('resetProject').focus({preventScroll:true});}
@@ -120,12 +122,47 @@
  }
  document.addEventListener('shanyraq:ready',ev=>openBrief(ev.detail,true));
  e('resetProject').onclick=resetToBrief;
- e('resume').hidden=true;
+ e('resume').hidden=!safe.read();
  e('resume').onclick=()=>{const p=safe.read();if(!openBrief(p))openIntake(true);};
  e('brandHome').onclick=x=>{x.preventDefault();window.scrollTo(0,0);};
- if(!openBrief(safe.read())){showExample();openIntake();}
  const info=e('filmDialog'), video=e('film');
- e('filmOpen').onclick=()=>{if(!video.getAttribute('src')){video.preload='metadata';video.src=video.dataset.src;}info.showModal();};
- info.addEventListener('close',()=>video.pause());
+ let filmTrigger=null, filmChosen=false;
+ function openFilm(trigger=null){
+  if(info.open)return;
+  filmTrigger=trigger;filmChosen=false;
+  if(!video.getAttribute('src')){video.preload='metadata';video.src=video.dataset.src;}
+  info.showModal();
+ }
+ function showFilmHouse(){
+  ++latestRequest;stopReveal();
+  if(home.open)home.close();
+  active=false;preview=false;cataloguePreview=false;project={};history=[];log.replaceChildren();
+  e('catalogueKeep').hidden=true;chips.replaceChildren();
+  studio.dataset.sample='false';studio.dataset.filmHouse='true';
+  e('assistantTitle').textContent='Дом из демо IRGE';
+  e('drawingKind').textContent='Эскиз из ролика';
+  e('briefStatus').textContent='118 м² · 3 спальни · 2 санузла';
+  e('compareSection').hidden=true;e('emptyPlan').hidden=true;
+  e('jumpPlan').hidden=true;result.hidden=false;
+  const plan=IRGECinema.plan();
+  applyMatch({plans:[plan],rows:[{source:'film'}]},0);
+  yaw=-2.38;elevation=.67;zoom=1;
+  selectMode('3d');
+  e('chosenPlanIndex').textContent='Демо · план из ролика';
+  e('planOrigin').textContent='Исходная 3D-модель этого дома. Фотореалистичные кадры остались в ролике.';
+  e('assistantTitle').focus({preventScroll:true});window.scrollTo(0,0);
+ }
+ e('filmOpen').onclick=()=>openFilm(e('filmOpen'));
+ e('filmFromIntro').onclick=()=>openFilm(e('filmFromIntro'));
+ info.addEventListener('close',()=>{
+  video.pause();
+  if(!filmChosen&&filmTrigger?.isConnected)filmTrigger.focus({preventScroll:true});
+ });
  e('filmClose').onclick=()=>info.close();
+ e('filmHouse').onclick=()=>{filmChosen=true;info.close();showFilmHouse();};
+ const params=new URLSearchParams(location.search);
+ if(params.get('demo')===IRGECinema.id){
+  showFilmHouse();
+  if(params.get('view')!=='3d')openFilm(e('filmOpen'));
+ }else if(!openBrief(safe.read())){showExample();openIntake();}
 })();

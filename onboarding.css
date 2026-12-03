@@ -489,3 +489,19 @@ body:has(dialog.brief-modal[open]){overflow:hidden}
 .handoff-download{width:100%;min-height:44px;border:0;background:#743f29;color:#fff7ed;font:700 14px Arial,sans-serif;border-radius:5px}
 @media(max-width:620px){.chosen-plan{grid-template-columns:minmax(0,1fr);gap:8px;padding:11px 12px}}
 @media(max-width:410px){.handoff-body{grid-template-columns:minmax(0,1fr);gap:9px}.handoff-body figure{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.handoff-body figcaption{max-width:95px}.handoff-body li{margin-bottom:4px}#engineerSketch svg{max-height:130px}}
+
+/* One pinned house, opened from the film without starting a new brief. */
+.studio[data-film-house="true"] .study{grid-template-columns:minmax(0,1fr)}
+.studio[data-film-house="true"] .chat{display:none}
+.film-intro-link{margin-top:10px;min-height:44px;font-weight:700;color:#573d2c}
+#filmDialog{width:min(940px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:clamp(13px,3vw,27px);border-radius:8px;overflow:auto}
+#filmDialog h2{margin:3px 0 9px;font-size:clamp(25px,4vw,45px);line-height:1.04}
+.film-kicker{font-size:11px;letter-spacing:.14em;color:#773c25;font-weight:800}
+#filmClose{min-height:44px;color:inherit}
+#filmDialog video{aspect-ratio:16/9;max-height:57dvh;object-fit:contain;border-radius:4px}
+.film-end{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px;margin-top:14px}
+.film-end p{margin:0 0 4px;line-height:1.45}
+.film-end #filmHouse{min-height:44px;padding:9px 15px;background:#293e33;color:#fff9e9;border:0;border-radius:4px;font:inherit;font-weight:800;cursor:pointer}
+.film-end #filmHouse:hover{background:#42584a}
+@media(max-width:620px){.film-end{grid-template-columns:minmax(0,1fr)}.film-end #filmHouse{width:100%}}
+.film-summary{margin-top:10px;font-size:13px}.film-summary summary{cursor:pointer;min-height:40px;align-content:center}.film-summary p{line-height:1.5;margin:0 0 7px}

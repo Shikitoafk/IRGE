@@ -14,7 +14,7 @@ function matchResponse(raw, archive, offers, resolve=offer.resolve){
  try{return [200,resolve(brief,opts)];}
  catch{return [503,{error:'Plan service temporarily unavailable'}];}
 }
-const assets=new Set(['index.html','app.js','assistant.js','brief.js','engine.js','engineer-pack.js','onboarding.js','onboarding.css','tour.js','panorama-plan.js','panorama-assets.js','panorama-view.js','tour-route.js','fixtures.js','site-photo.js','catalogue-ui.js','budget.js','budget-ui.js','shanyraq-display.woff','irge-flow-tour.mp4','irge-flow-tour.webp','irge-render-120-example.webp']);
+const assets=new Set(['index.html','cinema-demo.js','irge-demo-118.webp','irge-demo-118.mp4','app.js','assistant.js','brief.js','engine.js','engineer-pack.js','onboarding.js','onboarding.css','tour.js','panorama-plan.js','panorama-assets.js','panorama-view.js','tour-route.js','fixtures.js','site-photo.js','catalogue-ui.js','budget.js','budget-ui.js','shanyraq-display.woff','irge-flow-tour.mp4','irge-flow-tour.webp','irge-render-120-example.webp']);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff':'font/woff','.mp4':'video/mp4','.webp':'image/webp'};
 function createServer(filename=path.join(__dirname,'irge-cache.sqlite')){
  const db=new DatabaseSync(filename);
