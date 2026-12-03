@@ -2,7 +2,7 @@
 const TourRoute=(()=>{
  const mid=r=>[r.x+r.w/2,r.y+r.d/2], hallIndex=p=>p.rooms.findIndex(r=>r.t==='hall');
  const contains=(r,x,y)=>x>=r.x-1e-5&&x<=r.x+r.w+1e-5&&y>=r.y-1e-5&&y<=r.y+r.d+1e-5;
- const roomAt=(p,x,y)=>{const h=hallIndex(p);return contains(p.rooms[h],x,y)?h:p.rooms.findIndex(r=>contains(r,x,y));};
+ const roomAt=(p,x,y)=>{const h=hallIndex(p);return h>=0&&contains(p.rooms[h],x,y)?h:p.rooms.findIndex(r=>contains(r,x,y));};
  function route(p,from,to){
   if(p.layout==='cross-hall')return walkGraph(p,from,to);
   const h=hallIndex(p),hx=mid(p.rooms[h])[0],idx=roomAt(p,...from),target=mid(p.rooms[to]),way=[from];
@@ -35,6 +35,6 @@ const TourRoute=(()=>{
   return !walls.some(b=>x>b.x-r&&x<b.x+b.w+r&&y>b.y-r&&y<b.y+b.d+r);
  }
  function blocking(b){return b.z<1.51&&b.z+b.h>.12&&!/^floor-|^foundation/.test(b.name);}
- return {mid,hallIndex,roomAt,route,clear,blocking};
+ return {mid,hallIndex,roomAt,walkGraph,route,clear,blocking};
 })();
 if(typeof module!=='undefined')module.exports=TourRoute;

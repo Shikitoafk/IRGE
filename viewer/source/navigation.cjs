@@ -20,18 +20,18 @@ function entrance(plan) {
   };
 }
 
-function createNavigation(spec, colliders, {roomFraming=false}={}) {
+function createNavigation(spec, colliders, {roomFraming=false,legacyFurniture=true}={}) {
   const p=spec.p;
   const entry=entrance(p);
-  const yard = Math.max(6.45,Math.min(9,p.width*.55));
-  const outside=entry.at(-yard);
-  const bounds=[Math.min(-2.3,outside[0]-1.2),Math.min(-2.3,outside[1]-1.2),
-    Math.max(p.width+2.3,outside[0]+1.2),Math.max(p.depth+2.3,outside[1]+1.2)];
+  const yard = clamp(Math.min(p.width,p.depth)*.35,3.2,4.8);
+  const yardLimit=entry.at(-(yard+3));
+  const bounds=[Math.min(-2.3,yardLimit[0]-1.2),Math.min(-2.3,yardLimit[1]-1.2),
+    Math.max(p.width+2.3,yardLimit[0]+1.2),Math.max(p.depth+2.3,yardLimit[1]+1.2)];
   const obstacles=[...spec.walls.filter(Route.blocking),...spec.fixtures.filter(f =>
     /^(kitchen-cabinet|bath-shell|bath-vanity|toilet-pedestal|toilet-seat)$/.test(f.name))];
   if (colliders) {
     obstacles.push(...colliders);
-  } else {
+  } else if(legacyFurniture) {
     // Legacy factory exports bake these props into the same mesh as the shell.
     const living=p.rooms.find(r => r.t==='living');
     if (living) {
@@ -72,10 +72,27 @@ function createNavigation(spec, colliders, {roomFraming=false}={}) {
     return true;
   }
 
+  const door=entry.at(0);
+  const entrancePad=entry.at(-.33);
+  let spawn=null;
+  let firstClear=null;
+  for(const lateral of [0,-.48,.48,-.92,.92]) {
+    for(const depth of [yard,yard-.65,yard-1.3,yard+1.25,yard+2.5,.70]) {
+      const [x,y]=entry.at(-depth);
+      const candidate=[x+Math.cos(entry.yaw)*lateral,y-Math.sin(entry.yaw)*lateral];
+      if(blocked(...candidate)) continue;
+      firstClear??=candidate;
+      if(lineClear(candidate,entrancePad)) {spawn=candidate;break;}
+    }
+    if(spawn)break;
+  }
+  spawn??=firstClear;
+  if(!spawn) throw Error('No walkable entrance viewpoint');
+  const spawnYaw=Math.atan2(door[0]-spawn[0],door[1]-spawn[1]);
+
   const roomPoses=new Map();
 
   function frameRoom(r,seed) {
-    if(r.t==='hall') return seed;
     const inRoom=b=>b.x+b.w*.5>r.x&&b.x+b.w*.5<r.x+r.w&&b.y+b.d*.5>r.y&&b.y+b.d*.5<r.y+r.d;
     const furniture=(colliders??[]).filter(b=>inRoom(b)&&b.w*b.d>.22);
     const cabinet=spec.fixtures.filter(b=>inRoom(b)&&(/^kitchen-cabinet$/.test(b.name)&&r.t==='kitchen'||/^bath-(shell|vanity)$/.test(b.name)&&r.t==='bath'));
@@ -87,6 +104,8 @@ function createNavigation(spec, colliders, {roomFraming=false}={}) {
     for(let x=r.x+.32;x<r.x+r.w-.30;x+=.22) for(let y=r.y+.32;y<r.y+r.d-.30;y+=.22) {
       const length=distance([x,y],focus);
       if(length<Math.min(1.15,ideal*.58)||blocked(x,y)) continue;
+      const ahead=Math.min(.85,length*.55)/length;
+      if(!lineClear([x,y],[x+(focus[0]-x)*ahead,y+(focus[1]-y)*ahead])) continue;
       const clear=[[-.14,0],[.14,0],[0,-.14],[0,.14]].every(([dx,dy])=>!blocked(x+dx,y+dy));
       const cost=Math.abs(length-ideal)+distance([x,y],seed)*.17+(clear?0:.48);
       if(cost>=score) continue;
@@ -97,12 +116,12 @@ function createNavigation(spec, colliders, {roomFraming=false}={}) {
   }
 
   function pose(i) {
-    if(i<0) return [...outside,entry.yaw,.012];
+    if(i<0) return [...spawn,spawnYaw,-.025];
     if(roomPoses.has(i)) return roomPoses.get(i);
     const r=p.rooms[i];
     const node=spec.nodes?.nodes?.find(item=>item.index===i);
     let [x,y,yaw,pitch]=[r.x+r.w/2,r.y+r.d/2,node?.yaw??0,node?.pitch??-.04];
-    if(spec.hash===REFERENCE) {
+    if(legacyFurniture&&!roomFraming&&spec.hash===REFERENCE) {
       if(r.t==='living') [x,y,yaw,pitch]=[3.3,3.41,-2.31,-.15];
       if(r.t==='bed') [x,y,yaw,pitch]=[r.x+r.w-.46,r.y+1.38,-.32,-.13];
       if(r.t==='kitchen') [x,y,yaw,pitch]=[r.x+.82,r.y+r.d*.54,2.62,-.15];
@@ -185,7 +204,7 @@ function createNavigation(spec, colliders, {roomFraming=false}={}) {
     const target=pose(index)?.slice(0,2);
     if(!target) return null;
     const start=roomAt(from)<0?entry.at(.30):from;
-    const way=Route.route(p,start,index).slice(1,-1);
+    const way=Route.walkGraph(p,start,index).slice(1,-1);
     const points=start===from?[from,...way,target]:[from,entry.at(-.32),start,...way,target];
     const segments=[];
     for(let i=1;i<points.length;i++) {
@@ -196,7 +215,7 @@ function createNavigation(spec, colliders, {roomFraming=false}={}) {
     return [from,...segments].filter((point,i,list)=>!i||distance(point,list[i-1])>.008);
   }
 
-  return {blocked,move,pose,path,roomAt};
+  return {blocked,lineClear,move,pose,path,roomAt};
 }
 
 module.exports={createNavigation,entrance,REFERENCE,RADIUS};

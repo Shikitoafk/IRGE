@@ -71,7 +71,9 @@ function askParent(hash) {
 }
 
 function data(id) {
-  const uri=$(`asset-${id}`).textContent.trim();
+  const element=$(`asset-${id}`);
+  const uri=element.textContent.trim();
+  element.textContent='';
   if(!uri) return null;
   const match=/^data:([^;,]+);base64,([A-Za-z0-9+/]+=*)$/.exec(uri);
   if(!match) throw Error(`Invalid embedded asset: ${id}`);
@@ -86,7 +88,9 @@ async function input() {
     const fetchAsset=referenceAssets?(url,options)=>fetch(url,{...options,headers:{'X-IRGE-Assets':'reference'}}):fetch;
     return Contract.readSelection(selection,expected,AbortSignal.timeout(15000),fetchAsset);
   }
-  const spec=JSON.parse($('house-data').textContent);
+  const element=$('house-data');
+  const spec=JSON.parse(element.textContent);
+  element.textContent='';
   sourceHash=spec.hash;
   const house=await Contract.verifySpec(spec,expected??sourceHash,{legacy:true});
   const model=data('base').bytes;
@@ -238,24 +242,17 @@ function prepareLightmapped(renderer,scene,roots,light) {
 
 // Interiors are captured once from their own baked light: floors then reflect the room instead of the open
 // sky, and props that carry no lightmap (plants, decor, mirrors) receive light that matches the bake.
-function roomProbes(renderer,scene,spec) {
+function captureRoomProbe(renderer,scene,room) {
   const pmrem=new T.PMREMGenerator(renderer);
   const target=new T.WebGLCubeRenderTarget(mobile?64:128,{type:T.HalfFloatType});
   const cube=new T.CubeCamera(.05,60,target);
-  const probes=[];
   try {
-    for(const r of spec.p.rooms) {
-      cube.position.set(r.x+r.w/2,1.35,-(r.y+r.d/2));
-      cube.updateMatrixWorld(true);
-      cube.update(renderer,scene);
-      if(renderer.getContext().isContextLost()) throw Error('WebGL context lost during probe capture');
-      const surface=pmrem.fromCubemap(target.texture);
-      probes.push({map:surface.texture,scale:1,surface});
-    }
-    return probes;
-  } catch(error) {
-    for(const probe of probes) probe.surface.dispose();
-    throw error;
+    cube.position.set(room.x+room.w/2,1.35,-(room.y+room.d/2));
+    cube.updateMatrixWorld(true);
+    cube.update(renderer,scene);
+    if(renderer.getContext().isContextLost()) throw Error('WebGL context lost during probe capture');
+    const surface=pmrem.fromCubemap(target.texture);
+    return {map:surface.texture,scale:1,surface};
   } finally {target.dispose();pmrem.dispose();}
 }
 
@@ -327,16 +324,17 @@ async function sceneAssets(renderer,scene,bundle) {
     });
   }
   scene.add(main.scene,cover.scene);
-  const probes=lightmapped&&skyEnv?.map?roomProbes(renderer,scene,house):null;
+  const native=glb.nodes?.some(node=>node.extras?.irgeSurface==='gltf');
   const textures=lightmapped?estimateTextures([...materialTextures([main.scene,cover.scene]),light,...(skyEnv?.map?[skyEnv.map]:[])]):null;
-  return {roof:cover.scene,colliders,lightmapped,probes,sky:skyEnv,textures};
+  return {roof:cover.scene,colliders,lightmapped,native,sky:skyEnv,textures};
 }
 
 // Eye adaptation for lightmapped scenes: interiors receive a fraction of the daylight outside.
 const EXPOSURE={outside:.92,inside:1.75};
 
-function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky,textures}) {
-  const nav=Navigation.createNavigation(spec,colliders,{roomFraming:lightmapped});
+function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky,textures}) {
+  const nav=Navigation.createNavigation(spec,colliders,{roomFraming:lightmapped||native,legacyFurniture:!native});
+  const probes=new Map();
   const plan=spec.p;
   const w=plan.width,d=plan.depth,h=plan.height;
   const stage=$('stage');
@@ -357,8 +355,9 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keys={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyQ:'q',KeyE:'e',
     ArrowUp:'w',ArrowDown:'s',ArrowLeft:'q',ArrowRight:'e',ShiftLeft:'boost',ShiftRight:'boost',Space:'up',KeyC:'down'};
-  const down=new Map(),touch=new Map();
+  const down=new Map(),touch=new Map(),touchStarted=new Map();
   const poses=plan.rooms.map((_,i)=>nav.pose(i));
+  const roomPicker=$('rooms-picker');
   const living=plan.rooms.findIndex(r=>r.t==='living');
   const [x,y,startYaw,startPitch]=nav.pose(-1);
   let pos=[x,y],yaw=startYaw,pitch=startPitch,mode='walk',roofOn=true;
@@ -366,7 +365,24 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
   const moves=()=>mode==='walk'||mode==='fly';
   let current=-2,journey=null,velocity=[0,0],drag=null,locked=false;
   let raf=0,last=0,restoreTimer=0,lost=false,ready=false,frames=0,firstFrameMs=null;
-  let viewportWidth=0,viewportHeight=0;
+  let viewportWidth=0,viewportHeight=0,cut=null;
+
+  function roomEnvironment(index) {
+    if(!sky?.map||index<0) return sky;
+    if(probes.has(index)) return probes.get(index);
+    const wasVisible=roof.visible,exposure=renderer.toneMappingExposure;
+    roof.visible=true;
+    scene.environment=sky.map;scene.environmentIntensity=sky.scale;
+    renderer.toneMappingExposure=1;
+    try {
+      const probe=captureRoomProbe(renderer,scene,plan.rooms[index]);
+      probes.set(index,probe);
+      return probe;
+    } finally {
+      renderer.toneMappingExposure=exposure;
+      roof.visible=wasVisible;
+    }
+  }
 
   function drawSoon() {
     if(!raf&&!lost&&!document.hidden) raf=requestAnimationFrame(frame);
@@ -410,13 +426,15 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
   }
 
   function stopInput() {
-    down.clear();touch.clear();velocity=[0,0];drag=null;
+    down.clear();touch.clear();touchStarted.clear();velocity=[0,0];drag=null;
     liftSpeed=0;turnSpeed=0;
     last=0;
   }
 
   function softenCut() {
-    if(!reduced) canvas.animate?.([{opacity:.64},{opacity:1}],{duration:180,easing:'ease-out'});
+    if(reduced) return;
+    cut?.cancel();
+    cut=canvas.animate?.([{opacity:.58},{opacity:1}],{duration:210,easing:'ease-out'});
   }
 
   function alignRoom(i) {
@@ -484,26 +502,31 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
     if(journey) {stopGuide();return;}
     const points=nav.path(pos,living);
     if(!points||points.length<2) return;
-    velocity=[0,0];
-    journey={points,leg:1};
+    stopInput();
+    journey={points,leg:1,target:poses[living],pace:0};
     $('go').textContent='Остановиться';
     drawSoon();
   }
 
   function moveGuide(dt) {
-    const {points,leg}=journey;
+    const {points,leg,target}=journey;
+    const lastLeg=leg===points.length-1;
     const [tx,ty]=points[leg];
     const dx=tx-pos[0],dy=ty-pos[1],remaining=Math.hypot(dx,dy);
-    const step=speed*dt;
+    const cruise=lastLeg?Math.min(speed,Math.max(.20,remaining*2.7)):speed;
+    const blend=reduced?1:1-Math.exp(-dt*6);
+    journey.pace+=(cruise-journey.pace)*blend;
+    const step=journey.pace*dt;
     const fraction=remaining<=step?1:step/remaining;
     pos=[pos[0]+dx*fraction,pos[1]+dy*fraction];
-    if(remaining>.001) {
-      const delta=Math.atan2(dx,dy)-yaw;
-      yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*6);
-    }
-    if(fraction===1&&++journey.leg===points.length) {
-      if(poses[living]){yaw=poses[living][2];pitch=poses[living][3];softenCut();}
-      stopGuide();
+    const faceTarget=lastLeg&&remaining<.8;
+    const angle=faceTarget?target[2]:Math.atan2(dx,dy);
+    const delta=angle-yaw;
+    yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*blend;
+    pitch+=((faceTarget?target[3]:-.035)-pitch)*blend;
+    if(fraction===1&&(!lastLeg||Math.abs(Math.sin(target[2]-yaw))<.025&&Math.cos(target[2]-yaw)>.95)) {
+      journey.leg++;
+      if(journey.leg===points.length) stopGuide();
     }
   }
 
@@ -556,7 +579,14 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
       const now=renderer.toneMappingExposure;
       renderer.toneMappingExposure=reduced||!frames?target:now+(target-now)*(1-Math.exp(-dt*2.6));
       adapting=Math.abs(target-renderer.toneMappingExposure)>.004;
-      const env=probes&&room>=0?probes[room]:sky;
+      let env;
+      try {env=roomEnvironment(room);}
+      catch(error) {
+        if(renderer.getContext().isContextLost()) return;
+        console.warn('IRGE 3D:',error.message);
+        failScene();
+        return;
+      }
       if(env?.map&&scene.environment!==env.map) {scene.environment=env.map;scene.environmentIntensity=env.scale;}
     }
     renderer.render(scene,mode==='plan'?ortho:camera);
@@ -593,14 +623,14 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
     button.disabled=!poses[i];
     button.onclick=()=>{
       setMode('walk');alignRoom(i);softenCut();reportNavigation('walk');
-      if(parentOrigin) $('rooms-picker').open=false;
+      if(parentOrigin) roomPicker.open=false;
       canvas.focus({preventScroll:true});
     };
     map.append(button);
   });
 
   const area=plan.area??plan.rooms.reduce((sum,r)=>sum+r.w*r.d,0);
-  const title=`${new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(area)} м²`;
+  const title=`${new Intl.NumberFormat('ru',{maximumFractionDigits:2}).format(area)} м²`;
   $('house-title').textContent=`Лаборатория · дом ${title}`;
   $('house-size').textContent=`${title} · один этаж`;
   $('house-summary').textContent=`Спальни: ${plan.rooms.filter(r=>r.t==='bed').length}. Санузлы: ${plan.rooms.filter(r=>r.t==='bath').length}.`;
@@ -662,9 +692,13 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
     button.addEventListener('pointerdown',event=>{
       if(!moves()) return;
       event.preventDefault();button.setPointerCapture(event.pointerId);
-      touch.set(event.pointerId,button.dataset.walk);stopGuide();drawSoon();
+      touch.set(event.pointerId,button.dataset.walk);touchStarted.set(event.pointerId,performance.now());stopGuide();drawSoon();
     });
-    for(const type of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(type,event=>touch.delete(event.pointerId));
+    for(const type of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(type,event=>{
+      const started=touchStarted.get(event.pointerId);
+      if(type==='pointerup'&&started!==undefined&&performance.now()-started<95) movePlayer(.075);
+      touch.delete(event.pointerId);touchStarted.delete(event.pointerId);
+    });
     button.addEventListener('click',event=>{
       if(event.detail!==0||!moves()) return;
       touch.set(-1,button.dataset.walk);movePlayer(.19);touch.delete(-1);drawSoon();
@@ -686,14 +720,9 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
   canvas.addEventListener('webglcontextrestored',()=>{
     clearTimeout(restoreTimer);
     try {
-      if(lightmapped&&sky?.map) {
-        for(const probe of probes??[]) probe.surface.dispose();
-        probes=null;
-        scene.environment=sky.map;scene.environmentIntensity=sky.scale;
-        const wasVisible=roof.visible;
-        roof.visible=true;
-        try {probes=roomProbes(renderer,scene,spec);} finally {roof.visible=wasVisible;}
-      }
+      for(const probe of probes.values()) probe.surface.dispose();
+      probes.clear();
+      if(sky?.map) {scene.environment=sky.map;scene.environmentIntensity=sky.scale;}
       lost=false;retryScene.hidden=true;loading.textContent=waitMessage;drawSoon();
     } catch {
       failScene();
@@ -701,8 +730,8 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky
   });
   window.__irgeView=()=>({mode,position:[...pos],yaw,pitch,room:nav.roomAt(pos),roofVisible:roof.visible,
     ready,source:spec.hash,frames,firstFrameMs,camera:camera.position.toArray(),colliderCount:colliders?.length??0,
-    lightmapped:Boolean(lightmapped),probes:probes?.length??0,exposure:renderer.toneMappingExposure,memory:{...renderer.info.memory},
-    mobile,flightSpeed,materialTextureLimit:mobile&&lightmapped?materialTextureLimit:null,estimatedTextureMiB:textures,estimatedProbeMiB:probes?Math.round(probes.reduce((sum,{surface})=>sum+8*surface.width*surface.height,0)/1048576):0,
+    lightmapped:Boolean(lightmapped),probes:probes.size,probeRooms:lightmapped&&sky?.map?plan.rooms.length:0,exposure:renderer.toneMappingExposure,memory:{...renderer.info.memory},
+    mobile,flightSpeed,materialTextureLimit:mobile&&lightmapped?materialTextureLimit:null,estimatedTextureMiB:textures,estimatedProbeMiB:Math.round([...probes.values()].reduce((sum,{surface})=>sum+8*surface.width*surface.height,0)/1048576),
     drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
   setMode(requestedMode??'walk');
   if(!parentOrigin) canvas.focus({preventScroll:true});

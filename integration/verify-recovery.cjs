@@ -51,7 +51,8 @@ async function verifyFallback(page) {
   await pbr.waitForFunction(frames=>window.__irgeView().ready&&window.__irgeView().frames>frames,before.frames,timeout);
   const after=await snapshot(pbr);
   assert.equal(after.roofVisible,false);
-  assert.equal(after.probes,before.probes);
+  assert.equal(after.probeRooms,before.probeRooms);
+  assert.equal(after.probes,0,'An exterior recovery does not eagerly rebuild room reflections');
   assert.equal(after.source,hash);
   console.log('Recovered cutaway after context loss in '+Math.round(performance.now()-start)+' ms');
 

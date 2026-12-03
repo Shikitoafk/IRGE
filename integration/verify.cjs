@@ -111,7 +111,8 @@ async function recovery(frame) {
   await frame.waitForFunction(()=>window.__testLost&&window.__irgeView().ready,null,timeout);
   const after=await view(frame);
   assert.equal(after.source,before.source);
-  assert.equal(after.probes,before.probes);
+  assert.equal(after.probeRooms,before.probeRooms);
+  assert.equal(after.probes,before.room>=0?1:0);
   assert.equal(after.room,before.room);
   assert(after.frames>before.frames);
   return Math.round(performance.now()-started);
@@ -253,7 +254,8 @@ async function testHouse(browser,{area,manifest},mobile=false) {
     const label=`${area}-${mobile?'mobile':'desktop'}`;
     const initial=await view(frame);
     assert.equal(initial.colliderCount,colliders[area]);
-    assert.equal(initial.probes,selected.houseSpec.p.rooms.length);
+    assert.equal(initial.probeRooms,selected.houseSpec.p.rooms.length);
+    assert.equal(initial.probes,0,'Exterior opens before any room reflection capture');
     assert.equal(initial.mobile,mobile);
     await capture(page,label+'-exterior');
     if(area===118&&!mobile&&await page.locator('#fullScene').isVisible()) {
@@ -301,7 +303,7 @@ async function testHouse(browser,{area,manifest},mobile=false) {
     }
     for(const [i,r] of selected.houseSpec.p.rooms.entries()) {
       await room(frame,r.n);
-      assert.equal((await view(frame)).room,i);
+      await frame.waitForFunction(index=>window.__irgeView().room===index&&window.__irgeView().probes>0,i,timeout);
       const key={'Гостиная':'living','Кухня':'kitchen','Спальня 1':'bedroom','Семейный санузел':'bathroom'}[r.n];
       if(key&&(area===118||key==='living'))await capture(page,label+'-'+key);
     }
@@ -316,6 +318,7 @@ async function testHouse(browser,{area,manifest},mobile=false) {
       await page.mouse.wheel(0,-200);
       await frame.waitForFunction(()=>window.__irgeView().flightSpeed>1,null,timeout);
     }
+    assert.equal((await view(frame)).probes,selected.houseSpec.p.rooms.length);
     await capture(page,label+'-flight');
     await page.locator('#to2d').click();
     await page.locator('#plan').waitFor();
