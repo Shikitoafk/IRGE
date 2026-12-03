@@ -75,7 +75,21 @@
 <div id="explorerSurface" class="explorer-surface">
 <div id="explorerHeader" class="explorer-head" hidden><div><strong id="exploreTitle">Ваш дом</strong><span id="exploreType"></span></div><div class="explorer-actions"><button id="assetQuality" type="button" hidden>Базовая 3D</button><button id="fullScene" type="button" aria-pressed="false">Полный экран</button><button id="closeScene" type="button">К проекту</button></div></div>
 <div class="toolbar"><span id="drawingKind" class="kind">Эскиз дома</span><div class="tools"><div id="sceneModes" role="group" aria-label="Вид выбранного дома"><button id="to2d" type="button" aria-pressed="false">2D-план</button><button id="to3d" type="button" aria-pressed="true">Открыть 3D</button><button id="toDollhouse" type="button" aria-pressed="false" hidden>Без крыши</button><button id="toWalk" type="button" aria-pressed="false" hidden>Прогулка</button><button id="toFlight" type="button" aria-pressed="false" hidden>Полёт</button></div><button id="legacySiteOpen" type="button" aria-haspopup="dialog">На участке</button></div></div>
-<div id="sceneAvailability" class="scene-availability" hidden><p id="assetStatus" role="status"></p><button id="assetRetry" type="button" hidden>Проверить снова</button><button id="technicalWalk" type="button" hidden>Открыть техническую прогулку</button></div>
+<div id="sceneAvailability" class="scene-availability" hidden><p id="assetStatus" role="status"></p><button id="assetRetry" type="button" hidden>Проверить снова</button><button id="technicalView" type="button" hidden>Технический вид</button><button id="technicalWalk" type="button" hidden>Открыть техническую прогулку</button></div>
+<div id="sceneLoading" class="scene-loading" hidden>
+ <div class="loading-card">
+  <svg class="loading-drawing" viewBox="0 0 360 202" fill="none" aria-hidden="true">
+   <g class="loading-grid"><path d="m15 154 172 41 158-47-161-38zM58 164l168 19m-126-8 168-9m-121 20 164-32M55 143l161 41m-120-52 161 40m-120-52 161 40"/></g>
+   <g class="loading-foundation"><path d="m50 142 137 32 117-35-131-29zM50 142v9l137 33 117-36v-9m-117 35v10"/></g>
+   <g class="loading-walls"><path d="M67 146V83l119 28v63m0-63 102-31v64M67 83l105-31 116 28m-116-28v58"/></g>
+   <g class="loading-openings"><path d="m86 107 30 7v23l-30-7zm14 4v22m36 27v-37l27 7v37m45-40 26-8v-23l-26 8zm13-4v-23m25 16 24-8V85l-24 7zm12-4V89"/></g>
+   <g class="loading-roof"><path d="m56 77 119-37 126 31-115 36zM56 77v8l130 31 115-37v-8m-115 36v9M175 40l11 67"/></g>
+  </svg>
+  <p id="sceneLoadingMessage" class="scene-loading-message" role="status">Подготавливаем ваш виртуальный дом</p>
+  <progress id="sceneProgress" max="1" aria-label="Загрузка файлов 3D-сцены"></progress>
+  <p id="sceneLoadingHint" class="scene-loading-hint" hidden>На медленном соединении это может занять чуть больше времени.</p>
+ </div>
+</div>
 <div class="viewport" data-mode="3d"><canvas id="view" tabindex="0" aria-label="3D-модель: стрелки вращают, плюс и минус меняют масштаб"></canvas><div id="plan" role="region" aria-label="Планировка выбранного дома" hidden></div><div id="planTools" role="group" aria-label="Масштаб плана" hidden><button id="planZoomOut" type="button" aria-label="Уменьшить план">−</button><output id="planScale" aria-label="Масштаб">100%</output><button id="planZoomIn" type="button" aria-label="Увеличить план">+</button></div><span id="sceneLabel" class="scene-label" aria-hidden="true">ОБЪЁМ / ВАРИАНТ 01</span><p id="legend" class="legend">Потяните для вращения.</p><span class="axis" aria-hidden="true">Сетка 1 м</span><figure id="viewReal" hidden><img src="irge-render-120-example.webp" alt="Иллюстрация фасада дома 120 м²" loading="lazy"><figcaption>AI-иллюстрация по этому эскизу. Не фото дома.</figcaption></figure></div>
 <div class="view-details"><p id="planOrigin" role="status"></p><button id="viewSwitch" type="button" hidden>Интерактивная модель</button></div>
 </div>

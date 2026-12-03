@@ -349,13 +349,42 @@ function setupResultViews(){
  $('planZoomIn').onclick=()=>zoomPlan(Math.min(maxPlanZoom,planZoom+.25));
  const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen'),entry=$('workspaceExplore');
  const quality=$('assetQuality'),assetVariants=document.documentElement.dataset.assetVariants==='enabled';
+ const technicalView=$('technicalView');
+ const loadingScreen=$('sceneLoading'),loadingMessage=$('sceneLoadingMessage'),loadingHint=$('sceneLoadingHint'),progressBar=$('sceneProgress');
+ const loadingPhases={
+  prepare:'Подготавливаем ваш виртуальный дом',
+  model:'Загружаем архитектурную модель',
+  materials:'Загружаем материалы и текстуры',
+  lighting:'Подготавливаем освещение',
+  final:'Ваш дом почти готов'
+ };
  const technicalStates=new Set(['technical','pending','unsupported','missing','error','failed']);
  const coarse=window.matchMedia('(pointer: coarse)').matches;
  const walkHelp=coarse?'Потяните для обзора. Удерживайте стрелки для движения.':'Перетаскивание: обзор. WASD или стрелки: движение.';
  const flyHelp=coarse?'Стрелки: движение. + и −: высота.':'WASD: движение. Пробел и C: высота. Колесо: скорость.';
  let plan,offerKey,planId,binding,frame,viewer,viewerHost,lookup,load,timeout,view='exterior',state='technical',sentMode;
- let epoch=0,previousFocus,referenceMode=false;
+ let epoch=0,previousFocus,referenceMode=false,progress={phase:'prepare'},waitHint,technicalAccepted=false;
  const exploring=()=>shell.matches(':modal');
+ function showLoading(visible){
+  if(visible&&loadingScreen.hidden){
+   loadingHint.hidden=true;
+   waitHint=setTimeout(()=>{loadingHint.hidden=false;},9000);
+  }else if(!visible)clearTimeout(waitHint);
+  loadingScreen.hidden=!visible;
+  if(!visible)return;
+  const text=loadingPhases[progress.phase]??loadingPhases.prepare;
+  if(loadingMessage.textContent!==text)loadingMessage.textContent=text;
+  loadingScreen.dataset.phase=progress.phase;
+  if(progress.phase==='model'&&Number.isFinite(progress.total)&&progress.total>0&&
+     Number.isFinite(progress.loaded)&&progress.loaded>=0&&progress.loaded<=progress.total){
+   progressBar.max=progress.total;progressBar.value=progress.loaded;
+  }else progressBar.removeAttribute('value');
+ }
+ function cancelPending(){
+  if(state==='loading'){clearFrame();state='available';}
+  else if(state==='checking'&&lookup){++epoch;lookup.abort();lookup=null;state='idle';}
+  progress={phase:'prepare'};
+ }
  function enterExplorer(){
   if(exploring())return;
   previousFocus=document.activeElement;
@@ -367,6 +396,7 @@ function setupResultViews(){
  function exitExplorer(){
   if(!exploring())return;
   if(document.fullscreenElement===surface)document.exitFullscreen().catch(()=>{});
+  cancelPending();
   shell.close();
   shell.setAttribute('open','');
   header.hidden=true;
@@ -409,17 +439,26 @@ function setupResultViews(){
   if(plan)$('exploreTitle').textContent='Дом '+fmt(plan.area)+' м²';
   planTools.hidden=selectedView!=='plan'||(!inExplorer&&!document.documentElement.dataset.workspaceTools);
   $('planZoomOut').disabled=planZoom<=1;
-  const busy=state==='loading'||state==='checking';
+  const busy=inExplorer&&selectedView!=='plan'&&['available','loading','checking','idle'].includes(state);
+  const blocked=inExplorer&&selectedView!=='plan'&&state==='failed'&&assetVariants&&!referenceMode&&!technicalAccepted;
+  showLoading(busy);
   shell.dataset.assetState=state;
-  $('exploreType').textContent=selectedView==='plan'?'Планировка':live?(referenceMode?'Базовая 3D-модель':'Интерактивная 3D-модель'):busy?'Технический предпросмотр':'Техническая модель';
-  quality.hidden=!assetVariants||!binding?.response||!inExplorer||!live;
+  shell.dataset.sceneLoading=String(busy);
+  shell.dataset.sceneBlocked=String(blocked);
+  $('exploreType').textContent=selectedView==='plan'?'Планировка':live?(referenceMode?'Базовая 3D-модель':'Интерактивная 3D-модель'):busy||blocked?'':'Техническая модель';
+  const canChooseProfile=assetVariants&&(binding?.response||((offerKey||plan&&matchRows[selected]?.source==='film')&&state==='failed'));
+  quality.hidden=!canChooseProfile||!inExplorer||selectedView==='plan'||(!live&&!busy&&state!=='failed');
   quality.textContent=referenceMode?'Детальная 3D':'Базовая 3D';
+  if(busy)quality.setAttribute('aria-label',referenceMode?'Переключиться на детальную 3D':'Переключиться на лёгкую базовую 3D');
+  else quality.removeAttribute('aria-label');
   stage.dataset.liveVisible=String(live);
   if(frame)frame.dataset.visible=String(live);
   stage.setAttribute('aria-busy',String(busy&&selectedView!=='plan'));
-  fallback.hidden=!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
+  technicalView.hidden=!blocked;
+  fallback.hidden=blocked||!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
   fallback.textContent=selectedView==='fly'?'Технический полёт':'Техническая прогулка';
-  retry.hidden=inExplorer&&selectedView==='plan'||!offerKey||!['pending','missing','error','failed'].includes(state);
+  const canRetry=offerKey||assetVariants&&matchRows[selected]?.source==='film';
+  retry.hidden=inExplorer&&selectedView==='plan'||!canRetry||!['pending','missing','error','failed'].includes(state);
   const messages={
    checking:'Проверяем 3D-модель.',
    technical:'Доступна техническая модель.',
@@ -432,9 +471,9 @@ function setupResultViews(){
    ready:selectedView==='walk'?walkHelp:selectedView==='fly'?flyHelp:'',
    failed:'Детальная сцена не открылась. Доступна техническая 3D-модель этого эскиза.'
   };
-  const message=inExplorer&&selectedView==='plan'?'':messages[state];
+  const message=blocked?'Детальная модель не открылась. Повторите загрузку или выберите другой режим.':busy||inExplorer&&selectedView==='plan'?'':messages[state]??'';
   if(status.textContent!==message)status.textContent=message;
-  $('sceneAvailability').hidden=!message&&fallback.hidden&&retry.hidden;
+  $('sceneAvailability').hidden=!message&&fallback.hidden&&retry.hidden&&technicalView.hidden;
   if(matchRows[selected]?.source==='film'&&$('planOrigin').textContent!=='Эскиз демонстрационного дома.'){
    $('planOrigin').textContent='Эскиз демонстрационного дома.';
   }
@@ -446,11 +485,8 @@ function setupResultViews(){
   $('reset').hidden=selectedView==='plan'||live||!$('viewReal').hidden;
  }
  function fail(){
-  if(assetVariants&&binding?.response&&!referenceMode){check(true);return;}
-  if(!offerKey&&binding?.response&&binding.hash===IRGECinema.hash){
-   const hash=binding.hash;
-   clearFrame();binding={hash};state='available';show();start();return;
-  }
+  // Keep automatic recovery for an already-open scene. An initial failure offers the lighter profile.
+  if(state==='ready'&&assetVariants&&binding?.response&&!referenceMode){check(true);return;}
   clearFrame();
   state='failed';
   show();
@@ -471,17 +507,24 @@ function setupResultViews(){
   if(state!=='available'||!binding)return;
   const request=new AbortController();
   load=request;
+  progress={phase:'prepare'};
   state='loading';show();
-  timeout=setTimeout(()=>{if(load===request)fail();},25000);
+  timeout=setTimeout(()=>{if(load===request)fail();},15000);
   const sceneUrl=new URL(binding.response?'viewer/irge.html':'viewer/irge-118.html',location.href);
   if(referenceMode)sceneUrl.searchParams.set('assets','reference');
   try{
    const [response,host]=await Promise.all([fetch(sceneUrl,{method:'HEAD',signal:request.signal}),getViewerHost()]);
    if(load!==request)return;
    if(!response.ok){fail();return;}
+   clearTimeout(timeout);
    const {hash,response:selection}=binding;
    viewer=host.mount(stage,selection??{status:'asset',geometryHash:hash},{
     viewerUrl:sceneUrl.href,expectedHash:hash,initialMode:mode==='2d'?'plan':view,
+    onProgress(next){
+     if(load!==request||state!=='loading'||!Object.hasOwn(loadingPhases,next?.phase))return;
+     progress=next;
+     showLoading(exploring()&&mode!=='2d');
+    },
     onNavigation(next){
      if(load===request&&exploring()&&next==='walk'){view='walk';sentMode='walk';show();}
     },
@@ -509,35 +552,37 @@ function setupResultViews(){
    try{
     const response=await fetch('/api/plans/match',{method:'POST',headers:{'content-type':'application/json'},signal,
      body:JSON.stringify({brief:{area:118,bed:3,bath:2,utility:false},requestId:'irge-staging-demo-118'})});
-    if(!response.ok)return localDemo;
+    if(!response.ok)return useReference?localDemo:{state:'failed'};
     const offer=await response.json();
     const row=offer.rows?.find(row=>row.id==='house-'+hash);
-    if(!row||await IRGEPanoramaPlan.hash(row.plan)!==hash)return localDemo;
+    if(!row||await IRGEPanoramaPlan.hash(row.plan)!==hash)return useReference?localDemo:{state:'failed'};
     key=offer.key;id=row.id;
-   }catch{return localDemo;}
+   }catch{return useReference?localDemo:{state:'failed'};}
   }
   if(typeof id!=='string'||!id)return {state:'error'};
   const headers={'content-type':'application/json'};
   if(useReference)headers['X-IRGE-Assets']='reference';
   const response=await fetch('/api/houses/resolve',{method:'POST',headers,body:JSON.stringify({offerKey:key,planId:id}),signal});
-  if(response.status===404)return preset?localDemo:{state:'missing'};
-  if(!response.ok)return preset?localDemo:{state:'error'};
+  if(response.status===404)return preset?(useReference?localDemo:{state:'failed'}):{state:'missing'};
+  if(!response.ok)return preset?(useReference?localDemo:{state:'failed'}):{state:'error'};
   const result=await response.json();
   const spec=result.houseSpec;
   if(result.planId!==id||result.geometryVersion!==IRGEPanoramaPlan.version||
      result.geometryHash!==hash||spec?.schema!=='irge.house-spec/1'||spec.hash!==hash||
      await IRGEPanoramaPlan.hash(spec.p)!==hash)return {state:'failed'};
-  if(result.status==='generation_required')return preset?localDemo:{state:'pending'};
-  if(result.status==='generation_unsupported')return preset?localDemo:{state:'unsupported'};
+  if(result.status==='generation_required')return preset?(useReference?localDemo:{state:'failed'}):{state:'pending'};
+  if(result.status==='generation_unsupported')return preset?(useReference?localDemo:{state:'failed'}):{state:'unsupported'};
   if(result.status!=='asset'||result.asset?.schema!=='irge.house-assets/1')return {state:'failed'};
   return {state:'available',binding:{hash,response:result}};
  }
  async function check(useReference=false){
   referenceMode=useReference;
+  technicalAccepted=false;
   const serial=++epoch;
   lookup?.abort();
   clearFrame();
   const request=new AbortController();
+  progress={phase:'prepare'};
   lookup=request;binding=null;state='checking';
   show();
   const lookupTimer=setTimeout(()=>request.abort(),10000);
@@ -554,7 +599,7 @@ function setupResultViews(){
   lookup=null;
   show();
   if(binding&&exploring()&&mode==='3d')start();
-  else if(exploring()&&mode==='3d'&&['walk','fly'].includes(view)&&technicalStates.has(state))technicalNavigation();
+  else if(exploring()&&mode==='3d'&&['walk','fly'].includes(view)&&technicalStates.has(state)&&shell.dataset.sceneBlocked!=='true')technicalNavigation();
  }
  function update(){
   const next=options[selected];
@@ -574,20 +619,26 @@ function setupResultViews(){
   setRoof(next==='exterior');
   elevation=next==='dollhouse'?.88:.67;
   selectMode('3d');
-  if(['walk','fly'].includes(next)&&technicalStates.has(state))technicalNavigation();
+  if(['walk','fly'].includes(next)&&technicalStates.has(state)&&shell.dataset.sceneBlocked!=='true')technicalNavigation();
+  else if(state==='idle')check(referenceMode);
   else start();
  }
  document.documentElement.dataset.resultViews='true';
  controls.dollhouse.hidden=false;
  controls.walk.hidden=false;
  controls.fly.hidden=false;
- controls.plan.onclick=()=>selectMode('2d');
+ controls.plan.onclick=()=>{cancelPending();selectMode('2d');};
  controls.exterior.onclick=()=>selectView('exterior');
  controls.dollhouse.onclick=()=>selectView('dollhouse');
  controls.walk.onclick=()=>selectView('walk');
  controls.fly.onclick=()=>selectView('fly');
  tour.textContent='Панорамы 360°';
  fallback.onclick=technicalNavigation;
+ technicalView.onclick=()=>{
+  technicalAccepted=true;show();
+  if(['walk','fly'].includes(view))technicalNavigation();
+  else canvas.focus({preventScroll:true});
+ };
  retry.onclick=()=>check();
  quality.onclick=()=>check(!referenceMode);
  document.addEventListener('irge:plan-rendered',update);
