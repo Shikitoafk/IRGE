@@ -665,7 +665,7 @@ html[data-result-views] .result-viewer:not(:modal) :is(#toDollhouse,#toWalk,#toF
  padding:0;border:1px solid #384139;border-radius:8px;overflow:hidden;color:#f5f5ed;background:var(--explore-charcoal);
 }
 .result-viewer:modal .explorer-surface{
- display:grid;grid-template-areas:"head" "scene" "dock";grid-template-rows:auto minmax(0,1fr) auto;
+ display:grid;grid-template-areas:"head" "scene" "dock";grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
  inline-size:100%;block-size:100%;background:var(--explore-charcoal);
 }
 .result-viewer::backdrop{background:#111811dd}
@@ -690,7 +690,10 @@ html[data-result-views] .result-viewer:not(:modal) :is(#toDollhouse,#toWalk,#toF
 }
 .result-viewer:modal[data-scene-loading=true] :is(#view,#viewReal),
 .result-viewer:modal[data-scene-blocked=true] :is(#view,#viewReal){visibility:hidden}
-.result-viewer:modal[data-scene-blocked=true] .scene-availability{align-self:center}
+.result-viewer:modal[data-scene-blocked=true] .scene-availability{
+ align-self:center;width:min(calc(100% - 24px),34rem);margin:0;padding:16px 18px
+}
+.result-viewer:modal[data-scene-blocked=true] .scene-availability p{flex-basis:100%}
 .result-viewer:modal #liveHouse[data-visible=true]{animation:scene-first-frame .24s ease-out}
 @keyframes scene-first-frame{from{opacity:0}to{opacity:1}}
 .scene-loading{
