@@ -1,5 +1,7 @@
 # IRGE MVP staging
 
+This is the earlier workstation preview record. Use the [hosted release instructions](HOSTED_RC.md) for the current staging candidate. The temporary workstation URL has expired.
+
 Staging pairs the Frontend and 3D integration at `45199bda35dab102e285a8dd400c4592fab248fb` with the [frozen Backend & AI implementation](https://github.com/Shikitoafk/IRGE/commit/87304ccfe31e599b21ed7fe450e45cae627de535). The staging branch is `codex/irge-mvp-staging`. Deploy only that branch as a Vercel Preview. The production alias remains assigned to the existing pitch release.
 
 The active short-lived staging origin is [IRGE HTTPS staging](https://conf-pumps-freight-pos.trycloudflare.com/). The branch preview uses Vercel sign-in. [IRGE Vercel Preview](https://irgekz-git-codex-irge-mvp-staging-shikitoafks-projects.vercel.app/)

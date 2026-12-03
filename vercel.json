@@ -1,40 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "node deploy/build-vercel.cjs",
-  "outputDirectory": "dist",
-  "headers": [
-    {
-      "source": "/api/house-assets/:hash/baked.glb",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "model/gltf-binary"
-        }
-      ]
-    },
-    {
-      "source": "/api/house-assets/:hash/roof.glb",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "model/gltf-binary"
-        }
-      ]
+  "git": {
+    "deploymentEnabled": {
+      "codex/irge-hosted-rc": false
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/plans/match",
-      "destination": "https://conf-pumps-freight-pos.trycloudflare.com/api/plans/match"
-    },
-    {
-      "source": "/api/houses/resolve",
-      "destination": "https://conf-pumps-freight-pos.trycloudflare.com/api/houses/resolve"
-    },
-    {
-      "source": "/api/house-assets/:hash/:file",
-      "destination": "https://conf-pumps-freight-pos.trycloudflare.com/api/house-assets/:hash/:file"
-    }
-  ]
+  }
 }
