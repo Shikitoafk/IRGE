@@ -2,7 +2,7 @@
 
 // Website adapter. The caller owns selected-plan state and the technical fallback.
 window.IRGEViewerHost=Object.freeze({
-  mount(container,selection,{expectedHash,viewerUrl='/viewer/irge.html',initialMode='exterior',onStatus=()=>{},onNavigation=()=>{},onExit=()=>{}}) {
+  mount(container,selection,{expectedHash,viewerUrl='/viewer/irge.html',initialMode='exterior',onStatus=()=>{},onNavigation=()=>{},onExit=()=>{},onProgress=()=>{}}) {
     if(selection?.status!=='asset'||selection.geometryHash!==expectedHash||!/^[a-f0-9]{64}$/.test(expectedHash)) {
       throw new Error('The detailed scene does not match the selected plan');
     }
@@ -17,7 +17,14 @@ window.IRGEViewerHost=Object.freeze({
     url.searchParams.set('hash',expectedHash);
     frame.src=url.href;
     let mode=initialMode,disposed=false,state='loading';
-    const timeout=setTimeout(fail,23000);
+    let timeout;
+    let phaseIndex=-1,bytesSeen=-1;
+    const phases=['model','materials','lighting','final'];
+    function armTimeout() {
+      clearTimeout(timeout);
+      timeout=setTimeout(fail,32000);
+    }
+    armTimeout();
     const send=data=>frame.contentWindow?.postMessage(data,url.origin);
 
     function destroy() {
@@ -38,14 +45,27 @@ window.IRGEViewerHost=Object.freeze({
     function receive(event) {
       if(event.source!==frame.contentWindow||event.origin!==url.origin) return;
       const data=event.data;
-      if(!['irge-view-request','irge-view-status','irge-view-navigation'].includes(data?.type)) return;
+      if(!['irge-view-request','irge-view-status','irge-view-navigation','irge-view-progress'].includes(data?.type)) return;
       if(data.hash!==expectedHash) {fail();return;}
+      if(data.type==='irge-view-progress'&&state==='loading') {
+        const index=phases.indexOf(data.phase);
+        if(index<0||index<phaseIndex) return;
+        const {loaded,total}=data;
+        const measured=index===0&&Number.isSafeInteger(loaded)&&Number.isSafeInteger(total)&&total>0&&loaded>=0&&loaded<=total;
+        if(index===phaseIndex&&(!measured||loaded<=bytesSeen)) return;
+        phaseIndex=index;
+        if(measured) bytesSeen=loaded;
+        armTimeout();
+        onProgress(measured?{phase:data.phase,loaded,total}:{phase:data.phase});
+        return;
+      }
       if(data.type==='irge-view-navigation'&&state==='ready'){
         if(data.mode==='exit')onExit();
         else if(data.mode==='walk'){mode=data.mode;onNavigation(mode);}
         return;
       }
       if(data.type==='irge-view-request'&&state==='loading') {
+        armTimeout();
         send({type:'irge-view-load',selection});
         send({type:'irge-view-mode',mode});
       }

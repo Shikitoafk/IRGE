@@ -16,6 +16,16 @@ const releasePilot={
   },
 };
 
+const pilot4={
+  hash:'169c9fd785c4d54d0c6116f25dd1579a80d27e3f45962918fb51a0abfcbffed8',
+  specSha256:'bd832d4e89d6343f32d58a151172a2f939c956d3ed066ff2a68d1fe00f62c09a',
+  assets:{
+    'baked.glb':['base','1e4f68153fc4b45067e32782be6ae020d439379edbfd0b4d259e4aab180eedaa'],
+    'roof.glb':['roof','169639aacb87e09c0fdd14d20985185ce3f273966de74250a18540eb2c5630ae'],
+    'illumination.png':['atlas','e80000a8bd1e16340657f7b44c0df266af866581a0c52d1c35edbb48952a4700'],
+  },
+};
+
 function extract(html,id) {
   const marker='id="'+id+'">';
   const start=html.indexOf(marker);
@@ -25,11 +35,10 @@ function extract(html,id) {
   return html.slice(start+marker.length,end).trim();
 }
 
-async function materializePilot(source,dir) {
+async function materializePilot(source,dir,{hash,specSha256,assets}) {
   const read=name=>fs.readFile(path.join(source,name));
   const [house,html]=await Promise.all([read('house-spec.json'),read('offline-demo.html').then(bytes=>bytes.toString('utf8'))]);
   const spec=JSON.parse(house);
-  const {hash,specSha256,assets}=releasePilot;
   await verifySpec(spec,hash);
   assert.equal(await sha256(house),specSha256);
   assert.deepEqual(JSON.parse(extract(html,'house-data')),spec);
@@ -40,7 +49,7 @@ async function materializePilot(source,dir) {
     const encoded=/^data:[^;]+;base64,([A-Za-z0-9+/]+=*)$/.exec(value);
     assert(encoded,'Malformed embedded '+name);
     const bytes=Buffer.from(encoded[1],'base64');
-    assert.equal(await sha256(bytes),hash,name+' differs from published Pilot 3');
+    assert.equal(await sha256(bytes),hash,name+' differs from the pinned research asset');
     payloads[name]=bytes;
     files[name]=hash;
   }
@@ -52,9 +61,9 @@ async function materializePilot(source,dir) {
 }
 
 async function main() {
-  const [frozenPitch,pilotInput,destination]=process.argv.slice(2);
+  const [frozenPitch,pilotInput,destination,pilot4Input]=process.argv.slice(2);
   assert(frozenPitch&&pilotInput&&destination,
-    'Usage: node integration/package-competition.cjs <frozen pitch HTML> <Pilot 3 factory-1> <new output folder>');
+    'Usage: node integration/package-competition.cjs <frozen pitch HTML> <Pilot 3 factory-1> <new output folder> [Pilot 4 demo]');
   const root=path.resolve(destination);
   const offline=path.resolve(__dirname,'../dist/offline');
   await fs.mkdir(root);
@@ -62,14 +71,21 @@ async function main() {
   const pitch=await fs.readFile(frozenPitch);
   assert(pitch.includes('<body data-pitch-start="true">'),'Expected the frozen standalone pitch');
   await fs.writeFile(path.join(root,'pitch.html'),pitch);
-  await fs.copyFile(path.join(__dirname,'offline-competition.html'),path.join(root,'index.html'));
+  const menu=await fs.readFile(path.join(__dirname,'offline-competition.html'),'utf8');
+  await fs.writeFile(path.join(root,'index.html'),menu.replace('<!-- PILOT4 -->',pilot4Input?
+    '<p><a href="./research/IRGE-163.63.html">Посмотреть планировку 163,63 м²</a> · Pilot 4.</p>':''));
   for(const area of [96,118,160]) for(const quality of ['PBR','Reference']) {
     const name='IRGE-'+area+'-'+quality+'.html';
     await fs.copyFile(path.join(offline,name),path.join(root,'houses',name));
   }
   const scratch=path.resolve(__dirname,'../dist/pilot3-published');
-  await materializePilot(pilotInput,scratch);
+  await materializePilot(pilotInput,scratch,releasePilot);
   await pack('factory',scratch,path.join(root,'research','IRGE-155.66.html'));
+  if(pilot4Input) {
+    const source=path.resolve(__dirname,'../dist/pilot4-verified');
+    await materializePilot(pilot4Input,source,pilot4);
+    await pack('factory',source,path.join(root,'research','IRGE-163.63.html'));
+  }
   console.log(root);
 }
 

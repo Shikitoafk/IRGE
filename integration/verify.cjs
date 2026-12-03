@@ -23,7 +23,11 @@ const post=(page,route)=>page.waitForResponse(r=>new URL(r.url()).pathname===rou
 const view=frame=>frame.evaluate(()=>window.__irgeView());
 
 async function viewer(page,hash,pbr=true) {
-  await page.locator('#liveHouse[data-visible=true]').waitFor(timeout);
+  try {await page.locator('#liveHouse[data-visible=true]').waitFor(timeout);}
+  catch(error) {
+    console.error('Viewer timed out',await page.locator('#resultViewer').getAttribute('data-asset-state'),await page.locator('#assetStatus').textContent());
+    throw error;
+  }
   const frame=page.frames().find(item=>new URL(item.url()).pathname==='/viewer/irge.html');
   assert(frame,'Hosted viewer is mounted');
   const state=await view(frame);
@@ -342,7 +346,9 @@ async function testHouse(browser,{area,manifest},mobile=false) {
         await route.fulfill({response,body:bytes});
       });
       await page.locator('#assetQuality').click();
-      await page.waitForFunction(()=>document.querySelector('#liveHouse[data-visible=true]')?.src.includes('assets=reference'),null,timeout);
+      await page.locator('#resultViewer[data-scene-blocked=true]').waitFor(timeout);
+      assert.equal(await page.locator('#liveHouse').count(),0);
+      await page.locator('#assetQuality').click();
       await viewer(page,hash,false);
       await page.unroute(/\/api\/house-assets\/[a-f0-9]{64}\/baked\.glb$/);
       await replayVersions(page,hash);

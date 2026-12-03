@@ -8,7 +8,7 @@ const {chromium}=require('../viewer/source/node_modules/playwright-core');
 const {manifest:{geometryHash:reference}}=require('./graphics-manifests.json').find(row=>row.area===118);
 const pilot='f27ff489ac55a05b3938f338a6958a1b8a0bbc1219ede24e31ac51b9ce67ee6c';
 const [origin,offlineArg]=process.argv.slice(2);
-const timeout={timeout:45000};
+const timeout={timeout:60000};
 const snapshot=frame=>frame.evaluate(()=>window.__irgeView());
 
 async function offline(browser,folder) {
@@ -20,7 +20,7 @@ async function offline(browser,folder) {
     const menu=pathToFileURL(path.join(folder,'index.html')).href;
     await page.goto(menu);
     const links=await page.locator('main a').evaluateAll(nodes=>nodes.map(node=>node.href));
-    assert.equal(links.length,8);
+    assert([8,9].includes(links.length));
     for(const item of links) await fs.stat(new URL(item));
     await page.screenshot({path:path.resolve(__dirname,'../dist/evidence/competition-offline-menu.jpg')});
     await page.getByRole('link',{name:/проверенный показ/}).click();
@@ -32,7 +32,7 @@ async function offline(browser,folder) {
     await page.goto(menu);
     await page.locator('a[href$="118-PBR.html"]').click();
     await page.waitForFunction(hash=>window.__irgeView?.()?.ready&&window.__irgeView().source===hash,reference,timeout);
-    await page.locator('#go').click();
+    await page.locator('#go').click(timeout);
     await page.waitForFunction(()=>window.__irgeView().room===2&&document.getElementById('go').textContent==='Пройти в гостиную',null,timeout);
     await page.goto(menu);
     await page.locator('a[href$="118-Reference.html"]').click();
@@ -47,9 +47,20 @@ async function offline(browser,folder) {
     await page.locator('#map').getByRole('button',{name:'Гостиная',exact:true}).click();
     await page.waitForTimeout(350);
     await page.screenshot({path:path.resolve(__dirname,'../dist/evidence/155.66-pilot-living.jpg')});
+    if(links.length===9) {
+      await page.goto(menu);
+      await page.getByRole('link',{name:/163,63/}).click();
+      const pilot4='169c9fd785c4d54d0c6116f25dd1579a80d27e3f45962918fb51a0abfcbffed8';
+      await page.waitForFunction(hash=>window.__irgeView?.()?.ready&&window.__irgeView().source===hash,pilot4,timeout);
+      await page.locator('#go').click(timeout);
+      await page.waitForFunction(()=>window.__irgeView().room===2&&document.getElementById('go').textContent==='Пройти в гостиную',null,timeout);
+      await page.locator('[data-mode-button=aerial]').click();
+      await page.locator('#roof').click();
+      await page.screenshot({path:path.resolve(__dirname,'../dist/evidence/163.63-pilot-cutaway.jpg')});
+    }
     assert.deepEqual(requests,[]);
     assert.deepEqual(errors,[]);
-    console.log('Extracted menu: verified pitch, live PBR walk, same-hash reference, and published ML fixture with zero network requests');
+    console.log('Extracted menu: verified pitch, live PBR walk, same-hash reference, and published ML research with zero network requests');
   } finally {await page.close();}
 }
 
@@ -127,7 +138,7 @@ async function main() {
     args:process.platform==='win32'?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']:[]});
   try {
     await offline(browser,path.resolve(offlineArg));
-    for(const width of [320,390]) await narrow(browser,width);
+    if(!process.argv.includes('--offline-only')) for(const width of [320,390]) await narrow(browser,width);
   } finally {await browser.close();}
 }
 

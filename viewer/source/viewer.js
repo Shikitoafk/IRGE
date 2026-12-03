@@ -33,6 +33,10 @@ function report(state) {
   if(parentOrigin) window.parent.postMessage({type:'irge-view-status',state,hash:sourceHash},parentOrigin);
 }
 
+function progress(phase,loaded,total) {
+  if(parentOrigin) window.parent.postMessage({type:'irge-view-progress',hash:sourceHash,phase,loaded,total},parentOrigin);
+}
+
 function reportNavigation(mode) {
   if(parentOrigin) window.parent.postMessage({type:'irge-view-navigation',mode,hash:sourceHash},parentOrigin);
 }
@@ -86,7 +90,26 @@ async function input() {
     sourceHash=expected;
     const selection=await askParent(expected);
     const fetchAsset=referenceAssets?(url,options)=>fetch(url,{...options,headers:{'X-IRGE-Assets':'reference'}}):fetch;
-    return Contract.readSelection(selection,expected,AbortSignal.timeout(15000),fetchAsset);
+    const transfer=new AbortController();
+    const stop=()=>transfer.abort();
+    window.addEventListener('pagehide',stop,{once:true});
+    let timer=setTimeout(stop,25000);
+    let lastReport=-Infinity;
+    try {
+      return await Contract.readSelection(selection,expected,transfer.signal,fetchAsset,(loaded,total)=>{
+        clearTimeout(timer);
+        timer=setTimeout(stop,25000);
+        const now=performance.now();
+        if(now-lastReport>=150||loaded===total) {
+          lastReport=now;
+          progress('model',loaded,total);
+        }
+      });
+    } finally {
+      clearTimeout(timer);
+      stop();
+      window.removeEventListener('pagehide',stop);
+    }
   }
   const element=$('house-data');
   const spec=JSON.parse(element.textContent);
@@ -277,6 +300,7 @@ async function sceneAssets(renderer,scene,bundle) {
   const {house,model,roof,illumination,atlas,sky}=bundle;
   const glb=Contract.inspectGLB(model);
   Contract.inspectGLB(roof);
+  progress('materials');
   const loader=new GLTFLoader();
   const [main,cover,light,background]=await Promise.all([
     loader.parseAsync(model,''),loader.parseAsync(roof,''),
@@ -301,9 +325,10 @@ async function sceneAssets(renderer,scene,bundle) {
   let skyEnv=null;
   if(!roles.has('site')) addSite(scene,house);
   if(!roles.has('glass')) addGlass(scene,house,lightmapped);
+  if(lightmapped&&mobile) await limitTextures(materialTextures([main.scene,cover.scene]),materialTextureLimit);
+  progress('lighting');
   if(lightmapped) {
     if(!light) throw Error('Lightmapped bundle without illumination');
-    if(mobile) await limitTextures(materialTextures([main.scene,cover.scene]),materialTextureLimit);
     skyEnv=prepareLightmapped(renderer,scene,[main.scene,cover.scene],light);
   } else {
     scene.add(new T.HemisphereLight('#eef7ff','#625b43',1.65));
@@ -358,6 +383,7 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
   const down=new Map(),touch=new Map(),touchStarted=new Map();
   const poses=plan.rooms.map((_,i)=>nav.pose(i));
   const roomPicker=$('rooms-picker');
+  const touchButtons=[...document.querySelectorAll('[data-walk]')];
   const living=plan.rooms.findIndex(r=>r.t==='living');
   const [x,y,startYaw,startPitch]=nav.pose(-1);
   let pos=[x,y],yaw=startYaw,pitch=startPitch,mode='walk',roofOn=true;
@@ -425,8 +451,13 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
     showGuide();
   }
 
+  function clearTouch() {
+    for(const button of touchButtons) delete button.dataset.held;
+    touch.clear();touchStarted.clear();
+  }
+
   function stopInput() {
-    down.clear();touch.clear();touchStarted.clear();velocity=[0,0];drag=null;
+    down.clear();clearTouch();velocity=[0,0];drag=null;
     liftSpeed=0;turnSpeed=0;
     last=0;
   }
@@ -650,16 +681,23 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
     flightSpeed=T.MathUtils.clamp(flightSpeed*Math.exp(-event.deltaY*.0012),.38,3.2);
     $('place').textContent=`Свободный полёт · ${flightSpeed.toFixed(1)}×`;
   },{passive:false});
+  for(const surface of [stage,roomPicker,$('reset'),$('go')]) {
+    for(const type of ['contextmenu','selectstart','dragstart']) {
+      surface.addEventListener(type,event=>event.preventDefault());
+    }
+  }
   canvas.addEventListener('pointerdown',event=>{
     if(!moves()||locked||drag||event.button!==0) return;
+    if(event.pointerType!=='mouse'&&event.cancelable) event.preventDefault();
     drag={id:event.pointerId,x:event.clientX,y:event.clientY};
-    canvas.focus({preventScroll:true});
+    if(event.pointerType==='mouse') canvas.focus({preventScroll:true});
     canvas.setPointerCapture(event.pointerId);
     stopGuide();
   });
   canvas.addEventListener('pointermove',event=>{
     if(!drag||drag.id!==event.pointerId||!moves()) return;
-    turn(drag.x-event.clientX,drag.y-event.clientY);
+    const scale=event.pointerType==='touch'?Math.min(1.65,550/Math.max(320,viewportWidth)):1;
+    turn((drag.x-event.clientX)*scale,(drag.y-event.clientY)*scale);
     drag={id:event.pointerId,x:event.clientX,y:event.clientY};
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture']) {
@@ -688,16 +726,23 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
     stopGuide();down.set(event.code,key);drawSoon();
   });
   window.addEventListener('keyup',event=>down.delete(event.code));
-  document.querySelectorAll('[data-walk]').forEach(button=>{
+  touchButtons.forEach(button=>{
     button.addEventListener('pointerdown',event=>{
-      if(!moves()) return;
-      event.preventDefault();button.setPointerCapture(event.pointerId);
-      touch.set(event.pointerId,button.dataset.walk);touchStarted.set(event.pointerId,performance.now());stopGuide();drawSoon();
+      if(!moves()||event.button!==0) return;
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      touch.set(event.pointerId,button.dataset.walk);
+      touchStarted.set(event.pointerId,performance.now());
+      button.dataset.held='true';
+      stopGuide();drawSoon();
     });
     for(const type of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(type,event=>{
       const started=touchStarted.get(event.pointerId);
-      if(type==='pointerup'&&started!==undefined&&performance.now()-started<95) movePlayer(.075);
+      if(started===undefined) return;
+      if(type==='pointerup'&&performance.now()-started<95) movePlayer(.075);
       touch.delete(event.pointerId);touchStarted.delete(event.pointerId);
+      if(![...touch.values()].includes(button.dataset.walk)) delete button.dataset.held;
+      if(type!=='pointerup'&&!touch.size) {velocity=[0,0];liftSpeed=0;}
     });
     button.addEventListener('click',event=>{
       if(event.detail!==0||!moves()) return;
@@ -747,6 +792,7 @@ async function start() {
   try {
     const media=await sceneAssets(renderer,scene,bundle);
     if(renderer.getContext().isContextLost()) throw Error('WebGL context lost before the first frame');
+    progress('final');
     controls=createViewer(renderer,scene,bundle.house,media);
   } catch(error) {
     renderer.dispose();

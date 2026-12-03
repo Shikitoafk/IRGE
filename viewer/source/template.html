@@ -7,6 +7,9 @@
 .nav{display:flex;gap:5px;flex-wrap:wrap}.nav button,.action{min-height:42px;border:0;border-radius:5px;background:#344338;padding:7px 12px}.nav button[aria-pressed=true],.primary{background:var(--accent);color:#202822;font-weight:750}
 main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:1px;background:#39453d}
 #stage{height:clamp(345px,77dvh,906px);position:relative;overflow:hidden;background:#33413b}
+/* Restrict selection suppression to the interactive surface and its controls. */
+#stage,#stage *,#rooms-picker,#rooms-picker *,#go,#reset{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#walkpad button[data-held=true],#flightHeight button[data-held=true]{background:#e7c089;color:#202822}
 #screen{display:block;width:100%;height:100%;touch-action:none;outline-offset:-4px;cursor:grab}
 .badge{position:absolute;top:14px;left:14px;background:#233129e8;color:var(--ink);padding:6px 10px;border-radius:4px;pointer-events:none}
 .badge small{display:block;color:#e4ccb1;font-size:11px}.badge #place{font-size:15px;font-weight:700}
@@ -15,8 +18,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:1px;background:#
 .controls,.side{display:grid;gap:10px;padding:15px;background:#242f28;align-content:start}.side h2{font-size:16px;margin:0}.side p{font-size:13px;margin:0;color:var(--sub)}
 #map{position:relative;width:100%;margin-top:4px}#map button{position:absolute;display:grid;place-items:center;line-height:1.15;color:#332c23;font-size:10px;border:1px solid #343a32;padding:0 2px;text-align:center;overflow:hidden}#map button.current{outline:2px solid #f7bd70;z-index:2}
 #rooms-picker summary{cursor:pointer;font-weight:700;padding:6px 0}
-#walkpad{display:none;position:absolute;bottom:12px;left:12px;gap:5px;grid-template-columns:repeat(3,43px);touch-action:none}
-#walkpad button{width:43px;height:43px;background:#20312bdd;border:1px solid #d6dcca;color:#fff;font-size:18px;border-radius:6px;touch-action:none}
+#walkpad{display:none;position:absolute;bottom:12px;left:12px;gap:5px;grid-template-columns:repeat(3,44px);touch-action:none}
+#walkpad button{width:44px;height:44px;background:#20312bdd;border:1px solid #d6dcca;color:#fff;font-size:18px;border-radius:6px;touch-action:none}
 #walkpad :nth-child(1){grid-column:2}#walkpad :nth-child(2){grid-column:1}#walkpad :nth-child(4){grid-column:3}
 aside hr{width:100%;border:0;border-top:1px solid var(--line)}
 footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
@@ -39,7 +42,7 @@ footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
 .embedded body:not([data-mode=walk]) #reset{display:none}
 .embedded :is(#rooms-picker,#reset){background:#202a22f5;border:1px solid #708574}
 #flightHeight{display:none;position:absolute;left:12px;bottom:111px;gap:5px}
-#flightHeight button{width:43px;height:43px;background:#20312bf5;border:1px solid #d6dcca;color:white;border-radius:6px;touch-action:none}
+#flightHeight button{width:44px;height:44px;background:#20312bf5;border:1px solid #d6dcca;color:white;border-radius:6px;touch-action:none}
 </style>
 <body data-mode="walk" __BAKED__>
 <header class="bar"><div class="mark"><strong>IRGE</strong><span id="house-title">Лаборатория</span></div><nav class="nav" aria-label="Режим осмотра"><button type="button" data-mode-button="walk" aria-pressed="true">Прогулка</button><button type="button" data-mode-button="aerial">Облёт</button><button type="button" data-mode-button="fly">Полёт</button><button type="button" data-mode-button="plan">Сверху</button></nav></header>

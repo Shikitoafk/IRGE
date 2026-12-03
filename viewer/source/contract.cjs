@@ -50,7 +50,7 @@ function inspectGLB(bytes) {
   return gltf;
 }
 
-async function readSelection(selection, expected, signal, fetchFile=fetch) {
+async function readSelection(selection, expected, signal, fetchFile=fetch, onTransfer) {
   if (selection?.status!=='asset' || selection.geometryVersion!==Plan.version ||
       selection.geometryHash!==expected || selection.asset?.schema!==ASSET_SCHEMA) {
     throw Error('No compatible 3D bundle for this selection');
@@ -64,10 +64,38 @@ async function readSelection(selection, expected, signal, fetchFile=fetch) {
     }
     return [role,file];
   });
+  const total=descriptors.reduce((sum,[,file])=>sum+file.byteLength,0);
+  let received=0;
+  onTransfer?.(received,total);
   const loaded=await Promise.all(descriptors.map(async ([role,file])=>{
     const response=await fetchFile(file.url,{signal,redirect:'error'});
     if(!response.ok) throw Error(`Asset unavailable: ${role}`);
-    const bytes=await response.arrayBuffer();
+    let bytes;
+    if(onTransfer&&response.body?.getReader) {
+      const reader=response.body.getReader();
+      const output=new Uint8Array(file.byteLength);
+      let offset=0;
+      try {
+        for(;;) {
+          const {value,done}=await reader.read();
+          if(done) break;
+          if(offset+value.byteLength>output.byteLength) throw Error(`Asset length mismatch: ${role}`);
+          output.set(value,offset);
+          offset+=value.byteLength;
+          received+=value.byteLength;
+          onTransfer(received,total);
+        }
+        if(offset!==output.byteLength) throw Error(`Asset length mismatch: ${role}`);
+        bytes=output.buffer;
+      } catch(error) {
+        void reader.cancel().catch(()=>{});
+        throw error;
+      } finally {reader.releaseLock();}
+    } else {
+      bytes=await response.arrayBuffer();
+      received+=bytes.byteLength;
+      onTransfer?.(received,total);
+    }
     if(bytes.byteLength!==file.byteLength || await sha256(bytes)!==file.sha256) {
       throw Error(`Asset digest mismatch: ${role}`);
     }
