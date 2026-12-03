@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node deploy/prepare-frontend.cjs",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/plans/match",
+      "destination": "https://conf-pumps-freight-pos.trycloudflare.com/api/plans/match"
+    },
+    {
+      "source": "/api/houses/resolve",
+      "destination": "https://conf-pumps-freight-pos.trycloudflare.com/api/houses/resolve"
+    },
+    {
+      "source": "/api/house-assets/:hash/:file",
+      "destination": "https://conf-pumps-freight-pos.trycloudflare.com/api/house-assets/:hash/:file"
+    }
+  ]
+}
