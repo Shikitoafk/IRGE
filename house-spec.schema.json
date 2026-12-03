@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IRGE HouseSpec 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "unit", "levelCount", "conceptOnly", "source", "brief", "hash", "p", "nodes", "walls", "roof", "fixtures", "entry", "style", "provenance"],
+  "properties": {
+    "schema": { "const": "irge.house-spec/1" },
+    "unit": { "const": "m" },
+    "levelCount": { "const": 1 },
+    "conceptOnly": { "const": true },
+    "source": { "const": "irge-engine" },
+    "style": { "const": "warm-neutral" },
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["area", "bed", "bath", "utility"],
+      "properties": {
+        "area": { "type": "number", "minimum": 45, "maximum": 240 },
+        "bed": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "bath": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "utility": { "type": "boolean" }
+      }
+    },
+    "p": {
+      "type": "object",
+      "required": ["schema", "area", "width", "depth", "height", "lW", "xr", "rooms", "openings"],
+      "properties": {
+        "schema": { "const": "shanyraq.concept/1" },
+        "source": { "type": "string" },
+        "catalogueId": { "type": "string" },
+        "variant": { "type": "integer" },
+        "layout": { "const": "cross-hall" },
+        "area": { "type": "number" },
+        "width": { "$ref": "#/$defs/positive" }, "depth": { "$ref": "#/$defs/positive" },
+        "height": { "$ref": "#/$defs/positive" }, "lW": { "$ref": "#/$defs/positive" }, "xr": { "$ref": "#/$defs/positive" },
+        "rooms": {
+          "type": "array", "minItems": 5, "maxItems": 14,
+          "items": {
+            "type": "object",
+            "required": ["t", "n", "color", "x", "y", "w", "d", "area"],
+            "properties": {
+              "t": { "enum": ["living", "kitchen", "bed", "bath", "utility", "hall"] },
+              "n": { "type": "string" },
+              "color": { "$ref": "#/$defs/color" },
+              "x": { "type": "number" }, "y": { "type": "number" },
+              "w": { "$ref": "#/$defs/positive" }, "d": { "$ref": "#/$defs/positive" }, "area": { "$ref": "#/$defs/positive" }
+            }
+          }
+        },
+        "openings": {
+          "type": "array", "minItems": 5, "maxItems": 14,
+          "items": {
+            "type": "object",
+            "required": ["kind", "axis", "fixed", "from", "to", "height", "rooms"],
+            "properties": {
+              "kind": { "enum": ["entrance", "interior"] }, "axis": { "enum": ["x", "y"] },
+              "fixed": { "type": "number" }, "from": { "type": "number" }, "to": { "type": "number" },
+              "height": { "$ref": "#/$defs/positive" },
+              "rooms": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/index" } }
+            }
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "object", "required": ["start", "nodes", "links"],
+      "properties": {
+        "start": { "$ref": "#/$defs/index" },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "index", "name", "eye", "yaw", "pitch", "reachable", "neighbors"],
+            "properties": {
+              "id": { "type": "string" }, "name": { "type": "string" }, "index": { "$ref": "#/$defs/index" },
+              "eye": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+              "yaw": { "type": "number" }, "pitch": { "type": "number" }, "reachable": { "const": true },
+              "neighbors": {
+                "type": "array",
+                "items": {
+                  "type": "object", "required": ["i", "xy"],
+                  "properties": { "i": { "$ref": "#/$defs/index" }, "xy": { "$ref": "#/$defs/point" } }
+                }
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["a", "b", "xy"],
+            "properties": {
+              "a": { "$ref": "#/$defs/index" }, "b": { "$ref": "#/$defs/index" }, "xy": { "$ref": "#/$defs/point" }
+            }
+          }
+        }
+      }
+    },
+    "walls": { "$ref": "#/$defs/boxes", "minItems": 1 },
+    "roof": { "$ref": "#/$defs/boxes", "minItems": 1 },
+    "fixtures": { "$ref": "#/$defs/boxes" },
+    "entry": { "$ref": "#/$defs/boxes" },
+    "provenance": {
+      "type": "object", "required": ["customerData", "assets"],
+      "properties": {
+        "customerData": { "const": false },
+        "assets": { "const": ["oak-surface-cc0", "orchard-light-cc0", "irge-parametric-fixtures-v1"] }
+      }
+    }
+  },
+  "$defs": {
+    "positive": { "type": "number", "exclusiveMinimum": 0 },
+    "color": { "type": "string", "pattern": "^#[A-Fa-f0-9]{6}$" },
+    "index": { "type": "integer", "minimum": 0 },
+    "point": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+    "boxes": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "x", "y", "z", "w", "d", "h", "color"],
+        "properties": {
+          "name": { "type": "string" }, "color": { "$ref": "#/$defs/color" },
+          "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" },
+          "w": { "$ref": "#/$defs/positive" }, "d": { "$ref": "#/$defs/positive" }, "h": { "$ref": "#/$defs/positive" }
+        }
+      }
+    }
+  }
+}

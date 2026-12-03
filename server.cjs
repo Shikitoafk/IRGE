@@ -1,6 +1,7 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {DatabaseSync}=require('node:sqlite'),match=require('./match-cache.js'),seeds=require('./catalogue-engine.js'),hybrids=require('./hybrid-catalogue.js'),offer=require('./unique-offer.js');
+const house=require('./house-spec.cjs'),{createAssetStore,files:houseFiles}=require('./house-assets.cjs');
 function matchResponse(raw, archive, offers, resolve=offer.resolve){
  let brief, opts;
  try{
@@ -14,9 +15,40 @@ function matchResponse(raw, archive, offers, resolve=offer.resolve){
  try{return [200,resolve(brief,opts)];}
  catch{return [503,{error:'Plan service temporarily unavailable'}];}
 }
+function houseResponse(raw, offers, store){
+ let offerKey,planId;
+ try{
+  ({offerKey,planId}=JSON.parse(raw));
+  if(typeof offerKey!=='string'||!offerKey||offerKey.length>512||
+     typeof planId!=='string'||!planId||planId.length>200)throw TypeError('Invalid selection');
+ }catch{return [422,{error:'Invalid house selection'}];}
+ const row=offers.get(offerKey)?.rows?.find(r=>r.id===planId);
+ if(!row)return [404,{error:'Plan not found in this offer'}];
+ const houseSpec=house.fromPlan(row.plan);
+ const selection={planId,geometryHash:houseSpec.hash,geometryVersion:house.geometryVersion,houseSpec};
+ const asset=store.resolve(houseSpec);
+ if(asset)return [200,{status:'asset',...selection,asset}];
+ const profile=house.factoryProfile(houseSpec);
+ return profile
+  ? [200,{status:'generation_required',...selection,generationRequest:{profile,geometryHash:houseSpec.hash}}]
+  : [200,{status:'generation_unsupported',...selection,reason:'unsupported_factory_layout'}];
+}
+
+async function postJSON(req,res,json,respond){
+ if(req.method!=='POST'){json(res,405,{error:'POST only'});return;}
+ if(!String(req.headers['content-type']||'').startsWith('application/json')){json(res,415,{error:'Use application/json'});return;}
+ let size=0;const chunks=[];
+ try{
+  for await(const chunk of req){size+=chunk.length;if(size<=4096)chunks.push(chunk);}
+  if(size>4096){json(res,413,{error:'Request too large'});return;}
+  json(res,...respond(Buffer.concat(chunks).toString('utf8')));
+ }catch{if(!res.destroyed&&!res.headersSent)json(res,503,{error:'Plan service temporarily unavailable'});}
+}
+
 const assets=new Set(['index.html','app.js','assistant.js','brief.js','engine.js','engineer-pack.js','onboarding.js','onboarding.css','tour.js','panorama-plan.js','panorama-assets.js','panorama-view.js','tour-route.js','fixtures.js','site-photo.js','catalogue-ui.js','budget.js','budget-ui.js','shanyraq-display.woff','irge-flow-tour.mp4','irge-flow-tour.webp','irge-render-120-example.webp']);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff':'font/woff','.mp4':'video/mp4','.webp':'image/webp'};
-function createServer(filename=path.join(__dirname,'irge-cache.sqlite')){
+function createServer(filename=path.join(__dirname,'irge-cache.sqlite'),{houseAssetsDir=process.env.IRGE_HOUSE_ASSETS_DIR}={}){
+ const houseAssets=createAssetStore(houseAssetsDir);
  const db=new DatabaseSync(filename);
  db.exec(`CREATE TABLE IF NOT EXISTS plan_groups (
   intent TEXT PRIMARY KEY, area REAL NOT NULL, bed INTEGER NOT NULL, bath INTEGER NOT NULL, utility INTEGER NOT NULL, plans TEXT NOT NULL
@@ -41,7 +73,13 @@ function createServer(filename=path.join(__dirname,'irge-cache.sqlite')){
  const archive={
   get(key){const r=getGroup.get(key);return r?JSON.parse(r.plans):[];},
   nearby(i){const b=i.brief;return findGroups.all(b.bed,b.bath,Number(b.utility),b.area-i.tolerance,b.area+i.tolerance,b.area).map(r=>[r.intent,JSON.parse(r.plans)]);},
-  catalogue(i){const b=i.brief,cap=i.allowRotation?Math.max(i.maxWidth,i.maxDepth):null;return findSeeds.all(b.bed,b.bath,Number(b.utility),b.area-i.tolerance,b.area+i.tolerance,cap??i.maxWidth,cap??i.maxDepth,b.area).filter(r=>!(b.bath>1&&r.id.startsWith('irge-p1-'))).map(r=>({id:r.id,source:r.source,plan:JSON.parse(r.geometry)}));},
+  catalogue(i){
+   const b=i.brief,cap=i.allowRotation?Math.max(i.maxWidth,i.maxDepth):null;
+   const initial=findSeeds.all(b.bed,b.bath,Number(b.utility),b.area-i.tolerance,b.area+i.tolerance,cap??i.maxWidth,cap??i.maxDepth,b.area)
+    .filter(r=>!(b.bath>1&&r.id.startsWith('irge-p1-')))
+    .map(r=>({id:r.id,source:r.source,plan:JSON.parse(r.geometry)}));
+   return [...houseAssets.catalogue(i),...initial];
+  },
   put(i,plans){
    const b=i.brief;db.exec('BEGIN');
    try{
@@ -70,14 +108,20 @@ function createServer(filename=path.join(__dirname,'irge-cache.sqlite')){
  const server=http.createServer(async(req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
   if(pathname==='/api/plans/match'){
-   if(req.method!=='POST'){json(res,405,{error:'POST only'});return;}
-   if(!String(req.headers['content-type']||'').startsWith('application/json')){json(res,415,{error:'Use application/json'});return;}
-   let size=0,tooLarge=false;const chunks=[];
-   try{
-    for await(const chunk of req){size+=chunk.length;if(size>4096){tooLarge=true;continue;}chunks.push(chunk);}
-    if(tooLarge){json(res,413,{error:'Request too large'});return;}
-    json(res,...matchResponse(Buffer.concat(chunks).toString('utf8'),archive,offers));
-   }catch{if(!res.destroyed&&!res.headersSent)json(res,503,{error:'Plan service temporarily unavailable'});}return;
+   await postJSON(req,res,json,raw=>matchResponse(raw,archive,offers));return;
+  }
+  if(pathname==='/api/houses/resolve'){
+   await postJSON(req,res,json,raw=>houseResponse(raw,offers,houseAssets));return;
+  }
+  const download=/^\/api\/house-assets\/([a-f0-9]{64})\/([^/]+)$/.exec(pathname);
+  if(download&&Object.hasOwn(houseFiles,download[2])){
+   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{allow:'GET, HEAD'}).end();return;}
+   const [,hash,name]=download;
+   const asset=houseAssets.find(hash)?.assets[name];
+   if(!asset){res.writeHead(404).end();return;}
+   res.writeHead(200,{'content-type':houseFiles[name],'content-length':asset.bytes.length,
+    'cache-control':'no-store','x-content-type-options':'nosniff'});
+   res.end(req.method==='HEAD'?undefined:asset.bytes);return;
   }
   const file=pathname==='/'?'index.html':pathname.slice(1);
   if(!['GET','HEAD'].includes(req.method)||!assets.has(file)){res.writeHead(404).end();return;}

@@ -1,0 +1,26 @@
+{
+  "118": {
+    "hash": "1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
+    "files": {
+      "baked.glb": "9be9da359addbcb00be039f510f03167446b589f151b7bcdfaa0b51a0f7bbfe7",
+      "roof.glb": "c3258ab1043a7622b6581c4f56154d1ffd97b791768cb2d3f8552b8169530c38",
+      "illumination.png": "1f8300a2c61f641a2a763070924a5f844220c26b7901fe4c5bf30633b1477fde"
+    }
+  },
+  "96": {
+    "hash": "a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b",
+    "files": {
+      "baked.glb": "e517efdd340c9ba8866b7878526498f0590ca001603f56d066a018443d26ae4f",
+      "roof.glb": "319c8e163a04c9b7720c8addebe6761813892aa324b97d060383aa1fc2f6e129",
+      "illumination.png": "0fbea52b4cfd4e74c3102ce45224ff7a164622d574185030c43e972fa5289130"
+    }
+  },
+  "160": {
+    "hash": "f37d6196a4b629cdfe67f1b57b6822eb08743b3f0767465144fb0e75745f95a5",
+    "files": {
+      "baked.glb": "cb7253e9865ca7323cbd5f07d8a1ae4af067a003f485131cbc8394a4042f750c",
+      "roof.glb": "e5ccdb8ee63f9a03c7dbc0bdcb6144b4918f029aaa74319bcae1379a7f68d29c",
+      "illumination.png": "1042c3095687e6be3c1d49cc9ec7cfa53941d92de955dc691cc6fdab75849a40"
+    }
+  }
+}
