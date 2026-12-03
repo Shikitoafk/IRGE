@@ -38,7 +38,7 @@ function renderAlternatives(){
   b.hidden=!p;if(!p)continue;
   const name=b.querySelector('strong');if(name)name.textContent=variantName(i);
   const beds=p.rooms.filter(r=>r.t==='bed');
-  b.querySelector('.mini-plan').innerHTML=planThumbnail(p,maxW,maxD);
+  b.querySelector('.mini-plan').innerHTML=planThumbnail(p,maxW,maxD,122,94);
   b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
@@ -158,19 +158,36 @@ function planFurniture(r,x,y,w,d){
  return '<g aria-hidden="true" transform="translate('+fn(x+w/2-21*k)+' '+fn(y+d*.12)+') scale('+fn(k)+')" fill="none" stroke="#2f2c24" stroke-width="1" opacity=".34">'+icon+'</g>';
 }
 function svg(p,hero=false,screen=false){
- const M=hero?44:55,S=Math.min(46,650/Math.max(p.width,p.depth)),w=p.width*S,d=p.depth*S;
+ const M=screen?39:hero?44:55,S=Math.min(46,650/Math.max(p.width,p.depth)),w=p.width*S,d=p.depth*S;
  const X=x=>fn(M+x*S),Y=y=>fn(M+y*S);
- let t='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+fn(w+2*M)+' '+fn(d+2*M+(hero?0:24))+'" role="img" aria-label="2D концепция дома">';
+ let t='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+fn(w+2*M)+' '+fn(d+2*M+(hero?0:screen?12:24))+'" role="img" aria-label="2D концепция дома">';
  if(!hero&&!screen)t+='<rect width="100%" height="100%" fill="#f7f8f4"/>';
  t+='<g font-family="Arial, sans-serif" fill="#172e29" text-anchor="middle">';
  if(!hero&&!screen)t+='<text x="'+X(p.width/2)+'" y="26" font-size="15" font-weight="700">'+(screen?'': 'IRGE · ')+fmt(p.width)+' × '+fmt(p.depth)+' м</text>';
  for(const r of p.rooms){
   t+='<rect x="'+X(r.x)+'" y="'+Y(r.y)+'" width="'+fn(r.w*S)+'" height="'+fn(r.d*S)+'" fill="'+r.color+'" stroke="'+((hero||screen)?'#33372e':'#6c6357')+'" stroke-width="'+((hero||screen)?'3':'2')+'"/>';
   t+=planFurniture(r,+X(r.x),+Y(r.y),r.w*S,r.d*S);
-  const x=X(r.x+r.w/2),y=Y(r.y+r.d*(r.w*S>=90&&r.d*S>=65?.70:.5)),tiny=r.d*S<45,label=r.t==='hall'?'Холл':r.n, size=Math.max(9,Math.min(15,r.w*S/(label.length*.57+1)));
-  if(r.t==='hall'&&p.layout==='cross-hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" font-size="'+(r.w>3?12:9)+'"'+(r.w<=3?' transform="rotate(-90 '+x+' '+cy+')"':'')+' font-weight="700">'+r.n+' · '+fmt(r.area)+' м²</text>';}
-  else if(r.t==='hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" transform="rotate(-90 '+x+' '+cy+')" font-size="13" font-weight="700">Коридор · '+fmt(r.area)+' м²</text>';}
-  else{t+='<text x="'+x+'" y="'+fn(Number(y)-(tiny?0:3))+'" font-size="'+size+'" font-weight="700">'+r.n+'</text>';if(!tiny)t+='<text x="'+x+'" y="'+fn(Number(y)+14)+'" font-size="11">'+fmt(r.area)+' м²'+(hero?'':' · '+fmt(r.w)+' × '+fmt(r.d)+' м')+'</text>';}
+  const x=X(r.x+r.w/2),y=Y(r.y+r.d*(r.w*S>=90&&r.d*S>=65?.70:.5)),tiny=r.d*S<45;
+  if(r.t==='hall'&&p.layout==='cross-hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" font-size="'+(r.w>3?screen?16:12:screen?12:9)+'"'+(r.w<=3?' transform="rotate(-90 '+x+' '+cy+')"':'')+' font-weight="700">'+r.n+' · '+fmt(r.area)+' м²</text>';}
+  else if(r.t==='hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" transform="rotate(-90 '+x+' '+cy+')" font-size="'+(screen?15:13)+'" font-weight="700">Коридор · '+fmt(r.area)+' м²</text>';}
+  else if(screen){
+   const lines=r.t==='bath'&&r.w*S<125?r.n.split(' '):[r.n];
+   const longest=Math.max(...lines.map(line=>line.length));
+   const size=Math.max(9,Math.min(18,(r.w*S-8)/(longest*.58+1)));
+   const height=r.d*S,labelY=Number(Y(r.y+r.d*(r.w*S>=90&&height>=95?.65:.48)));
+   const firstY=labelY-(lines.length-1)*size/2-(tiny?0:6);
+   t+=lines.map((line,i)=>'<text x="'+x+'" y="'+fn(firstY+i*size)+'" font-size="'+fn(size)+'" font-weight="700">'+line+'</text>').join('');
+   if(!tiny){
+    const area=fmt(r.area)+' м²',measure=fmt(r.w)+' × '+fmt(r.d)+' м';
+    const separate=height>=78;
+    const detailY=firstY+(lines.length-1)*size+15;
+    const caption=separate?area:area+' · '+measure;
+    const captionSize=Math.max(8,Math.min(14,(r.w*S-8)/(caption.length*.56)));
+    t+='<text x="'+x+'" y="'+fn(detailY)+'" font-size="'+fn(captionSize)+'">'+caption+'</text>';
+    if(separate)t+='<text x="'+x+'" y="'+fn(detailY+15)+'" font-size="12" fill="#4d6156">'+measure+'</text>';
+   }
+  }
+  else{const size=Math.max(9,Math.min(15,r.w*S/(r.n.length*.57+1)));t+='<text x="'+x+'" y="'+fn(Number(y)-(tiny?0:3))+'" font-size="'+size+'" font-weight="700">'+r.n+'</text>';if(!tiny)t+='<text x="'+x+'" y="'+fn(Number(y)+14)+'" font-size="11">'+fmt(r.area)+' м²'+(hero?'':' · '+fmt(r.w)+' × '+fmt(r.d)+' м')+'</text>';}
  }
  for(const op of p.openings){
   const path=op.axis==='x'?'M'+X(op.from)+' '+Y(op.fixed)+'H'+X(op.to):'M'+X(op.fixed)+' '+Y(op.from)+'V'+Y(op.to);
@@ -311,7 +328,8 @@ function setupResultViews(){
  if(!/^https?:$/.test(location.protocol)||new URLSearchParams(location.search).get('pitch')==='1')return;
  const stage=canvas.parentElement,shell=$('resultViewer'),header=$('explorerHeader'),surface=$('explorerSurface');
  const controls={plan:$('to2d'),exterior:$('to3d'),dollhouse:$('toDollhouse'),walk:$('toWalk'),fly:$('toFlight')};
- const full=$('fullScene'),close=$('closeScene'),planSurface=$('plan'),planTools=$('planTools');
+ const full=$('fullScene'),close=$('closeScene'),planSurface=$('plan'),planTools=$('planTools'),planScale=$('planScale');
+ const maxPlanZoom=2.5;
  let planZoom=1;
  function zoomPlan(next){
   const factor=next/planZoom;
@@ -319,12 +337,16 @@ function setupResultViews(){
   const y=(planSurface.scrollTop+planSurface.clientHeight/2)*factor-planSurface.clientHeight/2;
   planZoom=next;
   planSurface.style.setProperty('--plan-zoom',String(planZoom));
-  planSurface.scrollLeft=x;planSurface.scrollTop=y;
+  planSurface.dataset.zoomed=String(next>1);
+  if(next>1)planSurface.tabIndex=0;
+  else planSurface.removeAttribute('tabindex');
+  planSurface.scrollLeft=next>1?x:0;planSurface.scrollTop=next>1?y:0;
+  planScale.textContent=Math.round(next*100)+'%';
   $('planZoomOut').disabled=planZoom<=1;
-  $('planZoomIn').disabled=planZoom>=2;
+  $('planZoomIn').disabled=planZoom>=maxPlanZoom;
  }
  $('planZoomOut').onclick=()=>zoomPlan(Math.max(1,planZoom-.25));
- $('planZoomIn').onclick=()=>zoomPlan(Math.min(2,planZoom+.25));
+ $('planZoomIn').onclick=()=>zoomPlan(Math.min(maxPlanZoom,planZoom+.25));
  const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen'),entry=$('workspaceExplore');
  const technicalStates=new Set(['technical','pending','unsupported','missing','error','failed']);
  const coarse=window.matchMedia('(pointer: coarse)').matches;
@@ -384,7 +406,7 @@ function setupResultViews(){
   controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
   entry.setAttribute('aria-label',canExplore?'Открыть интерактивную 3D-модель':state==='checking'?'Открыть 3D':'Открыть техническую 3D-модель');
   if(plan)$('exploreTitle').textContent='Дом '+fmt(plan.area)+' м²';
-  planTools.hidden=!inExplorer||selectedView!=='plan';
+  planTools.hidden=selectedView!=='plan'||(!inExplorer&&!document.documentElement.dataset.workspaceTools);
   $('planZoomOut').disabled=planZoom<=1;
   const busy=state==='loading'||state==='checking';
   shell.dataset.assetState=state;
@@ -517,6 +539,7 @@ function setupResultViews(){
   const key=document.documentElement.dataset.planServer==='enabled'?matchOfferKey:null;
   const id=key?matchRows[selected]?.id:null;
   if(next&&(next!==plan||key!==offerKey||id!==planId)){
+   if(next!==plan)zoomPlan(1);
    plan=next;offerKey=key;planId=id;view='exterior';
    setRoof(true);elevation=.67;
    if(!canvas.hidden)draw(next);
