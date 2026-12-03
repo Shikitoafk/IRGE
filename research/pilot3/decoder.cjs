@@ -131,11 +131,11 @@ function doorRepair(intent, draft, raw, run, max = repairLimit) {
   return { result: raw, draft, probes, edits: [] };
 }
 
-function searchFor(intent, diagnostics) {
+function searchFor(intent, diagnostics, assessDraft) {
   const memo = new Map();
   const account = draft => {
     diagnostics.witnessChecks++;
-    return assess(intent, draft);
+    return assessDraft(draft);
   };
   function certificate(family, prefix) {
     const key = family + ':' + prefix.join(',');
@@ -177,10 +177,10 @@ function searchFor(intent, diagnostics) {
   return certificate;
 }
 
-function createDecoder(intent, checkpoint) {
+function createDecoder(intent, checkpoint, { assessDraft = draft => assess(intent, draft) } = {}) {
   if (checkpoint?.schema !== M.schema) throw new RangeError('Unsupported generator checkpoint');
   const diagnostics = { witnessChecks: 0, maskedTokens: 0, numericChecks: 0, numericFallbacks: 0, unavailable: 0 };
-  const proof = searchFor(intent, diagnostics);
+  const proof = searchFor(intent, diagnostics, assessDraft);
   function decode(rng) {
     let chosen;
     try {
@@ -202,7 +202,7 @@ function createDecoder(intent, checkpoint) {
           available.splice(available.indexOf(proposed.index), 1);
           const next = { ...chosen.draft, values: { ...chosen.draft.values, [key]: proposed.value } };
           diagnostics.numericChecks++;
-          const result = assess(intent, next);
+          const result = assessDraft(next);
           if (result.clear) {
             chosen = { draft: next, result };
             return proposed;

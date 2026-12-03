@@ -1,0 +1,5 @@
+/.factory/
+/.profile-snippet
+/*.cpuprofile
+/results/*
+!/results/cpu-001/

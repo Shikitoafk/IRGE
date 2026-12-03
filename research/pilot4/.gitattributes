@@ -1,0 +1,5 @@
+results/**/*.gz binary linguist-generated=true
+results/**/*.html -diff linguist-generated=true
+results/**/house-spec.json text eol=lf -diff linguist-generated=true
+results/**/experimental-topologies.json -diff linguist-generated=true
+results/**/bedroom-example.json -diff linguist-generated=true

@@ -1,0 +1,379 @@
+{
+  "priorFailureCauses": {
+    "viewpoint-in-fixture-envelope": 44,
+    "portal-anchoring-or-grid": 4,
+    "grid-resolution-sensitive": 7
+  },
+  "priorCases": 55,
+  "priorNewReachableViewpoints": 55,
+  "normalizedBriefs": 30,
+  "layoutNoveltyGate": "18 cm against Pilot 2 corpus and Pilot 3 shortlist",
+  "rawEquivalentValidDraws": 600,
+  "novelDraws": 600,
+  "methods": {
+    "first": {
+      "plans": 125,
+      "briefsWithFive": 25,
+      "distinctOrdersPerBrief": 3.6333333333333333,
+      "crossHall": 5,
+      "meanScore": 80.55825579289446,
+      "rooms": 1030,
+      "legacyRoutes": 994,
+      "originalViewRoutes": 1001,
+      "allPortalRoutes": 1030,
+      "proportionsFlagged": 191,
+      "bedroomDoorSeparationM": 6.038115422638677,
+      "livingKitchenDoorDistanceM": 3.2698364756168448,
+      "circulationFraction": 0.14602262343826158,
+      "guestBathEntryDistanceM": 1.8730816130967471,
+      "nearestBedFamilyBathDistanceM": 2.030345077741697
+    },
+    "better": {
+      "plans": 125,
+      "briefsWithFive": 25,
+      "distinctOrdersPerBrief": 4.166666666666667,
+      "crossHall": 6,
+      "meanScore": 85.27870095215606,
+      "rooms": 1031,
+      "legacyRoutes": 1018,
+      "originalViewRoutes": 1028,
+      "allPortalRoutes": 1031,
+      "proportionsFlagged": 41,
+      "bedroomDoorSeparationM": 6.924604639503557,
+      "livingKitchenDoorDistanceM": 2.822238730793751,
+      "circulationFraction": 0.15011237585255527,
+      "guestBathEntryDistanceM": 2.0011826458339437,
+      "nearestBedFamilyBathDistanceM": 2.0639178240513205
+    },
+    "ruleFirst": {
+      "plans": 150,
+      "briefsWithFive": 30,
+      "distinctOrdersPerBrief": 4.566666666666666,
+      "crossHall": 6,
+      "meanScore": 81.86180068180452,
+      "rooms": 1281,
+      "legacyRoutes": 1213,
+      "originalViewRoutes": 1223,
+      "allPortalRoutes": 1281,
+      "proportionsFlagged": 155,
+      "bedroomDoorSeparationM": 6.450348336748396,
+      "livingKitchenDoorDistanceM": 3.3280193426849345,
+      "circulationFraction": 0.14498858581056223,
+      "guestBathEntryDistanceM": 1.3094296388027888,
+      "nearestBedFamilyBathDistanceM": 2.0744547989891444
+    },
+    "rules": {
+      "plans": 150,
+      "briefsWithFive": 30,
+      "distinctOrdersPerBrief": 4.933333333333334,
+      "crossHall": 2,
+      "meanScore": 85.42863174322625,
+      "rooms": 1277,
+      "legacyRoutes": 1222,
+      "originalViewRoutes": 1246,
+      "allPortalRoutes": 1277,
+      "proportionsFlagged": 25,
+      "bedroomDoorSeparationM": 6.886539932711522,
+      "livingKitchenDoorDistanceM": 2.6402762516717577,
+      "circulationFraction": 0.14616764997100154,
+      "guestBathEntryDistanceM": 1.2116596689085757,
+      "nearestBedFamilyBathDistanceM": 2.0282578330455605
+    }
+  },
+  "efficiency": {
+    "baseP90": 370.1421,
+    "fastP90": 251.8193000000001,
+    "sameOutputs": true,
+    "peakRssMiB": 137.41015625,
+    "samples": [
+      {
+        "baseMs": 370.1421,
+        "fastMs": 251.8193000000001,
+        "witnessChecks": 2350,
+        "maskedTokens": 136,
+        "numericChecks": 458,
+        "numericFallbacks": 11,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 326.2069999999994,
+        "fastMs": 269.83190000000013,
+        "witnessChecks": 3500,
+        "maskedTokens": 367,
+        "numericChecks": 445,
+        "numericFallbacks": 5,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 394.9232999999995,
+        "fastMs": 367.41610000000037,
+        "witnessChecks": 2273,
+        "maskedTokens": 145,
+        "numericChecks": 436,
+        "numericFallbacks": 3,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 218.28560000000016,
+        "fastMs": 136.84849999999915,
+        "witnessChecks": 2127,
+        "maskedTokens": 143,
+        "numericChecks": 450,
+        "numericFallbacks": 10,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 268.1979000000001,
+        "fastMs": 150.08339999999953,
+        "witnessChecks": 3057,
+        "maskedTokens": 108,
+        "numericChecks": 438,
+        "numericFallbacks": 3,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 190.14849999999933,
+        "fastMs": 140.65120000000024,
+        "witnessChecks": 2981,
+        "maskedTokens": 178,
+        "numericChecks": 439,
+        "numericFallbacks": 1,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 188.46249999999964,
+        "fastMs": 101.9998999999998,
+        "witnessChecks": 1450,
+        "maskedTokens": 164,
+        "numericChecks": 441,
+        "numericFallbacks": 4,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 206.22569999999905,
+        "fastMs": 88.63370000000032,
+        "witnessChecks": 1192,
+        "maskedTokens": 127,
+        "numericChecks": 445,
+        "numericFallbacks": 2,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 215.86470000000008,
+        "fastMs": 156.6740000000009,
+        "witnessChecks": 2646,
+        "maskedTokens": 186,
+        "numericChecks": 440,
+        "numericFallbacks": 2,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 204.78709999999955,
+        "fastMs": 116.61620000000039,
+        "witnessChecks": 1420,
+        "maskedTokens": 67,
+        "numericChecks": 448,
+        "numericFallbacks": 1,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 358.4994999999999,
+        "fastMs": 177.82060000000092,
+        "witnessChecks": 3500,
+        "maskedTokens": 242,
+        "numericChecks": 488,
+        "numericFallbacks": 4,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 284.65359999999964,
+        "fastMs": 157.39819999999963,
+        "witnessChecks": 3500,
+        "maskedTokens": 237,
+        "numericChecks": 488,
+        "numericFallbacks": 5,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 491.91799999999967,
+        "fastMs": 224.89199999999983,
+        "witnessChecks": 3500,
+        "maskedTokens": 193,
+        "numericChecks": 503,
+        "numericFallbacks": 6,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 411.9841000000015,
+        "fastMs": 284.0488999999998,
+        "witnessChecks": 3500,
+        "maskedTokens": 230,
+        "numericChecks": 488,
+        "numericFallbacks": 5,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 263.4187000000002,
+        "fastMs": 148.2458000000006,
+        "witnessChecks": 3500,
+        "maskedTokens": 111,
+        "numericChecks": 496,
+        "numericFallbacks": 2,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 145.48760000000038,
+        "fastMs": 105.48400000000038,
+        "witnessChecks": 3500,
+        "maskedTokens": 0,
+        "numericChecks": 0,
+        "numericFallbacks": 0,
+        "unavailable": 24
+      },
+      {
+        "baseMs": 168.07909999999902,
+        "fastMs": 94.0658999999996,
+        "witnessChecks": 3500,
+        "maskedTokens": 0,
+        "numericChecks": 0,
+        "numericFallbacks": 0,
+        "unavailable": 24
+      },
+      {
+        "baseMs": 182.0059999999994,
+        "fastMs": 138.2391000000007,
+        "witnessChecks": 3500,
+        "maskedTokens": 0,
+        "numericChecks": 0,
+        "numericFallbacks": 0,
+        "unavailable": 24
+      },
+      {
+        "baseMs": 160.97639999999956,
+        "fastMs": 104.54609999999957,
+        "witnessChecks": 3500,
+        "maskedTokens": 0,
+        "numericChecks": 0,
+        "numericFallbacks": 0,
+        "unavailable": 24
+      },
+      {
+        "baseMs": 168.41750000000138,
+        "fastMs": 94.68589999999858,
+        "witnessChecks": 3500,
+        "maskedTokens": 0,
+        "numericChecks": 0,
+        "numericFallbacks": 0,
+        "unavailable": 24
+      },
+      {
+        "baseMs": 205.47850000000108,
+        "fastMs": 79.76270000000295,
+        "witnessChecks": 235,
+        "maskedTokens": 52,
+        "numericChecks": 528,
+        "numericFallbacks": 0,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 247.29130000000077,
+        "fastMs": 88.50690000000031,
+        "witnessChecks": 205,
+        "maskedTokens": 50,
+        "numericChecks": 531,
+        "numericFallbacks": 0,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 202.03020000000106,
+        "fastMs": 70.27450000000317,
+        "witnessChecks": 223,
+        "maskedTokens": 50,
+        "numericChecks": 529,
+        "numericFallbacks": 0,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 204.77289999999994,
+        "fastMs": 67.77829999999813,
+        "witnessChecks": 209,
+        "maskedTokens": 50,
+        "numericChecks": 530,
+        "numericFallbacks": 0,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 167.67139999999927,
+        "fastMs": 52.84319999999934,
+        "witnessChecks": 233,
+        "maskedTokens": 0,
+        "numericChecks": 528,
+        "numericFallbacks": 0,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 108.78789999999935,
+        "fastMs": 39.09060000000318,
+        "witnessChecks": 330,
+        "maskedTokens": 94,
+        "numericChecks": 373,
+        "numericFallbacks": 16,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 90.10629999999946,
+        "fastMs": 39.805599999999686,
+        "witnessChecks": 370,
+        "maskedTokens": 95,
+        "numericChecks": 361,
+        "numericFallbacks": 19,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 106.35919999999896,
+        "fastMs": 48.20690000000104,
+        "witnessChecks": 326,
+        "maskedTokens": 95,
+        "numericChecks": 354,
+        "numericFallbacks": 11,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 62.9275000000016,
+        "fastMs": 55.25240000000122,
+        "witnessChecks": 319,
+        "maskedTokens": 91,
+        "numericChecks": 361,
+        "numericFallbacks": 9,
+        "unavailable": 0
+      },
+      {
+        "baseMs": 70.16529999999693,
+        "fastMs": 28.567599999998492,
+        "witnessChecks": 345,
+        "maskedTokens": 108,
+        "numericChecks": 349,
+        "numericFallbacks": 9,
+        "unavailable": 0
+      }
+    ]
+  },
+  "interior": {
+    "trainRooms": 38,
+    "testRooms": 25,
+    "exactBudget": 10,
+    "noFit": 0,
+    "deterministic": {
+      "usable": 25,
+      "meanScore": 0.9815999999999999,
+      "chosen": 25
+    },
+    "learned": {
+      "usable": 25,
+      "meanScore": 0.9815999999999999,
+      "chosen": 25
+    },
+    "meanMs": 7.787720000000263
+  },
+  "milliseconds": 20336.4367
+}

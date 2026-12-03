@@ -53,18 +53,18 @@ function fixtureMetrics(spec) {
   return { obstacles, fixtureCollisions, doorConflicts };
 }
 
-function reachRoom(spec, roomIndex, obstacles) {
+function reachRoom(spec, roomIndex, obstacles, pitch = .13) {
   const r = spec.p.rooms[roomIndex];
   const walls = rect(r);
   const fittings = obstacles.filter(o => overlap(o.bounds, walls)).map(x => x.bounds);
   const portals = spec.p.openings.filter(o => o.rooms.includes(roomIndex));
   const eye = spec.nodes.nodes[roomIndex].eye;
   // 0.50 m square envelope; .08 m wall allowance covers inner/outer faces.
-  const radius = .25, pitch = .13, inset = radius + .08;
+  const radius = .25, inset = radius + .08;
   const cols = Math.floor((r.w - 2 * inset) / pitch) + 1, rows = Math.floor((r.d - 2 * inset) / pitch) + 1;
   if (cols < 1 || rows < 1) return false;
   const cells = new Uint8Array(cols * rows);
-  const queue = new Uint16Array(cells.length);
+  const queue = cells.length <= 65536 ? new Uint16Array(cells.length) : new Uint32Array(cells.length);
   let tail = 0;
   const visit = k => {
     if (cells[k]) return;
@@ -261,4 +261,4 @@ function benchmark(dataset, checkpoint) {
   return { summary, details, exampleCandidates };
 }
 
-module.exports = { budget, shortlistSize, fixtureMetrics, sceneMetrics, sample, benchmark };
+module.exports = { budget, shortlistSize, fixtureMetrics, reachRoom, sceneMetrics, sample, benchmark };

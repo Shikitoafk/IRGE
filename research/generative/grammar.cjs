@@ -175,12 +175,17 @@ function trace(intent, plan, push) {
 
 // Project metric spans onto a bounded simplex. Order and targets come from
 // the sampled actions. The projection supplies the shared metric boundaries.
-function allocate(total, targets, minimum) {
+function allocate(total, targets, minimum, fast = false) {
   if (sum(minimum) > total + EPS) return null;
   let lower = -total, upper = total;
   for (let i = 0; i < 42; i++) {
     const shift = (lower + upper) / 2;
-    const test = sum(targets.map((x, j) => Math.max(minimum[j], x + shift)));
+    let test = 0;
+    if (fast) {
+      for (let j = 0; j < targets.length; j++) test += Math.max(minimum[j], targets[j] + shift);
+    } else {
+      test = sum(targets.map((x, j) => Math.max(minimum[j], x + shift)));
+    }
     if (test < total) lower = shift;
     else upper = shift;
   }
@@ -190,7 +195,7 @@ function allocate(total, targets, minimum) {
   return values;
 }
 
-function fit(intent, draft, cap) {
+function fit(intent, draft, cap, fast) {
   const A = intent.brief.area;
   const { bands, values: v } = draft;
   const cross = draft.family === 'cross';
@@ -231,7 +236,7 @@ function fit(intent, draft, cap) {
   };
   const entry = i => gate('entrance', { axis: 'x', fixed: 0, from: lW, to: xr }, .96, v.entrance, [i]);
   const bandSpans = (key, span, f) =>
-    allocate(span, bands[key].map((_, i) => v[`span:${key}:${i}`] * span), bands[key].map(f));
+    allocate(span, bands[key].map((_, i) => v[`span:${key}:${i}`] * span), bands[key].map(f), fast);
 
   if (cross) {
     const front = clamp(v.front * (D - spine), frontMin, D - spine - rearMin);
@@ -274,11 +279,11 @@ function fit(intent, draft, cap) {
   return { p, widthCorrectionMeters: Math.abs(W - proposedW), correctedSplitMeters: Math.abs(lW - v.split * available) };
 }
 
-function compilePlan(intent, draft) {
+function compilePlan(intent, draft, { materialize = true } = {}) {
   const orientations = intent.allowRotation ? [false, true] : [false];
   let rejection = 'metric-fit';
   for (const rotation of orientations) {
-    const result = fit(intent, draft, Match.bounds(intent, rotation));
+    const result = fit(intent, draft, Match.bounds(intent, rotation), !materialize);
     if (!result) continue;
     if (!Engine.bathZoning(result.p).ok) {
       rejection = 'bath-zoning';
@@ -289,7 +294,7 @@ function compilePlan(intent, draft) {
       rejection = 'geometry-or-requirements';
       continue;
     }
-    return { ...result, p, spec: House.fromPlan(p), rotation };
+    return { ...result, p, ...(materialize && { spec: House.fromPlan(p) }), rotation };
   }
   return { rejection };
 }

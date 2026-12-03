@@ -1,0 +1,364 @@
+{
+  "freshBriefs": 30,
+  "comparableBriefs": 25,
+  "qualitySelectedLearnedMean": 85.27870095215606,
+  "qualitySelectedProceduralMean": 85.10213993840243,
+  "proceduralFallbackBriefs": 5,
+  "fullOffersWithFallback": 30,
+  "cases": [
+    {
+      "brief": {
+        "area": 106.37,
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "width": 8.95,
+        "depth": 12.68
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 109,
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "width": 9.27,
+        "depth": 12.56
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 111.63,
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "width": 12.44,
+        "depth": 9.59,
+        "allowRotation": true
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 114.26,
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "width": 9.91,
+        "depth": 12.33
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 116.89,
+        "bed": 2,
+        "bath": 2,
+        "utility": true
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 126.37,
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "width": 9.7,
+        "depth": 13.83
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 129,
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "width": 10.02,
+        "depth": 13.67
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 131.63,
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "width": 13.53,
+        "depth": 10.34,
+        "allowRotation": true
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 134.26,
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "width": 10.66,
+        "depth": 13.39
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 136.89,
+        "bed": 3,
+        "bath": 2,
+        "utility": false
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 158.37,
+        "bed": 4,
+        "bath": 2,
+        "utility": false,
+        "width": 12.1,
+        "depth": 13.89
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 161,
+        "bed": 4,
+        "bath": 2,
+        "utility": false,
+        "width": 12.42,
+        "depth": 13.76
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 163.63,
+        "bed": 4,
+        "bath": 2,
+        "utility": false,
+        "width": 13.64,
+        "depth": 12.74,
+        "allowRotation": true
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 166.26,
+        "bed": 4,
+        "bath": 2,
+        "utility": false,
+        "width": 13.06,
+        "depth": 13.53
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 168.89,
+        "bed": 4,
+        "bath": 2,
+        "utility": false
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 147.37,
+        "bed": 3,
+        "bath": 3,
+        "utility": true,
+        "width": 10.4,
+        "depth": 14.97
+      },
+      "n": 5,
+      "source": "quality-selected-procedural-fallback"
+    },
+    {
+      "brief": {
+        "area": 150,
+        "bed": 3,
+        "bath": 3,
+        "utility": true,
+        "width": 10.72,
+        "depth": 14.79
+      },
+      "n": 5,
+      "source": "quality-selected-procedural-fallback"
+    },
+    {
+      "brief": {
+        "area": 152.63,
+        "bed": 3,
+        "bath": 3,
+        "utility": true,
+        "width": 14.63,
+        "depth": 11.04,
+        "allowRotation": true
+      },
+      "n": 5,
+      "source": "quality-selected-procedural-fallback"
+    },
+    {
+      "brief": {
+        "area": 155.26,
+        "bed": 3,
+        "bath": 3,
+        "utility": true,
+        "width": 11.36,
+        "depth": 14.47
+      },
+      "n": 5,
+      "source": "quality-selected-procedural-fallback"
+    },
+    {
+      "brief": {
+        "area": 157.89,
+        "bed": 3,
+        "bath": 3,
+        "utility": true
+      },
+      "n": 5,
+      "source": "quality-selected-procedural-fallback"
+    },
+    {
+      "brief": {
+        "area": 164.37,
+        "bed": 5,
+        "bath": 1,
+        "utility": true,
+        "width": 11.1,
+        "depth": 15.61
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 167,
+        "bed": 5,
+        "bath": 1,
+        "utility": true,
+        "width": 11.42,
+        "depth": 15.42
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 169.63,
+        "bed": 5,
+        "bath": 1,
+        "utility": true,
+        "width": 15.25,
+        "depth": 11.74,
+        "allowRotation": true
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 172.26,
+        "bed": 5,
+        "bath": 1,
+        "utility": true,
+        "width": 12.06,
+        "depth": 15.08
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 174.89,
+        "bed": 5,
+        "bath": 1,
+        "utility": true
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 83.37,
+        "bed": 1,
+        "bath": 2,
+        "utility": false,
+        "width": 7.65,
+        "depth": 11.7
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 86,
+        "bed": 1,
+        "bath": 2,
+        "utility": false,
+        "width": 7.97,
+        "depth": 11.59
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 88.63,
+        "bed": 1,
+        "bath": 2,
+        "utility": false,
+        "width": 11.49,
+        "depth": 8.29,
+        "allowRotation": true
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 91.26,
+        "bed": 1,
+        "bath": 2,
+        "utility": false,
+        "width": 8.61,
+        "depth": 11.4
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    },
+    {
+      "brief": {
+        "area": 93.89,
+        "bed": 1,
+        "bath": 2,
+        "utility": false
+      },
+      "n": 5,
+      "source": "quality-selected-learned"
+    }
+  ]
+}

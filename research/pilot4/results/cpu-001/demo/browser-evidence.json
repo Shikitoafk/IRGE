@@ -1,0 +1,20 @@
+{
+  "hash": "169c9fd785c4d54d0c6116f25dd1579a80d27e3f45962918fb51a0abfcbffed8",
+  "browser": "158.0.8127.89",
+  "readyMilliseconds": 2144,
+  "webglFrames": 99,
+  "offline": true,
+  "externalRequests": 0,
+  "browserErrors": 0,
+  "walkDeltaMeters": 0.2348328448731012,
+  "exteriorRoom": -1,
+  "reachedLivingRoom": 2,
+  "verifiedRoomHotspots": [
+    4,
+    6,
+    3
+  ],
+  "orbit": true,
+  "cutaway": true,
+  "planMode": true
+}

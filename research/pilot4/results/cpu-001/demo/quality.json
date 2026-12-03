@@ -1,0 +1,325 @@
+{
+  "caseIndex": 12,
+  "seed": 104773,
+  "selected": {
+    "hash": "169c9fd785c4d54d0c6116f25dd1579a80d27e3f45962918fb51a0abfcbffed8",
+    "topology": "cross:bath/bed/bed/bed/bed",
+    "quality": {
+      "score": 84.77065638453674,
+      "old": 10,
+      "originalRoutes": 10,
+      "portalRoutes": 10,
+      "rooms": 10,
+      "proportionsFlagged": 0,
+      "bedroomDoorSeparation": 6.99597629267312,
+      "livingKitchenDoorDistance": 6.176705342244612,
+      "familyBathDistance": 2.4711182701477945,
+      "guestDistance": 2.9670030658440636,
+      "circulationFraction": 0.16484067630536037,
+      "routes": [
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            6.471730375351455,
+            2.826383060530319
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            6.72,
+            6.323897568317947
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            2.840799021383783,
+            2.826383060530319
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            8.21439177741164,
+            2.826383060530319
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            11.303460423443967,
+            2.826383060530319
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            1.22,
+            9.584940103025723
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            3.815,
+            9.584940103025723
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            6.5649999999999995,
+            9.584940103025723
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            9.315,
+            9.584940103025723
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            12.065,
+            9.584940103025723
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "priorPolicy": {
+    "hash": "185ea0f5e2c0580f84f474f1b00cea5b679f8c5f63e5d11dc2949a64cc9fff09",
+    "topology": "straight:bath,kitchen,bed,living,bed|bed,bath,bed",
+    "quality": {
+      "score": 76.99817349279607,
+      "old": 9,
+      "originalRoutes": 9,
+      "portalRoutes": 9,
+      "rooms": 9,
+      "proportionsFlagged": 2,
+      "bedroomDoorSeparation": 3.2562912150117835,
+      "livingKitchenDoorDistance": 5.556054761627798,
+      "familyBathDistance": 2.890685269776618,
+      "guestDistance": 1.134392790799562,
+      "circulationFraction": 0.12483474483505384,
+      "routes": [
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            7.551010537528779,
+            6.37
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            3.37466717423221,
+            3.123587345962854
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            3.37466717423221,
+            7.477073022273384
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            3.37466717423221,
+            10.72348567631053
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            10.598242892338956,
+            0.74
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            10.598242892338956,
+            2.705
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            10.598242892338956,
+            5.225
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            10.598242892338956,
+            8.254574222746616
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        },
+        {
+          "original": true,
+          "allPortals": true,
+          "best": [
+            10.598242892338956,
+            11.364574222746615
+          ],
+          "distance": 0,
+          "targets": [],
+          "eyeBlocked": false,
+          "portalSeeds": [
+            3
+          ]
+        }
+      ]
+    }
+  }
+}

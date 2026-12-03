@@ -1,0 +1,882 @@
+[
+  {
+    "hash": "19a777fea939dc569eb73ee88a04fa6f63ff83daebaf3f40ef65524c4c6228c5",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9527092185257868,
+      8.60574985732373
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "01b6c6a3321c333dab02ac8affad143868529659c29c5bfdb44e6071f3932f7c",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      11.223511724794466
+    ],
+    "fallbackDistance": 0.29112245410942006,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "30caa169e59e64e260add874a0acc5f4bddc897396782f05d972f11bee3342c1",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9670088863280368,
+      6.597505518763796
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "7560190df24ef791f45b8efd90de346bd8ab7f4a3bc329613518cfe2c9a5193e",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "portal-anchoring-or-grid",
+    "legacyFinerGrid": false,
+    "robustOriginal": true,
+    "fallback": [
+      1.9000000000000001,
+      6.4951721790535695
+    ],
+    "fallbackDistance": 0.20551675784412332,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "226315eba08a6512416a1ac6046b809bbe14b7a23d35fecf9527a7f36a5a2444",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.0468980122951463,
+      11.025600441091942
+    ],
+    "fallbackDistance": 0.22601035631887711,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "32d1016dfd9647d907e6cd30a86bf295fa0417f146b1fdf22100be4aa4295153",
+    "roomIndex": 7,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      7.280708022587338,
+      11.288184331263844
+    ],
+    "fallbackDistance": 0.3388658879261836,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "1fb8512db55b760347e977857d127ed99e90da4d3ed7c6566d3d6f2490577568",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "grid-resolution-sensitive",
+    "legacyFinerGrid": true,
+    "robustOriginal": true,
+    "fallback": [
+      2.018472374070757,
+      6.666352045441542
+    ],
+    "fallbackDistance": 0.16640158727201104,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "d0def1a959c2c97f0cd43e505aa127f03ffd5bfb36d764e75404d0673c66e4e0",
+    "roomIndex": 2,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.0017995480820154,
+      7.1889941784416465
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "c3f47a928d52c7f2c6dbdc584ca5cfe14d21feae6e302da14ea5d322fdc1034b",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.0381012660126347,
+      11.53770081824192
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "9a0c120e6f92c04a39df5febd91bffa95c91171a1342d3b5cb9abf7d4c9e4b88",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.0898478424572935,
+      6.261278809827786
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "2319353f4ed57fbb4f28aca4489c6d3f5957e62be2164abe3c1c359d07165b74",
+    "roomIndex": 2,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.52,
+      3.8499999999999996
+    ],
+    "fallbackDistance": 0.22982581546632747,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "94bbb54ab0084eee374ccf89293b31c0306b6107b370656ac5ebc868dda5823c",
+    "roomIndex": 2,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9908670113926779,
+      5.199605519682649
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "495d0d4a53a5e7f3010df5f3a0d59fecfdcdf266c6821ad8a92cb2f974324cc9",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.172687054009232,
+      10.224500084182678
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "44f6642e85bf6fad2de4f79c35bbccad1070cb635d84e7ab501a658684eac4cd",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.0829591494772854,
+      7.5983198303968456
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "08930d1cce44d0176d64e5908cf952c6aacfe06780414a29814bcaf9c57875eb",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.1850813169482404,
+      9.120000000000001
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "78abd3ef650d4e467819cf4a2a98df7e0efdea680b3ba113c8fd09a194a643b7",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      8.979284162678903
+    ],
+    "fallbackDistance": 0.29006714619033486,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "b79e49cce6d3b539cd7dd265b0c1153dfbd4d0a92cb338a207ff67e8152460a4",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "grid-resolution-sensitive",
+    "legacyFinerGrid": true,
+    "robustOriginal": true,
+    "fallback": [
+      2.158817847761315,
+      11.112145868447511
+    ],
+    "fallbackDistance": 0.1270906685832891,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "cc6b11114d9eca3ddc412c9a8530a7cecf6fed7c71dc474a18f39976e9877de9",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.052260249355155,
+      11.378416672290312
+    ],
+    "fallbackDistance": 0.2511498814849329,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "955fb33a40a6b1c39689f7921f7afb58210eae268e0ec03da9e02471f7325eb3",
+    "roomIndex": 6,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      7.984659056040919,
+      8.192548735273395
+    ],
+    "fallbackDistance": 0.2584024114785137,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "e463f0810828d0f61ebd697c3965ed16a0ef348e07e09dbd622d52d823f70492",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      7.983149339680923,
+      4.820632928971582
+    ],
+    "fallbackDistance": 0.22808837490811396,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "0815d1425db44c15e53139d1085cb4ed247ab361215f615adc31d47c484cf481",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.0652262182126546,
+      6.569765107943965
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "945e9f7652b59e155f49a24520bdda0614ada6566d7d31bcd044716f8aef614a",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "grid-resolution-sensitive",
+    "legacyFinerGrid": true,
+    "robustOriginal": true,
+    "fallback": [
+      2.1187291305088447,
+      9.115897811397414
+    ],
+    "fallbackDistance": 0.17882086283908194,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "eef195ed080bafa4708f2ca300ad563a56056ce918202f970c3f9f500c3889fc",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      8.009999999999998
+    ],
+    "fallbackDistance": 0.29000105534056003,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "24d4d0e7beb3442694e8a2f64a23a3da2a7da21c07ddcb269b4238496cc55482",
+    "roomIndex": 2,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.52,
+      6.428876481253038
+    ],
+    "fallbackDistance": 0.22018051333052746,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "9d2b660e07b6a4fe18a9534e6495696780fb84dce8b870e32b1f6f04152083bc",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "grid-resolution-sensitive",
+    "legacyFinerGrid": true,
+    "robustOriginal": true,
+    "fallback": [
+      2.097982545989248,
+      10.399089593286991
+    ],
+    "fallbackDistance": 0.17431562879150952,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "15cf24ee7911500062d8ffdd08b62e330a04ae34563dcf9c18365ddb0540acb0",
+    "roomIndex": 2,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.230787839023166,
+      4.08
+    ],
+    "fallbackDistance": 0.29000000000000004,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "b995b0c508774fc2b96ba8fef76b0b2af3f705df05251cf9c4638b07e053f7a2",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9392164777372898,
+      7.206802829360369
+    ],
+    "fallbackDistance": 0.26247077117842466,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "a37c16ba1f1e6472524926ab4447ae21feb8105ca6e8c57b5548179967653aed",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.007176413632644,
+      12.622727272727271
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "68bc4d2cde2eb9ad43e9c0e20373f0e4c8a2556f02a2dd38ab4ec6414623c439",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "grid-resolution-sensitive",
+    "legacyFinerGrid": true,
+    "robustOriginal": true,
+    "fallback": [
+      2.284568795616847,
+      12.396502119411466
+    ],
+    "fallbackDistance": 0.17688742334209628,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "4d79fbdc377d6603d92a4356e63567184dbf1a41126d40155002fc71fe12823c",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.1945173812359298,
+      6.529999999999999
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "adb5af3601404a4fa26b634fbfe78789766b8e4dad1fee1e589d3bc69bd1e08f",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.17106898396513,
+      6.529999999999999
+    ],
+    "fallbackDistance": 0.28999999999999915,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "81ddfe53f34f7586e0754999f8afac59ab52f9772aae91d8ca4be6098c21b5f4",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.52,
+      7.779999999999999
+    ],
+    "fallbackDistance": 0.2721338341814484,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "33a369c5d54171139d22d4c5cd607990feb8962d9a0dd825ffac610f789b79f5",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.093709223193484,
+      8.009999999999998
+    ],
+    "fallbackDistance": 0.28999999999999826,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "ffe6fdba269bb7cc561f2e4db9bf56d9493d97599144daa37e4a6e5bd4064594",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      8.009999999999998
+    ],
+    "fallbackDistance": 0.2988867621225585,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "576cc92486928e7e5c3f2cb53404aa64cb474f0db5b6f5f7acd7b1913339ba0d",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      4.08
+    ],
+    "fallbackDistance": 0.2985023636336344,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "89936c61f2f02aeec7f05a7908e9088fd0e7bfe34dfc1f9ee74e7feb1ddd9972",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.124079434517757,
+      8.009999999999998
+    ],
+    "fallbackDistance": 0.28999999999999826,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "8924f40ffa52e9540c9c738739aa9bf6f48bea72e6aa1e407271714931269664",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      9.580000000000002
+    ],
+    "fallbackDistance": 0.29462152621717086,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "f1be0df0d9d4a318f99b95d8a50d02294debad8d32feaede8960800df4f23ed6",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.146520344838913,
+      9.580000000000002
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "21e0de9bfd9a78fc849484c3d198c3c7418d900db1a39d70a327546831ba5f3f",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.0074839612063737,
+      9.580000000000002
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "ba103463e1672068e4315085ec5e2bdb27869212eea4a616f16d0e971386331d",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "portal-anchoring-or-grid",
+    "legacyFinerGrid": false,
+    "robustOriginal": true,
+    "fallback": [
+      2.52,
+      10.207873220395875
+    ],
+    "fallbackDistance": 0.20207107847265485,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "68ca64d7bf482c0af7552618e0b2483bbd7fb1a9fc293552620c24db4bcd696a",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9326330627043986,
+      9.450967056323062
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "cc870c5b351a74b77a7b2de7d14750e00cb5b5f3e235dba87184e8ba886c73e2",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.177898353812019,
+      11.937075759849659
+    ],
+    "fallbackDistance": 0.23805435176329937,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "9318ed8bb3d389d83fce564a07087a2d4134493a83e7572fc98ded4db701eba4",
+    "roomIndex": 6,
+    "type": "bath",
+    "cause": "portal-anchoring-or-grid",
+    "legacyFinerGrid": false,
+    "robustOriginal": true,
+    "fallback": [
+      7.878705752857019,
+      9.254197372439886
+    ],
+    "fallbackDistance": 0.227120694795385,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "8159c3f53b76fd56a773fb4c452e822d9e42d292fe80d8ca93bd008f7a62a77c",
+    "roomIndex": 6,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      7.7711070636622015,
+      8.731746833955672
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "55b5cc7b916cf1eee53b05a6b50c5415b79a9b1664f87edfde5cd75a7b76f605",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "grid-resolution-sensitive",
+    "legacyFinerGrid": true,
+    "robustOriginal": true,
+    "fallback": [
+      2.039885231806634,
+      11.645385093267567
+    ],
+    "fallbackDistance": 0.1323032832747142,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "e03db7566c6957328423b1485efd887fa030b7790d35770884face3a7d39616f",
+    "roomIndex": 3,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      2.52,
+      7.271472618407388
+    ],
+    "fallbackDistance": 0.24341911121094972,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "947110bc154284651aba283706231c30e9b3f1a4cfc487ba2adb5baa1f31e8bb",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      12.498592565422637
+    ],
+    "fallbackDistance": 0.22664553136002424,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "4dcf4dd3df680cab613d16fe6b8629f60d0cbe6aac2fad6d5c34071d892bf92c",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      8.224670661114315,
+      1.03
+    ],
+    "fallbackDistance": 0.29000000000000004,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "cf77b6aad6b112ba58be392e5310533458a041c0c91634042ef8f33b61f77f19",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      1.9000000000000001,
+      13.915033621517772
+    ],
+    "fallbackDistance": 0.2917849405412368,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "b62a415af52d97cc03e513323a40a2fc383175ff4241e58caaa8fff24fc1958d",
+    "roomIndex": 7,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      8.753572359257575,
+      11.107388059701492
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "0868c3c33f113597d5814eee1f9911cd5f0d354effb0366e250242d60475dca6",
+    "roomIndex": 4,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      8.543078039875148,
+      1.03
+    ],
+    "fallbackDistance": 0.29000000000000004,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "f9013c9d36d2747bbac1d7d2c0fbd55a786f23fcf8127b8b391dfa8d402dcceb",
+    "roomIndex": 7,
+    "type": "bath",
+    "cause": "grid-resolution-sensitive",
+    "legacyFinerGrid": true,
+    "robustOriginal": true,
+    "fallback": [
+      9.118465589187188,
+      9.589644283255238
+    ],
+    "fallbackDistance": 0.12067730576235469,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "7ad492a1facfbfa48286664332e55fec7e0009e534834b75748767cdedba34c3",
+    "roomIndex": 5,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      8.919085176862456,
+      1.03
+    ],
+    "fallbackDistance": 0.21590371809550069,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "8e40996a074a7af5a0db659470cb29cc773dc1bdb2fafa62cc0ce667ab6e6e05",
+    "roomIndex": 1,
+    "type": "bath",
+    "cause": "portal-anchoring-or-grid",
+    "legacyFinerGrid": false,
+    "robustOriginal": true,
+    "fallback": [
+      2.52,
+      0.8
+    ],
+    "fallbackDistance": 0.2050468494229232,
+    "portalSeeds": [
+      3
+    ]
+  },
+  {
+    "hash": "17de59e057219791fe70a2b3a29eb10aa341395c27fcb04ee69a7d2397fb3b1a",
+    "roomIndex": 8,
+    "type": "bath",
+    "cause": "viewpoint-in-fixture-envelope",
+    "legacyFinerGrid": false,
+    "robustOriginal": false,
+    "fallback": [
+      10.075074547620593,
+      12.56321548971141
+    ],
+    "fallbackDistance": 0.2900000000000009,
+    "portalSeeds": [
+      3
+    ]
+  }
+]
