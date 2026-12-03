@@ -18,6 +18,7 @@ REFERENCE = '1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406'  
 DECOR = []
 _cache = {}
 PLOT = None   # (x0, x1, y0, y1) of the fenced plot, set by export_pbr.py
+MAX_TEX = 1024   # material map cap of the texture profile, set by export_pbr.py
 # Poly Haven models face -Y; rotation about Z that turns that front toward a plan direction.
 FACE = {'-y': 0.0, '+x': math.pi / 2, '+y': math.pi, '-x': -math.pi / 2}
 
@@ -113,6 +114,7 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
 
     # ------------------------------------------------------------ CC0 model instancing
     def source(asset, max_tris=None, tex=1024, drop=()):
+        tex = max(256, tex * MAX_TEX // 1024)   # the light profile halves every model map
         """Import a Poly Haven glTF once as one hidden master mesh (metres, transforms applied)."""
         key = (asset, max_tris, tex)
         if key in _cache:

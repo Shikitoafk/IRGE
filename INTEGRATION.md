@@ -123,3 +123,23 @@ node record-tour.cjs build/photoreal/irge-118-photoreal.html build/photoreal/rec
 ```
 
 `IRGE_QA_GPU=1` runs the same browser checks on the hardware GPU. SwiftShader cannot render the PBR scene fast enough to finish the timed guided walk; the legacy bundle with the new viewer still passes on SwiftShader.
+
+## Art-direction pass (branch `codex/irge-photoreal-art`)
+
+Same contract, same three files, same geometry hashes as the photoreal bundle above; only what is inside `baked.glb` and `illumination.png` changes. The viewer is not touched, so bundles from this branch render the same in this repository's `viewer.js` and in the frozen frontend release `22b9c9d` (`../IRGE-pbr-integration/viewer`), which uses the same `irgeLightmapScale·π` light map and the same fixed exposures (inside 1.75, outside 0.92). The eac9236 bundles and the approved reference bundles stay the fallback.
+
+* **Lighting is set in the bake.** The HDRI's own sun (peak ~1e5) is capped at 20 for lighting (`IRGE_SKY_CAP`), so the dome lights and the sun lamp is the only sun: one set of shadows, and the bake responds linearly to its knobs. Defaults: sky dome 3.2 (`IRGE_SKY`), warm tint `FFE2C4` (`IRGE_SKY_TINT`), sun 12 at 250°/34° with a 6° disc (`IRGE_SUN`, `IRGE_SUN_AZIMUTH`, `IRGE_SUN_ELEVATION`, `IRGE_SUN_ANGLE`), hall/bath downlights 20 W (`IRGE_DOWNLIGHT`; stronger ones spill flat light into every room). Because the viewers have a fixed exposure, the bundle carries its own: `IRGE_BAKE_EXPOSURE` (stops, default 0.85) multiplies the stored `irgeLightmapScale`. The visible sky and its reflections keep their own strength (`IRGE_SKY_DISPLAY`, default 1.0). `build-report.json` records every value under `lighting`.
+* **Authored furniture** (`library.py`): rounded pieces are projected boxes with authored, metric lightmap UVs; resting pieces never interpenetrate (a texel inside another solid bakes black and bleeds as a seam line). Lightmap islands are packed axis-aligned with an EXTEND bake margin. `asset-registry.json` lists every authored and downloaded piece with size, placement rule, collider, texture budget, source and licence.
+* **Exterior**: entrance canopy with a downlight, two wall lanterns, gutters and downpipes, a cast-concrete entrance step.
+* **Texture profiles**: `IRGE_TEXTURE_PROFILE=full` (default; material maps 1024, floor and lawn 2048) or `light` (512, floor and lawn 1024, model maps halved, WebP quality 80). Downscaled maps are copied into generated images, because Blender reloads a file image from disk on a colour-space change and the downscale was silently lost before.
+* **Small atlases**: when thousands of fixed 4 px island gaps do not fit (factory smoke builds at atlas 320–512), the layout is repacked from the original unwrap with half the gap, until it fits the unit square without collapsing (Blender's packer that gives up scales every island to a point, which passes a bounds check but bakes nothing). The build stops if a lightmap UV lies outside the atlas, if the layout collapsed, or if the lightmap bakes black.
+
+```sh
+IRGE_SPEC=examples/house-1441ca686a85/house-spec.json IRGE_OUT=build/art-final/pbr-118 IRGE_BAKE_SAMPLES=1024 blender -b --factory-startup --python-exit-code 1 -P export_pbr.py
+IRGE_TEXTURE_PROFILE=light IRGE_SPEC=examples/house-1441ca686a85/house-spec.json IRGE_OUT=build/art-final/pbr-118-light IRGE_BAKE_SAMPLES=1024 blender -b --factory-startup --python-exit-code 1 -P export_pbr.py
+node ../IRGE-pbr-integration/viewer/source/package-viewer.cjs factory build/art-final/pbr-118 build/frozen-check/irge-118-frozen.html
+```
+
+The last line packages a bundle with the frozen release's own viewer, to check it there without touching that checkout.
+
+Results, comparison sheets, test runs and known limits of this pass: [evidence/art/REPORT.md](evidence/art/REPORT.md).

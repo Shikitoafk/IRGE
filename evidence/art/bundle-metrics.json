@@ -1,0 +1,230 @@
+{
+ "note": "Viewer metrics from photo-qa.cjs on Intel UHD (ANGLE D3D11), system Chrome. textureMemoryMB = RGBA8 + mips of baked.glb images; bc7MemoryMB is an estimate for GPU block compression, not measured (KTX2 encoding was not run).",
+ "bundles": {
+  "96": {
+   "viewer": {
+    "label": "after-96",
+    "file": "irge-96-art.html",
+    "bytes": 42102718,
+    "readyMs": 4042,
+    "firstFrameMs": 3807,
+    "walkFps": 113.5,
+    "gpuMemory": {
+     "geometries": 94,
+     "textures": 112
+    },
+    "drawCalls": 42,
+    "triangles": 146558,
+    "errors": []
+   },
+   "files": {
+    "bakedGlbMB": 25.3,
+    "roofGlbMB": 1.4,
+    "illuminationMB": 2.91,
+    "images": 92,
+    "maxDim": {
+     "512": 33,
+     "1024": 52,
+     "2048": 7
+    },
+    "textureMemoryMB": 459.9,
+    "bc7MemoryMB": 115.0
+   },
+   "build": {
+    "lightmapScale": 3.707628976208897,
+    "lighting": {
+     "exposureStops": 0.85,
+     "sun": 12.0,
+     "sunAngle": 6.0,
+     "sky": 3.200000047683716,
+     "skyCap": 20.0,
+     "skyDisplay": 1.0,
+     "downlight": 20.0
+    },
+    "atlas": 2048,
+    "textureProfile": "full",
+    "faces": {
+     "shell": 896,
+     "cover": 71,
+     "site": 2302,
+     "props": 73025,
+     "decor": 133199
+    },
+    "bakeMs": 266541,
+    "totalMs": 328410,
+    "samples": 1024,
+    "hash": "a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b",
+    "colliders": 13
+   }
+  },
+  "118": {
+   "viewer": {
+    "label": "after-118",
+    "file": "irge-118-art.html",
+    "bytes": 50225957,
+    "readyMs": 3785,
+    "firstFrameMs": 3428,
+    "walkFps": 90.5,
+    "gpuMemory": {
+     "geometries": 101,
+     "textures": 128
+    },
+    "drawCalls": 61,
+    "triangles": 247516,
+    "errors": []
+   },
+   "files": {
+    "bakedGlbMB": 30.98,
+    "roofGlbMB": 1.4,
+    "illuminationMB": 3.04,
+    "images": 107,
+    "maxDim": {
+     "512": 42,
+     "1024": 58,
+     "2048": 7
+    },
+    "textureMemoryMB": 503.9,
+    "bc7MemoryMB": 126.0
+   },
+   "build": {
+    "lightmapScale": 3.699151519018379,
+    "lighting": {
+     "exposureStops": 0.85,
+     "sun": 12.0,
+     "sunAngle": 6.0,
+     "sky": 3.200000047683716,
+     "skyCap": 20.0,
+     "skyDisplay": 1.0,
+     "downlight": 20.0
+    },
+    "atlas": 2048,
+    "textureProfile": "full",
+    "faces": {
+     "shell": 1024,
+     "cover": 71,
+     "site": 2405,
+     "props": 134955,
+     "decor": 204145
+    },
+    "bakeMs": 322773,
+    "totalMs": 514709,
+    "samples": 1024,
+    "hash": "1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
+    "colliders": 22
+   }
+  },
+  "160": {
+   "viewer": {
+    "label": "after-160",
+    "file": "irge-160-art.html",
+    "bytes": 48595068,
+    "readyMs": 5879,
+    "firstFrameMs": 4282,
+    "walkFps": 106.7,
+    "gpuMemory": {
+     "geometries": 103,
+     "textures": 123
+    },
+    "drawCalls": 44,
+    "triangles": 190119,
+    "errors": []
+   },
+   "files": {
+    "bakedGlbMB": 29.87,
+    "roofGlbMB": 1.41,
+    "illuminationMB": 2.96,
+    "images": 101,
+    "maxDim": {
+     "512": 39,
+     "1024": 55,
+     "2048": 7
+    },
+    "textureMemoryMB": 483.9,
+    "bc7MemoryMB": 121.0
+   },
+   "build": {
+    "lightmapScale": 3.6889531141883443,
+    "lighting": {
+     "exposureStops": 0.85,
+     "sun": 12.0,
+     "sunAngle": 6.0,
+     "sky": 3.200000047683716,
+     "skyCap": 20.0,
+     "skyDisplay": 1.0,
+     "downlight": 20.0
+    },
+    "atlas": 2048,
+    "textureProfile": "full",
+    "faces": {
+     "shell": 1152,
+     "cover": 71,
+     "site": 2638,
+     "props": 114513,
+     "decor": 197489
+    },
+    "bakeMs": 206952,
+    "totalMs": 265575,
+    "samples": 1024,
+    "hash": "f37d6196a4b629cdfe67f1b57b6822eb08743b3f0767465144fb0e75745f95a5",
+    "colliders": 25
+   }
+  },
+  "118-light": {
+   "viewer": {
+    "label": "after-118-light",
+    "file": "irge-118-light-art.html",
+    "bytes": 29732477,
+    "readyMs": 3194,
+    "firstFrameMs": 2989,
+    "walkFps": 115.6,
+    "gpuMemory": {
+     "geometries": 101,
+     "textures": 128
+    },
+    "drawCalls": 61,
+    "triangles": 247516,
+    "errors": []
+   },
+   "files": {
+    "bakedGlbMB": 17.39,
+    "roofGlbMB": 0.33,
+    "illuminationMB": 3.03,
+    "images": 107,
+    "maxDim": {
+     "256": 42,
+     "512": 58,
+     "1024": 6,
+     "2048": 1
+    },
+    "textureMemoryMB": 134.0,
+    "bc7MemoryMB": 33.5
+   },
+   "build": {
+    "lightmapScale": 3.7027510908229155,
+    "lighting": {
+     "exposureStops": 0.85,
+     "sun": 12.0,
+     "sunAngle": 6.0,
+     "sky": 3.200000047683716,
+     "skyCap": 20.0,
+     "skyDisplay": 1.0,
+     "downlight": 20.0
+    },
+    "atlas": 2048,
+    "textureProfile": "light",
+    "faces": {
+     "shell": 1024,
+     "cover": 71,
+     "site": 2405,
+     "props": 134955,
+     "decor": 204145
+    },
+    "bakeMs": 191342,
+    "totalMs": 224071,
+    "samples": 1024,
+    "hash": "1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
+    "colliders": 22
+   }
+  }
+ }
+}

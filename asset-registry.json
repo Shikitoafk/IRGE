@@ -1,0 +1,386 @@
+{
+ "schema": "irge.asset-registry/1",
+ "units": "metres; plan x/y with z up, as in irge.house-spec/1",
+ "orientation": "rotation about +z in radians; 0 = the model as published (front toward -y)",
+ "policy": [
+  "Downloaded models are moved and rotated, never scaled: their catalogue sizes are real.",
+  "No piece may enter a door swing, a camera pose or a walking passage (furnish.py free/claim); standing pieces export walk colliders.",
+  "Pieces rest on what carries them with a 3 mm gap (library.GAP) and never interpenetrate: any texel inside another solid bakes black.",
+  "The light texture profile (IRGE_TEXTURE_PROFILE=light) halves every map: material maps 512, floor and lawn 1024, model maps per maxTexture / 2."
+ ],
+ "authored": [
+  {
+   "id": "sofa",
+   "builder": "library.sofa",
+   "size": {
+    "depth": 0.92,
+    "length": "min(2.5, room depth - 1.6)",
+    "height": 0.85
+   },
+   "orientation": "back on the wall at x0, seat facing +x; rotated with its room",
+   "placement": "living room, wall opposite the hall door, centred at 51.5 % of the wall; rug and coffee table in front",
+   "parts": [
+    "4 oak block legs 45 x 45 x 100 mm",
+    "base 0.28 m",
+    "back 0.2 x 0.4 m",
+    "arms 0.19 x 0.24 m",
+    "2-3 seat cushions 0.15 m",
+    "leaning back cushions (pillow)",
+    "one terracotta accent cushion"
+   ],
+   "materials": {
+    "upholstery": "wool_boucle",
+    "legs": "oak_veneer_01",
+    "accent": "rough_linen"
+   },
+   "collider": true,
+   "license": "authored for IRGE (same licence as this repository); textures CC0 from Poly Haven"
+  },
+  {
+   "id": "bed",
+   "builder": "library.bed",
+   "size": {
+    "length": 2.18,
+    "width": "1.6 if the head wall is wider than 3.6 m, else 1.4",
+    "headboard": "1.05 m, 0.9 m under a sill"
+   },
+   "orientation": "headboard on the wall, length along the room; tried on the window-free walls first",
+   "placement": "bedrooms: west wall first, then mid-wall spots on every wall, then corners, each with a 40 mm margin and nightstands either side",
+   "parts": [
+    "upholstered headboard and frame",
+    "recessed graphite plinth",
+    "mattress 0.22 m",
+    "draped waffle-cotton duvet (open underside)",
+    "folded duvet edge",
+    "two pillows leaning on the headboard",
+    "linen throw at the foot"
+   ],
+   "materials": {
+    "upholstery": "wool_boucle",
+    "bedding": "waffle_pique_cotton",
+    "throw": "rough_linen"
+   },
+   "collider": true,
+   "license": "authored for IRGE; textures CC0 from Poly Haven"
+  },
+  {
+   "id": "toilet",
+   "builder": "library.toilet",
+   "size": "taken from the HouseSpec toilet fixture boxes (toilet-cistern, toilet-*)",
+   "orientation": "from the cistern toward the bowl, as the fixture boxes are laid out",
+   "placement": "replaces the fixture boxes in place: the HouseSpec stays authoritative",
+   "parts": [
+    "close-coupled bowl (lofted)",
+    "seat and lid down",
+    "cistern with chrome flush button"
+   ],
+   "materials": {
+    "ceramic": "glazed sanitary ceramic (flat)",
+    "button": "polished chrome"
+   },
+   "collider": "as the fixture",
+   "license": "authored for IRGE"
+  }
+ ],
+ "models": [
+  {
+   "id": "modern_coffee_table_01",
+   "name": "Modern Coffee Table 01",
+   "sizeMm": [
+    1202,
+    600,
+    390
+   ],
+   "room": "living",
+   "rule": "centred on the sofa, 1.88 m from the sofa wall",
+   "collider": true,
+   "maxTexture": 1024,
+   "source": "https://polyhaven.com/a/modern_coffee_table_01",
+   "authors": [
+    "Amin"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "modern_arm_chair_01",
+   "name": "Modern Arm Chair 01",
+   "sizeMm": [
+    820,
+    987,
+    1023
+   ],
+   "room": "living",
+   "rule": "62 % across the room, 0.9 m off the window wall, turned 0.7 rad toward the sofa",
+   "collider": true,
+   "maxTexture": 1024,
+   "source": "https://polyhaven.com/a/modern_arm_chair_01",
+   "authors": [
+    "Vibrant Nordic"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "modern_wooden_cabinet",
+   "name": "Modern Wooden Cabinet",
+   "sizeMm": [
+    2440,
+    520,
+    680
+   ],
+   "room": "living",
+   "rule": "sideboard against the wall opposite the sofa, back on the wall",
+   "collider": true,
+   "maxTexture": 1024,
+   "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+   "authors": [
+    "Patrik Pangerl"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "book_encyclopedia_set_01",
+   "name": "Book Encyclopedia Set 01",
+   "sizeMm": [
+    551,
+    163,
+    237
+   ],
+   "room": "living",
+   "rule": "decor on the sideboard top (z 0.68 m)",
+   "collider": false,
+   "maxTris": 14000,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "authors": [
+    "John Malcolm"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "ceramic_vase_01",
+   "name": "Ceramic Vase 01",
+   "sizeMm": [
+    205,
+    206,
+    401
+   ],
+   "room": "living",
+   "rule": "decor on the sideboard top",
+   "collider": false,
+   "maxTris": 4000,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/ceramic_vase_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "wooden_bowl_01",
+   "name": "Wooden Bowl 01",
+   "sizeMm": [
+    313,
+    309,
+    94
+   ],
+   "room": "living, kitchen",
+   "rule": "decor on the sideboard or dining table top",
+   "collider": false,
+   "maxTris": 4000,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/wooden_bowl_01",
+   "authors": [
+    "Oliver Harries"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "hanging_picture_frame_02",
+   "name": "Hanging Picture Frame 02",
+   "sizeMm": [
+    752,
+    33,
+    500
+   ],
+   "room": "living, bedrooms",
+   "rule": "wall-hung, centre 1.82-1.95 m, 33 mm off the wall, never over an opening",
+   "collider": false,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "potted_plant_01",
+   "name": "Potted Plant 01",
+   "sizeMm": [
+    589,
+    637,
+    1351
+   ],
+   "room": "living, entrance",
+   "rule": "free corner, 0.4 m from both walls; one pot on the entrance landing",
+   "collider": false,
+   "maxTris": 26000,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/potted_plant_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "potted_plant_02",
+   "name": "Potted Plant 02",
+   "sizeMm": [
+    701,
+    657,
+    841
+   ],
+   "room": "living",
+   "rule": "free corner, 0.42 m from both walls",
+   "collider": false,
+   "maxTris": 36000,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/potted_plant_02",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "potted_plant_04",
+   "name": "Potted Plant 04",
+   "sizeMm": [
+    170,
+    186,
+    268
+   ],
+   "room": "kitchen, bedrooms",
+   "rule": "small pot on a worktop end or a nightstand",
+   "collider": false,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/potted_plant_04",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "modern_ceiling_lamp_01",
+   "name": "Modern Ceiling Lamp 01",
+   "sizeMm": [
+    432,
+    432,
+    952
+   ],
+   "room": "living",
+   "rule": "pendant hung from the ceiling over the coffee table",
+   "collider": false,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "wooden_table_02",
+   "name": "Wooden Table 02",
+   "sizeMm": [
+    1134,
+    706,
+    800
+   ],
+   "room": "kitchen",
+   "rule": "dining table when the kitchen leaves 0.9 m around it",
+   "collider": false,
+   "maxTexture": 1024,
+   "source": "https://polyhaven.com/a/wooden_table_02",
+   "authors": [
+    "Serhii Khromov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "dining_chair_02",
+   "name": "Dining Chair 02",
+   "sizeMm": [
+    434,
+    576,
+    973
+   ],
+   "room": "kitchen",
+   "rule": "two chairs each side of the dining table, facing it",
+   "collider": false,
+   "maxTris": 9000,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/dining_chair_02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "side_table_01",
+   "name": "Side Table 01",
+   "sizeMm": [
+    550,
+    450,
+    551
+   ],
+   "room": "bedrooms",
+   "rule": "nightstand either side of the bed head, clear of doors and windows",
+   "collider": true,
+   "maxTexture": 512,
+   "source": "https://polyhaven.com/a/side_table_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  }
+ ],
+ "exterior": [
+  {
+   "id": "entrance-canopy",
+   "size": "2.0 x 1.3 x 0.1 m, 0.28 m above the entrance head",
+   "materials": "graphite metal fascia, gravel membrane top, painted soffit",
+   "note": "cantilevered, no posts on the landing"
+  },
+  {
+   "id": "wall-lanterns",
+   "size": "0.09 x 0.10 x 0.26 m at 1.72 m",
+   "placement": "either side of the entrance, 0.42 m from the opening",
+   "note": "opal diffusers, off in daylight"
+  },
+  {
+   "id": "canopy-downlight",
+   "size": "0.12 m square",
+   "placement": "centre of the canopy soffit"
+  },
+  {
+   "id": "gutters",
+   "size": "100 x 90 mm box section",
+   "placement": "front and rear roof edges, full length",
+   "group": "roof.glb (lifted with the roof in the cutaway)"
+  },
+  {
+   "id": "downpipes",
+   "size": "80 x 80 mm",
+   "placement": "four building corners, offset to the gutter outlet under the eaves"
+  },
+  {
+   "id": "plot-fence",
+   "size": "1.8 m silvered timber boards on graphite posts every ~2.4 m",
+   "materials": "wood_planks_grey",
+   "placement": "plot boundary, gate on the path axis"
+  },
+  {
+   "id": "planting-beds",
+   "size": "0.9 m bark-mulch strip inside the fence",
+   "materials": "wood_chips"
+  }
+ ]
+}

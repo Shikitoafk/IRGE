@@ -61,16 +61,31 @@ log('device', DEVICE)
 MATS = {}
 
 
-MAX_TEX = int(os.getenv('IRGE_MAX_TEXTURE', '1024'))   # wood_floor keeps 2k: it fills every interior frame
+# Texture profile. full: 1k material maps, 2k floor. light: half resolution everywhere (phones, low-memory GPUs).
+PROFILE = os.getenv('IRGE_TEXTURE_PROFILE', 'full')
+assert PROFILE in ('full', 'light'), PROFILE
+MAX_TEX = int(os.getenv('IRGE_MAX_TEXTURE', '512' if PROFILE == 'light' else '1024'))
 
 
 def _image(path, non_color):
+    cap = 2 * MAX_TEX if 'wood_floor' in path or 'leafy_grass' in path else MAX_TEX   # floor and lawn fill whole frames
+    name = os.path.splitext(os.path.basename(path))[0]
+    if name in bpy.data.images:
+        return bpy.data.images[name]
     img = bpy.data.images.load(path, check_existing=True)
-    if max(img.size) > MAX_TEX and 'wood_floor' not in path:
-        img.scale(MAX_TEX, MAX_TEX)
-    if non_color:
-        img.colorspace_settings.name = 'Non-Color'
-    return img
+    if max(img.size) <= cap:
+        if non_color:
+            img.colorspace_settings.name = 'Non-Color'
+        return img
+    # A file image reloads from disk on a colour-space change (and the exporter may copy the file), dropping an
+    # in-memory scale; a generated copy keeps the downscaled pixels.
+    img.scale(cap, cap)
+    px = np.empty(cap * cap * 4, np.float32)
+    img.pixels.foreach_get(px)
+    small = bpy.data.images.new(name, cap, cap, alpha=False, is_data=non_color)
+    small.pixels.foreach_set(px)
+    bpy.data.images.remove(img)
+    return small
 
 
 def pbr(name, surface=None, tile=1.0, tint=None, rough=0.6, metal=0.0, normal=1.0, emit=None, rough_map=True, albedo=True):
@@ -355,8 +370,31 @@ for x0, y0, x1, y1 in ((-far, -far, W + far, -near - 4), (-far, D + near, W + fa
                        (-far, -near - 4, -near, D + near), (W + near, -near - 4, W + far, D + near)):
     lawn('Far lawn', x0, y0, x1, y1, 3.0)
 box('Gravel strip', -.6, -.6, GROUND, W + 1.2, D + 1.2, .012, M['gravel'], SITE)
-box('Entrance landing', door_mid - .9, -1.15, GROUND, 1.8, 1.08, .135, M['pavers'], SHELL)
-box('Entrance step', door_mid - .9, -1.15, GROUND + .135, 1.8, .66 + .41, .125, M['pavers'], SHELL)
+box('Entrance landing', door_mid - .9, -1.15, GROUND, 1.8, 1.08, .135, M['plinth'], SHELL)   # cast concrete; the paver grid read as mosaic on the riser
+box('Entrance step', door_mid - .9, -1.15, GROUND + .135, 1.8, .66 + .41, .125, M['plinth'], SHELL)
+
+# Facade details: cantilevered entrance canopy, rainwater goods on the roof edges, exterior lights (off in daylight).
+opal = pbr('Opal light diffuser', None, 1, lin('F2EFE8'), .3)
+ch = entrance['height'] + .28
+box('Entrance canopy', door_mid - 1.0, -1.3, ch, 2.0, 1.3, .1, M['fascia'], SHELL,
+    faces=lambda n, c: M['roof'] if n.z > .5 else M['soffit'] if n.z < -.5 else None)
+box('Canopy downlight', door_mid - .06, -.71, ch - .012, .12, .12, .012, opal, SHELL)
+for s in (-1, 1):   # wall lanterns either side of the door: graphite body, opal glow slots top and bottom
+    lx = door_mid + s * ((entrance['to'] - entrance['from']) / 2 + .42) - .045
+    box('Wall lantern', lx, -.1, 1.72, .09, .1, .26, M['frame'], SHELL)
+    box('Wall lantern lens', lx + .01, -.09, 1.705, .07, .08, .015, opal, SHELL)
+    box('Wall lantern lens', lx + .01, -.09, 1.98, .07, .08, .015, opal, SHELL)
+rx, ry, rz, rw, rd = (spec['roof'][0][k] for k in ('x', 'y', 'z', 'w', 'd'))
+for wall_y, out in ((0.0, -1), (D, 1)):   # box gutters along the front and rear eaves, downpipes at the four corners
+    edge = ry if out < 0 else ry + rd
+    gy = edge - .1 if out < 0 else edge
+    box('Gutter', rx, gy, rz + .02, rw, .1, .09, M['frame'], COVER)
+    for px in (.06, W - .14):
+        py = wall_y - .09 if out < 0 else wall_y + .01
+        box('Downpipe', px, py, GROUND, .08, .08, rz - .14 - GROUND, M['frame'], SHELL)
+        oy = min(py, gy + .01)
+        box('Downpipe offset', px, oy, rz - .14, .08, abs((gy + .01) - py) + .08, .08, M['frame'], COVER)
+        box('Downpipe outlet', px, gy + .01, rz - .06, .08, .08, .08, M['frame'], COVER)
 
 # Plot boundary: a 1.8 m vertical silvered-timber board fence on graphite posts, bark-mulch beds inside it. Windows look onto
 # a planted boundary with the HDRI orchard above it instead of a lawn running out to a flat horizon.
@@ -398,6 +436,7 @@ for o in SITE:
 if FURNISH:
     import furnish
     furnish.PLOT = PLOT
+    furnish.MAX_TEX = MAX_TEX
     furnish.dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng)
     DECOR += furnish.DECOR
 
@@ -409,7 +448,9 @@ wt = world.node_tree
 bg = wt.nodes['Background']
 env_path = os.path.join(ASSETS, 'garden.exr')
 SUN_AZ = math.radians(float(os.getenv('IRGE_SUN_AZIMUTH', '250')))   # from +x toward +y; front faces -y
-SUN_EL = math.radians(float(os.getenv('IRGE_SUN_ELEVATION', '38')))
+SUN_EL = math.radians(float(os.getenv('IRGE_SUN_ELEVATION', '34')))
+SKY_CAP = float(os.getenv('IRGE_SKY_CAP', '20')) or 1e9   # 0 = keep the HDRI sun
+SKY_DISPLAY = float(os.getenv('IRGE_SKY_DISPLAY', '1.0'))   # visible sky and reflections; IRGE_SKY only lights the bake
 if os.path.exists(env_path):
     et = wt.nodes.new('ShaderNodeTexEnvironment')
     et.image = bpy.data.images.load(env_path, check_existing=True)
@@ -422,13 +463,19 @@ if os.path.exists(env_path):
     tint = wt.nodes.new('ShaderNodeMix')
     tint.data_type, tint.blend_type = 'RGBA', 'MULTIPLY'
     tint.inputs['Factor'].default_value = 1.0
-    tint.inputs['B'].default_value = (*lin(os.getenv('IRGE_SKY_TINT', 'FFF2E2')), 1)
-    wt.links.new(et.outputs['Color'], tint.inputs['A'])
+    tint.inputs['B'].default_value = (*lin(os.getenv('IRGE_SKY_TINT', 'FFE2C4')), 1)
+    # The HDRI carries its own sun (peak ~1e5, ~5 W/m2 per unit strength) from another direction than the sun lamp:
+    # two shadow sets, and indirect clamping cuts its bounce unevenly. Cap it so the dome lights and the lamp is the sun.
+    cap = wt.nodes.new('ShaderNodeVectorMath')
+    cap.operation = 'MINIMUM'
+    cap.inputs[1].default_value = (SKY_CAP,) * 3
+    wt.links.new(et.outputs['Color'], cap.inputs[0])
+    wt.links.new(cap.outputs['Vector'], tint.inputs['A'])
     wt.links.new(tint.outputs['Result'], bg.inputs['Color'])
-bg.inputs['Strength'].default_value = float(os.getenv('IRGE_SKY', '0.9'))
+bg.inputs['Strength'].default_value = float(os.getenv('IRGE_SKY', '3.2'))
 sun = bpy.data.lights.new('Sun', 'SUN')
-sun.energy = float(os.getenv('IRGE_SUN', '3.2'))
-sun.angle = math.radians(float(os.getenv('IRGE_SUN_ANGLE', '4.5')))   # soft, slightly hazy afternoon shadows
+sun.energy = float(os.getenv('IRGE_SUN', '12'))
+sun.angle = math.radians(float(os.getenv('IRGE_SUN_ANGLE', '6')))   # soft, slightly hazy afternoon shadows
 sun.color = (1.0, .9, .77)
 so = bpy.data.objects.new('Sun', sun)
 scene.collection.objects.link(so)
@@ -466,6 +513,7 @@ for g in [b for b in spec['walls'] if b['name'] == 'window-glass']:
         area_light('Window portal', (cx + inward * .09, cy, cz), (cx + inward * 2, cy, cz), 0, portal=True, shape=(d, h))
 
 # Practical lights: windowless rooms are lit as they would be in use; daylit rooms keep their lamps off.
+DOWNLIGHT = float(os.getenv('IRGE_DOWNLIGHT', '20'))   # halls and baths only; more spills flat light into every room
 lit_rooms = {r['n'] for r in p['rooms'] if r['t'] in ('bath', 'hall')}
 PRACTICALS = []
 for r in p['rooms']:
@@ -478,7 +526,7 @@ for r in p['rooms']:
         spots = [((r['x'] + r['w'] * (i + .5) / n_spots) if r['w'] > r['d'] else r['x'] + r['w'] / 2,
                   (r['y'] + r['d'] * (i + .5) / n_spots) if r['d'] >= r['w'] else r['y'] + r['d'] / 2) for i in range(n_spots)]
     for sx, sy in spots:
-        area_light('Ceiling downlight', (sx, sy, H - .03), (sx, sy, 0), .12, power=float(os.getenv('IRGE_DOWNLIGHT', '14')))
+        area_light('Ceiling downlight', (sx, sy, H - .03), (sx, sy, 0), .12, power=DOWNLIGHT)
         PRACTICALS.append((sx, sy))
 
 # ---------------------------------------------------------------- finalise meshes: apply modifiers, UV0, UV1
@@ -503,12 +551,17 @@ def cull_hidden(o):
         if (n.z < -.9 and c.z < .03) or (n.z > .9 and abs(c.z - H) < .002 and not o.get('irgeModel')) or            (o.name == 'Ceiling' and n.z > .9):
             doomed.append(f)
     bmesh.ops.delete(bm, geom=doomed, context='FACES')
+    if o.name == 'foundation':   # floors and walls cover its top: keep only the strip outside the walls
+        top = [f for f in bm.faces if f.normal.z > .9]
+        lip = -(mw @ Vector(o.bound_box[0])).x + .01
+        bmesh.ops.inset_region(bm, faces=top, thickness=lip, use_even_offset=True)
+        bmesh.ops.delete(bm, geom=top, context='FACES')
     bm.to_mesh(o.data)
     bm.free()
 
 
 log('objects', len(SHELL), len(COVER), len(SITE), len(PROPS))
-groups = {}
+groups, staged, authored = {}, {}, set()
 for key, objs in (('shell', SHELL), ('cover', COVER), ('site', SITE), ('props', PROPS), ('decor', DECOR)):
     if not objs:
         continue
@@ -523,6 +576,53 @@ for key, objs in (('shell', SHELL), ('cover', COVER), ('site', SITE), ('props', 
         else:
             cull_hidden(o)
             metric_uv(o)
+        if key != 'decor':
+            if 'Lightmap' in o.data.uv_layers:   # authored in library.py: straight-edged islands in metres
+                authored.add(o.name)
+            else:
+                o.data.uv_layers.new(name='Lightmap')
+            o.data.uv_layers.active = o.data.uv_layers['Lightmap']
+    staged[key] = objs
+
+# Lightmap UVs are unwrapped before the join: in multi-object edit mode smart_project picks projection axes per object, so a
+# cushion face stays one island. On the joined house the axes suit no piece, and curved faces split into unbakeable slivers.
+lit = [o for k, objs in staged.items() if k != 'decor' for o in objs]
+bpy.ops.object.select_all(action='DESELECT')
+for o in lit:
+    o.select_set(True)
+    keep = o.name in authored   # smart_project touches only selected faces
+    for seq in (o.data.vertices, o.data.edges, o.data.polygons):
+        seq.foreach_set('select', [not keep] * len(seq))
+bpy.context.view_layer.objects.active = lit[0]
+bpy.ops.object.mode_set(mode='EDIT')
+bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def lightmap_areas(o):   # (UV area, surface area) of an object's lightmap layer
+    me = o.data
+    me.calc_loop_triangles()
+    uv = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers['Lightmap'].data.foreach_get('uv', uv)
+    uv = uv.reshape(-1, 2)
+    tl = np.empty(len(me.loop_triangles) * 3, np.int64)
+    me.loop_triangles.foreach_get('loops', tl)
+    t = uv[tl.reshape(-1, 3)]
+    a = np.empty(len(me.loop_triangles), np.float32)
+    me.loop_triangles.foreach_get('area', a)
+    return float(np.abs(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])).sum() / 2), float(a.sum())
+
+
+# Authored islands are in metres: bring them to the density smart_project gave everything else.
+ref = [lightmap_areas(o) for o in lit if o.name not in authored]
+k_uv = math.sqrt(sum(u for u, _ in ref) / max(sum(a for _, a in ref), 1e-9))
+for o in lit:
+    if o.name in authored:
+        for d in o.data.uv_layers['Lightmap'].data:
+            d.uv *= k_uv
+log('lightmap unwrap', len(lit) - len(authored), 'smart-projected,', len(authored), 'authored, density', round(k_uv, 4))
+
+for key, objs in staged.items():
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
@@ -532,22 +632,15 @@ for key, objs in (('shell', SHELL), ('cover', COVER), ('site', SITE), ('props', 
     joined.name = {'shell': 'IRGE house', 'cover': 'IRGE roof and ceiling', 'site': 'IRGE site', 'props': 'IRGE furnishing',
                    'decor': 'IRGE decor'}[key]
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    if key != 'decor':
-        joined.data.uv_layers.new(name='Lightmap')
     groups[key] = joined
 
 # Pack every group into one shared lightmap. The lawn gets a fraction of the density of interiors.
 targets = [o for k, o in groups.items() if k != 'decor']
-for o in targets:
-    o.data.uv_layers.active = o.data.uv_layers['Lightmap']
 bpy.ops.object.select_all(action='DESELECT')
 for o in targets:
+    o.data.uv_layers.active = o.data.uv_layers['Lightmap']
     o.select_set(True)
 bpy.context.view_layer.objects.active = targets[0]
-bpy.ops.object.mode_set(mode='EDIT')
-bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-bpy.ops.object.mode_set(mode='OBJECT')
 if 'site' in groups:
     me = groups['site'].data
     uvl = me.uv_layers['Lightmap'].data
@@ -556,14 +649,42 @@ if 'site' in groups:
         k = .18 if -near - 4.5 < c.y < D + near + .5 and -near - .5 < c.x < W + near + .5 else .02
         for li in poly.loop_indices:
             uvl[li].uv *= k
-bpy.ops.object.mode_set(mode='EDIT')
-bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.select_all(action='SELECT')
+if 'props' in groups:   # furniture carries the small contact shadows; walls are smooth gradients and spare the texels
+    for uv in groups['props'].data.uv_layers['Lightmap'].data:
+        uv.uv *= 1.5
 # FRACTION: a fixed 4 px gap at any atlas size. The default (SCALED) inflates the gap around thousands of small islands
-# and left half the atlas empty.
-bpy.ops.uv.pack_islands(rotate=True, margin=float(os.getenv('IRGE_ISLAND_MARGIN', 4 / ATLAS)), margin_method='FRACTION', scale=True)
-bpy.ops.object.mode_set(mode='OBJECT')
-log('lightmap UVs packed', sum(len(o.data.polygons) for o in targets), 'faces')
+# and left half the atlas empty. At small atlases (factory smoke builds) the fixed gaps no longer fit and the packer
+# overflows the unit square, so repack with half the gap until the layout fits. Every attempt starts from the unwrap:
+# a layout the packer has already collapsed cannot be repacked.
+margin = float(os.getenv('IRGE_ISLAND_MARGIN', 4 / ATLAS))
+unwrapped = [np.empty(len(o.data.loops) * 2, np.float32) for o in targets]
+for o, uv in zip(targets, unwrapped):
+    o.data.uv_layers['Lightmap'].data.foreach_get('uv', uv)
+while True:
+    for o, uv in zip(targets, unwrapped):
+        o.data.uv_layers['Lightmap'].data.foreach_set('uv', uv)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', margin=margin, margin_method='FRACTION', scale=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    uvs = [np.empty(len(o.data.loops) * 2, np.float32) for o in targets]
+    for o, uv in zip(targets, uvs):
+        o.data.uv_layers['Lightmap'].data.foreach_get('uv', uv)
+    flat = np.concatenate(uvs).reshape(-1, 2)
+    fits = flat.min() > -1e-3 and flat.max() < 1 + 1e-3
+    # A packer that gives up scales every island to a point: inside [0, 1], yet the bake writes no texel.
+    spread = float((flat.max(0) - flat.min(0)).min())
+    if fits and spread > .5 or margin * ATLAS < .5:
+        break
+    log('lightmap layout', 'collapsed' if fits else 'overflowed', 'at margin', round(margin * ATLAS, 2), 'px, repacking')
+    margin /= 2
+log('lightmap UVs packed', sum(len(o.data.polygons) for o in targets), 'faces, margin', round(margin * ATLAS, 2), 'px, spread', round(spread, 3))
+assert spread > .5, f'lightmap layout collapsed (spread {spread:.3f})'
+for o in targets:   # every lightmap UV must land in the atlas, or that surface samples garbage
+    uv = np.empty(len(o.data.loops) * 2, np.float32)
+    o.data.uv_layers['Lightmap'].data.foreach_get('uv', uv)
+    assert uv.size == 0 or (uv.min() > -1e-3 and uv.max() < 1 + 1e-3), f'{o.name}: lightmap UVs outside the atlas'
 
 # ---------------------------------------------------------------- bake lighting only (direct + indirect diffuse)
 light = bpy.data.images.new('IRGE lightmap', ATLAS, ATLAS, alpha=False, float_buffer=True)
@@ -584,9 +705,9 @@ scene.cycles.max_bounces = 8
 scene.cycles.diffuse_bounces = 5
 scene.cycles.glossy_bounces = 2
 scene.cycles.transparent_max_bounces = 8
-scene.cycles.sample_clamp_indirect = 8
+scene.cycles.sample_clamp_indirect = float(os.getenv('IRGE_CLAMP_INDIRECT', '8'))   # 0 = off
 scene.render.bake.margin = 6
-scene.render.bake.margin_type = 'EXTEND'
+scene.render.bake.margin_type = 'EXTEND'   # ADJACENT_FACES pulls black from contact faces into lit island edges
 scene.render.bake.use_clear = True
 scene.render.bake.use_pass_direct = True
 scene.render.bake.use_pass_indirect = True
@@ -644,7 +765,8 @@ if os.getenv('IRGE_DENOISE', '1') == '1':
 # 8-bit sRGB PNG with a recorded linear scale, so sunlit patches keep their range.
 lum = px.max(axis=2)
 valid = lum[lum > 1e-4]
-SCALE = float(np.percentile(valid, 99.6)) / .95 if valid.size else 1.0
+assert valid.size, 'lightmap baked black'   # fail the build rather than ship an unlit house
+SCALE = float(np.percentile(valid, 99.6)) / .95
 enc = np.clip(px / SCALE, 0, 1)
 enc = np.where(enc <= .0031308, enc * 12.92, 1.055 * np.power(enc, 1 / 2.4) - .055)
 out_img = bpy.data.images.new('illumination', ATLAS, ATLAS, alpha=False, float_buffer=False)
@@ -653,7 +775,9 @@ out_img.pixels.foreach_set(rgba.ravel())
 out_img.filepath_raw = os.path.join(OUT, 'illumination.png')
 out_img.file_format = 'PNG'
 out_img.save()
-log('lightmap scale', SCALE)
+# The frozen viewers render at a fixed exposure, so the bundle carries its own: a stop gain on the stored scale.
+EXPOSURE = 2 ** float(os.getenv('IRGE_BAKE_EXPOSURE', '0.85'))
+log('lightmap scale', SCALE, 'exposure gain', round(EXPOSURE, 3))
 
 # ---------------------------------------------------------------- export
 for o in targets:
@@ -663,7 +787,7 @@ for o in targets:
                       (n.type == 'UVMAP' and n.uv_map == 'Lightmap')]:
                 mat.node_tree.nodes.remove(n)
     o['irgeSurface'] = 'lightmap'
-    o['irgeLightmapScale'] = SCALE
+    o['irgeLightmapScale'] = SCALE * EXPOSURE
 if 'site' in groups:
     groups['site']['irgeRole'] = 'site'
 
@@ -676,7 +800,7 @@ def sky_carrier():
     w, h = hdr.size
     raw = np.empty(w * h * 4, dtype=np.float32)
     hdr.pixels.foreach_get(raw)
-    rgb = raw.reshape(h, w, 4)[..., :3] * bg.inputs['Strength'].default_value
+    rgb = raw.reshape(h, w, 4)[..., :3] * SKY_DISPLAY   # what the eye is exposed for, apart from the bake's dome strength
     k = float(np.percentile(rgb.max(axis=2), 99.0)) / .95
     enc = np.clip(rgb / k, 0, 1)
     enc = np.where(enc <= .0031308, enc * 12.92, 1.055 * np.power(enc, 1 / 2.4) - .055)
@@ -737,7 +861,7 @@ def export(objs, name):
               export_cameras=False, export_image_format=os.getenv('IRGE_IMAGE_FORMAT', 'WEBP'))
     props = bpy.ops.export_scene.gltf.get_rna_type().properties.keys()
     if 'export_image_quality' in props:
-        kw['export_image_quality'] = 88
+        kw['export_image_quality'] = 80 if PROFILE == 'light' else 88
     if 'export_jpeg_quality' in props:
         kw['export_jpeg_quality'] = 88
     bpy.ops.export_scene.gltf(**kw)
@@ -765,8 +889,10 @@ rgb_images()
 sky = sky_carrier()
 export([groups[k] for k in ('shell', 'site', 'props', 'decor') if k in groups] + colliders + ([sky] if sky else []), 'baked.glb')
 export([groups['cover']] + lenses, 'roof.glb')
-report = {'device': DEVICE, 'atlas': ATLAS, 'samples': SAMPLES, 'bakeMs': BAKE_MS, 'totalMs': int((time.time() - T0) * 1000),
-          'lightmapScale': SCALE, 'faces': {k: len(o.data.polygons) for k, o in groups.items()},
+report = {'device': DEVICE, 'atlas': ATLAS, 'samples': SAMPLES, 'textureProfile': PROFILE, 'bakeMs': BAKE_MS, 'totalMs': int((time.time() - T0) * 1000),
+          'lightmapScale': SCALE * EXPOSURE, 'lighting': {'exposureStops': math.log2(EXPOSURE), 'sun': sun.energy, 'sunAngle': round(math.degrees(sun.angle), 2), 'sky': bg.inputs['Strength'].default_value, 'skyCap': SKY_CAP, 'skyDisplay': SKY_DISPLAY,
+                                               'downlight': DOWNLIGHT},
+          'faces': {k: len(o.data.polygons) for k, o in groups.items()},
           'colliders': len(COLLIDERS), 'hash': spec['hash']}
 json.dump(report, open(os.path.join(OUT, 'build-report.json'), 'w'), indent=1)
 log('done', json.dumps(report))
