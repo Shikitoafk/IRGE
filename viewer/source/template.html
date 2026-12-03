@@ -29,7 +29,8 @@ footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
 .embedded .badge,.embedded .side{display:none}
 .embedded .side,.embedded body:is([data-mode=walk],[data-mode=fly]) .badge{display:block}
 .embedded .side{position:absolute;bottom:12px;right:12px;background:none;padding:0}
-.embedded .side>:not(#reset):not(#rooms-picker){display:none}
+.embedded .side>:not(#reset):not(#rooms-picker):not(#go){display:none}
+.embedded #go{display:block;width:100%;margin-bottom:6px}
 .embedded #rooms-picker,.embedded #reset{background:#20312bf5;border:1px solid #d6dcca;border-radius:5px}
 .embedded #rooms-picker{margin-bottom:6px;padding:0 10px}
 .embedded #rooms-picker summary{min-height:42px;align-content:center}

@@ -9,6 +9,8 @@ const canvas=$('screen');
 const loading=$('loading');
 const parentOrigin=window.parent!==window&&/^https?:$/.test(location.protocol)?location.origin:null;
 const expected=new URLSearchParams(location.search).get('hash');
+const referenceAssets=new URLSearchParams(location.search).get('assets')==='reference';
+const mobile=matchMedia('(pointer: coarse)').matches;
 const embedded=Boolean($('house-data').textContent.trim());
 const waitMessage='Открываю 3D-сцену…';
 const failedMessage='3D-сцена недоступна. Откройте технический вид или попробуйте ещё раз.';
@@ -71,7 +73,8 @@ async function input() {
   if(!embedded) {
     sourceHash=expected;
     const selection=await askParent(expected);
-    return Contract.readSelection(selection,expected,AbortSignal.timeout(15000));
+    const fetchAsset=referenceAssets?(url,options)=>fetch(url,{...options,headers:{'X-IRGE-Assets':'reference'}}):fetch;
+    return Contract.readSelection(selection,expected,AbortSignal.timeout(15000),fetchAsset);
   }
   const spec=JSON.parse($('house-data').textContent);
   sourceHash=spec.hash;
@@ -114,8 +117,11 @@ function addSite(scene,spec) {
   }
 }
 
-function addGlass(scene,spec) {
-  const glass=new T.MeshBasicMaterial({color:'#acbec4',transparent:true,opacity:.1,depthWrite:false});
+function addGlass(scene,spec,physical=false) {
+  // Lightmapped scenes are lit physically: glazing is a thin, nearly clear reflector instead of a tint.
+  const glass=physical
+    ?new T.MeshStandardMaterial({color:'#e9f0f0',roughness:.04,metalness:0,transparent:true,opacity:.16,depthWrite:false,envMapIntensity:1.4})
+    :new T.MeshBasicMaterial({color:'#acbec4',transparent:true,opacity:.1,depthWrite:false});
   for(const b of spec.walls.filter(x=>x.name==='window-glass')) {
     const dimensions=b.d>b.w?[.014,b.h,b.d]:[b.w,b.h,.014];
     const panel=new T.Mesh(new T.BoxGeometry(...dimensions),glass);
@@ -124,13 +130,129 @@ function addGlass(scene,spec) {
   }
 }
 
+// Lightmapped PBR bundles (export_pbr.py): the atlas carries baked direct+indirect light only, materials stay
+// physically based. Diffuse ambient from the environment is removed so baked light is not counted twice;
+// the environment still supplies specular reflections.
+const noAmbientIBL=T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );','');
+const MAPS=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','aoMap'];
+
+function materialTextures(roots) {
+  const textures=new Set();
+  for(const root of roots) root.traverse(object=>{
+    if(!object.isMesh||!object.visible) return;
+    for(const material of [object.material].flat()) {
+      for(const key of MAPS) if(material[key]) textures.add(material[key]);
+    }
+  });
+  return [...textures];
+}
+
+async function limitTextures(textures,limit) {
+  const sources=new Set(textures.map(texture=>texture.source));
+  for(const source of sources) {
+    const image=source.data;
+    const long=Math.max(image?.width,image?.height);
+    if(!(long>limit)) continue;
+    try {
+      source.data=await createImageBitmap(image,{resizeWidth:Math.max(1,Math.round(image.width*limit/long)),
+        resizeHeight:Math.max(1,Math.round(image.height*limit/long)),resizeQuality:'high',
+        colorSpaceConversion:'none',premultiplyAlpha:'none'});
+    } catch {continue;}
+    source.needsUpdate=true;
+  }
+}
+
+function estimateTextures(textures) {
+  const unique=new Map();
+  for(const texture of textures) {
+    const key=`${texture.source.uuid}/${texture.colorSpace}/${texture.generateMipmaps}`;
+    const {width,height}=texture.image??{};
+    if(width&&height) unique.set(key,4*width*height*(texture.generateMipmaps?4/3:1));
+  }
+  return Math.round([...unique.values()].reduce((sum,bytes)=>sum+bytes,0)/1048576);
+}
+
+function upward(object,key) {
+  for(let node=object;node;node=node.parent) if(node.userData[key]!==undefined) return node.userData[key];
+  return undefined;
+}
+
+function lightmapMaterial(material,lightMap,scale,anisotropy,done) {
+  if(done.has(material)) return material;
+  done.add(material);
+  material.lightMap=lightMap;
+  material.lightMapIntensity=scale*Math.PI;
+  material.aoMap=null;   // the bake already holds occlusion
+  for(const key of MAPS) if(material[key]) material[key].anisotropy=anisotropy;
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_maps>',noAmbientIBL);
+  };
+  material.customProgramCacheKey=()=>'irge-lightmap-v1';
+  material.needsUpdate=true;
+  return material;
+}
+
+function prepareLightmapped(renderer,scene,roots,light) {
+  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  light.flipY=false;
+  light.channel=1;
+  // Islands are packed tightly; mip levels would blend neighbouring islands into dark seams.
+  light.generateMipmaps=false;
+  light.minFilter=T.LinearFilter;
+  const done=new Set();
+  let sky=null;
+  for(const root of roots) root.traverse(o=>{
+    if(!o.isMesh) return;
+    if(upward(o,'irgeRole')==='sky') {
+      sky={map:o.material.map,scale:upward(o,'irgeSkyScale')??1};
+      o.visible=false;
+      return;
+    }
+    const scale=upward(o,'irgeLightmapScale');
+    if(upward(o,'irgeSurface')!=='lightmap'||!Number.isFinite(scale)) return;
+    if(!o.geometry.attributes.uv1) throw Error('Lightmapped mesh without TEXCOORD_1');
+    o.material=Array.isArray(o.material)?o.material.map(m=>lightmapMaterial(m,light,scale,anisotropy,done))
+      :lightmapMaterial(o.material,light,scale,anisotropy,done);
+  });
+  renderer.toneMapping=T.AgXToneMapping;
+  if(sky?.map) {
+    sky.map.mapping=T.EquirectangularReflectionMapping;
+    sky.map.colorSpace=T.SRGBColorSpace;
+    scene.background=sky.map;
+    scene.backgroundIntensity=sky.scale;
+    scene.environment=sky.map;
+    scene.environmentIntensity=sky.scale;
+  }
+  return sky;
+}
+
+// Interiors are captured once from their own baked light: floors then reflect the room instead of the open
+// sky, and props that carry no lightmap (plants, decor, mirrors) receive light that matches the bake.
+function roomProbes(renderer,scene,spec) {
+  const pmrem=new T.PMREMGenerator(renderer);
+  const target=new T.WebGLCubeRenderTarget(mobile?64:128,{type:T.HalfFloatType});
+  const cube=new T.CubeCamera(.05,60,target);
+  try {
+    return spec.p.rooms.map(r=>{
+      cube.position.set(r.x+r.w/2,1.35,-(r.y+r.d/2));
+      cube.updateMatrixWorld(true);
+      cube.update(renderer,scene);
+      const surface=pmrem.fromCubemap(target.texture);
+      return {map:surface.texture,scale:1,surface};
+    });
+  } finally {target.dispose();pmrem.dispose();}
+}
+
 function collidersIn(root) {
   const bounds=[];
   root.updateMatrixWorld(true);
   root.traverse(node=>{
     if(node.userData.irgeCollider!==true) return;
     node.visible=false;
-    const {min,max}=new T.Box3().setFromObject(node);
+    const box=new T.Box3().setFromObject(node);
+    // The graphics exporter writes a meshless unit cube marker with half-extents in its scale.
+    if(box.isEmpty()&&!node.children.length) box.set(new T.Vector3(-1,-1,-1),new T.Vector3(1,1,1)).applyMatrix4(node.matrixWorld);
+    const {min,max}=box;
     if(min.y<1.54&&max.y>.12&&max.x>min.x&&max.z>min.z) {
       bounds.push({x:min.x,y:-max.z,w:max.x-min.x,d:max.z-min.z});
     }
@@ -162,13 +284,21 @@ async function sceneAssets(renderer,scene,bundle) {
     scene.environmentIntensity=.42;
   }
   const roles=new Set(glb.nodes?.map(node=>node.extras?.irgeRole));
+  const lightmapped=Boolean(glb.nodes?.some(node=>node.extras?.irgeSurface==='lightmap'));
+  let skyEnv=null;
   if(!roles.has('site')) addSite(scene,house);
-  if(!roles.has('glass')) addGlass(scene,house);
-  scene.add(new T.HemisphereLight('#eef7ff','#625b43',1.65));
-  const sun=new T.DirectionalLight('#ffe8ca',2.1);
-  sun.position.set(4,6,9);
-  scene.add(sun);
-  if(light) {
+  if(!roles.has('glass')) addGlass(scene,house,lightmapped);
+  if(lightmapped) {
+    if(!light) throw Error('Lightmapped bundle without illumination');
+    if(mobile) await limitTextures(materialTextures([main.scene,cover.scene]),1024);
+    skyEnv=prepareLightmapped(renderer,scene,[main.scene,cover.scene],light);
+  } else {
+    scene.add(new T.HemisphereLight('#eef7ff','#625b43',1.65));
+    const sun=new T.DirectionalLight('#ffe8ca',2.1);
+    sun.position.set(4,6,9);
+    scene.add(sun);
+  }
+  if(light&&!lightmapped) {
     light.flipY=false;
     light.anisotropy=Math.min(6,renderer.capabilities.getMaxAnisotropy());
     const baked=new T.MeshBasicMaterial({map:light});
@@ -181,11 +311,16 @@ async function sceneAssets(renderer,scene,bundle) {
     });
   }
   scene.add(main.scene,cover.scene);
-  return {roof:cover.scene,colliders};
+  const probes=lightmapped&&skyEnv?.map?roomProbes(renderer,scene,house):null;
+  const textures=lightmapped?estimateTextures([...materialTextures([main.scene,cover.scene]),light,...(skyEnv?.map?[skyEnv.map]:[])]):null;
+  return {roof:cover.scene,colliders,lightmapped,probes,sky:skyEnv,textures};
 }
 
-function createViewer(renderer,scene,spec,{roof,colliders}) {
-  const nav=Navigation.createNavigation(spec,colliders);
+// Eye adaptation for lightmapped scenes: interiors receive a fraction of the daylight outside.
+const EXPOSURE={outside:.92,inside:1.75};
+
+function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,probes,sky,textures}) {
+  const nav=Navigation.createNavigation(spec,colliders,{roomFraming:lightmapped});
   const plan=spec.p;
   const w=plan.width,d=plan.depth,h=plan.height;
   const stage=$('stage');
@@ -201,6 +336,8 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
   orbit.maxPolarAngle=Math.PI/2.05;
   const eye=1.60;
   const speed=1.68;
+  let flightSpeed=1,liftSpeed=0,turnSpeed=0;
+  const orbitPositions=new Map();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keys={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyQ:'q',KeyE:'e',
     ArrowUp:'w',ArrowDown:'s',ArrowLeft:'q',ArrowRight:'e',ShiftLeft:'boost',ShiftRight:'boost',Space:'up',KeyC:'down'};
@@ -242,17 +379,28 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
     current=index;
     $('place').textContent=index<0?'Перед домом':plan.rooms[index].n;
     [...map.children].forEach((button,i)=>button.classList.toggle('current',i===index));
+    showGuide();
+  }
+
+  function showGuide() {
+    $('go').hidden=mode!=='walk'||living<0||(!journey&&current>=0&&plan.rooms[current].t!=='hall');
   }
 
   function stopGuide() {
     if(!journey) return;
     journey=null;
     $('go').textContent='Пройти в гостиную';
+    showGuide();
   }
 
   function stopInput() {
     down.clear();touch.clear();velocity=[0,0];drag=null;
+    liftSpeed=0;turnSpeed=0;
     last=0;
+  }
+
+  function softenCut() {
+    if(!reduced) canvas.animate?.([{opacity:.64},{opacity:1}],{duration:180,easing:'ease-out'});
   }
 
   function alignRoom(i) {
@@ -267,6 +415,8 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
     const next=request==='exterior'||request==='dollhouse'?'aerial':request;
     if(!['walk','aerial','plan','fly'].includes(next)) return;
     const changed=mode!==next;
+    const previousRoof=roofOn;
+    if(mode==='aerial')orbitPositions.set(roofOn,camera.position.clone());
     stopInput();stopGuide();
     if(document.pointerLockElement===canvas) document.exitPointerLock?.();
     if(request==='exterior') roofOn=true;
@@ -287,7 +437,9 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
         const aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
         const scale=Math.max(1,1.10/Math.max(.37,aspect));
         const offset=roofOn?[w*.57,Math.max(h+1,d*.47),d*1.18]:[w*.86,d*1.11,d*.94];
-        camera.position.copy(orbit.target).add(new T.Vector3(...offset).multiplyScalar(scale));
+        const saved=orbitPositions.get(roofOn);
+        if(saved)camera.position.copy(saved);
+        else camera.position.copy(orbit.target).add(new T.Vector3(...offset).multiplyScalar(scale));
       }
       orbit.update();
       $('place').textContent=roofOn?'Объём дома':'Дом без крыши';
@@ -304,10 +456,11 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
       button.setAttribute('aria-pressed',String(button.dataset.modeButton===mode));
     });
     $('roof').hidden=mode!=='aerial';
-    $('go').hidden=mode!=='walk'||living<0;
+    showGuide();
     $('lock').hidden=!moves()||!canvas.requestPointerLock;
     $('roof').textContent=roofOn?'Снять крышу':'Показать крышу';
     roof.visible=mode==='walk'||mode==='fly'||(mode==='aerial'&&roofOn);
+    if(changed||previousRoof!==roofOn)softenCut();
     scheduleResize();
   }
 
@@ -332,26 +485,37 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
       const delta=Math.atan2(dx,dy)-yaw;
       yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*6);
     }
-    if(fraction===1&&++journey.leg===points.length) stopGuide();
+    if(fraction===1&&++journey.leg===points.length) {
+      if(poses[living]){yaw=poses[living][2];pitch=poses[living][3];softenCut();}
+      stopGuide();
+    }
   }
 
   function movePlayer(dt) {
     if(journey) {moveGuide(dt);return;}
     const held=[...down.values(),...touch.values()];
     const has=key=>held.includes(key);
-    const f=+has('w')-+has('s'),s=+has('d')-+has('a');
-    const scale=speed*(mode==='fly'?2.6:1)*(has('boost')?1.37:1)/Math.max(1,Math.hypot(f,s));
-    yaw+=(+has('e')-+has('q'))*dt*1.60;
-    const vx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*scale;
-    const vy=(Math.cos(yaw)*f-Math.sin(yaw)*s)*scale;
-    const k=reduced?1:1-Math.exp(-dt*(f||s?12:18));
+    const flying=mode==='fly';
+    const f=+has('w')-+has('s'),s=+has('d')-+has('a'),lift=flying?+has('up')-+has('down'):0;
+    const scale=speed*(flying?2.6*flightSpeed:1)*(has('boost')?1.37:1)/Math.max(1,Math.hypot(f,s,lift));
+    const turn=(+has('e')-+has('q'))*1.60;
+    turnSpeed+=(turn-turnSpeed)*(reduced?1:1-Math.exp(-dt*(turn?17:23)));
+    if(!turn&&Math.abs(turnSpeed)<.01)turnSpeed=0;
+    yaw+=turnSpeed*dt;
+    const forward=f*(flying?Math.cos(pitch):1);
+    const vx=(Math.sin(yaw)*forward+Math.cos(yaw)*s)*scale;
+    const vy=(Math.cos(yaw)*forward-Math.sin(yaw)*s)*scale;
+    const k=reduced?1:1-Math.exp(-dt*(f||s?13:22));
     velocity[0]+=(vx-velocity[0])*k;velocity[1]+=(vy-velocity[1])*k;
     if(!f&&!s&&Math.hypot(...velocity)<.008) velocity=[0,0];
-    if(mode==='fly'){
+    if(flying){
       const cap=T.MathUtils.clamp;
+      const vertical=(lift*.72+f*Math.sin(pitch))*scale;
+      liftSpeed+=(vertical-liftSpeed)*(reduced?1:1-Math.exp(-dt*(vertical?11:19)));
+      if(!vertical&&Math.abs(liftSpeed)<.01)liftSpeed=0;
       flightPosition=[
         cap(flightPosition[0]+velocity[0]*dt,-w,w*2),
-        cap(flightPosition[1]+(+has('up')-+has('down'))*dt*3,eye,h+18),
+        cap(flightPosition[1]+liftSpeed*dt,eye,h+18),
         cap(flightPosition[2]+velocity[1]*dt,-d,d*2)
       ];
     }else pos=nav.move(pos,velocity[0]*dt,velocity[1]*dt);
@@ -369,6 +533,16 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
       }else camera.position.set(flightPosition[0],flightPosition[1],-flightPosition[2]);
       camera.rotation.set(pitch,-yaw,0,'YXZ');
     } else if(mode==='aerial') orbit.update();
+    let adapting=false;
+    if(lightmapped) {
+      const room=mode==='walk'?current:mode==='fly'&&flightPosition[1]<h?nav.roomAt([flightPosition[0],flightPosition[2]]):-1;
+      const target=room>=0?EXPOSURE.inside:EXPOSURE.outside;
+      const now=renderer.toneMappingExposure;
+      renderer.toneMappingExposure=reduced||!frames?target:now+(target-now)*(1-Math.exp(-dt*2.6));
+      adapting=Math.abs(target-renderer.toneMappingExposure)>.004;
+      const env=probes&&room>=0?probes[room]:sky;
+      if(env?.map&&scene.environment!==env.map) {scene.environment=env.map;scene.environmentIntensity=env.scale;}
+    }
     renderer.render(scene,mode==='plan'?ortho:camera);
     frames++;
     if(!ready) {
@@ -378,7 +552,7 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
       loading.hidden=true;
       report('ready');
     }
-    if(moves()&&(journey||down.size||touch.size||velocity.some(Boolean))) drawSoon();
+    if(adapting||(moves()&&(journey||down.size||touch.size||liftSpeed||turnSpeed||velocity.some(Boolean)))) drawSoon();
     if(!raf) last=0;
   }
 
@@ -401,7 +575,7 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
     button.setAttribute('aria-label',r.n);
     button.disabled=!poses[i];
     button.onclick=()=>{
-      setMode('walk');alignRoom(i);reportNavigation('walk');
+      setMode('walk');alignRoom(i);softenCut();reportNavigation('walk');
       if(parentOrigin) $('rooms-picker').open=false;
       canvas.focus({preventScroll:true});
     };
@@ -423,6 +597,12 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
     else drawSoon();
   });
   canvas.addEventListener('blur',()=>{down.clear();velocity=[0,0];});
+  canvas.addEventListener('wheel',event=>{
+    if(mode!=='fly')return;
+    event.preventDefault();
+    flightSpeed=T.MathUtils.clamp(flightSpeed*Math.exp(-event.deltaY*.0012),.38,3.2);
+    $('place').textContent=`Свободный полёт · ${flightSpeed.toFixed(1)}×`;
+  },{passive:false});
   canvas.addEventListener('pointerdown',event=>{
     if(!moves()||locked||drag||event.button!==0) return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY};
@@ -474,7 +654,7 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
     });
   });
   document.querySelectorAll('[data-mode-button]').forEach(button=>button.onclick=()=>setMode(button.dataset.modeButton));
-  $('roof').onclick=()=>{roofOn=!roofOn;setMode('aerial');};
+  $('roof').onclick=()=>setMode(roofOn?'dollhouse':'exterior');
   $('reset').onclick=()=>{setMode('walk');alignRoom(-1);reportNavigation('walk');canvas.focus({preventScroll:true});};
   $('go').onclick=()=>{guide();canvas.focus({preventScroll:true});};
   canvas.addEventListener('webglcontextlost',event=>{
@@ -485,10 +665,25 @@ function createViewer(renderer,scene,spec,{roof,colliders}) {
     restoreTimer=setTimeout(()=>{loading.textContent=failedMessage;report('failed');},5000);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
-    clearTimeout(restoreTimer);lost=false;loading.textContent=waitMessage;drawSoon();
+    clearTimeout(restoreTimer);
+    try {
+      if(probes&&sky?.map) {
+        for(const probe of probes) probe.surface.dispose();
+        scene.environment=sky.map;scene.environmentIntensity=sky.scale;
+        const wasVisible=roof.visible;
+        roof.visible=true;
+        try {probes=roomProbes(renderer,scene,spec);} finally {roof.visible=wasVisible;}
+      }
+      lost=false;loading.textContent=waitMessage;drawSoon();
+    } catch {
+      loading.textContent=failedMessage;report('failed');
+    }
   });
   window.__irgeView=()=>({mode,position:[...pos],yaw,pitch,room:nav.roomAt(pos),roofVisible:roof.visible,
-    ready,source:spec.hash,frames,firstFrameMs,camera:camera.position.toArray(),colliderCount:colliders?.length??0});
+    ready,source:spec.hash,frames,firstFrameMs,camera:camera.position.toArray(),colliderCount:colliders?.length??0,
+    lightmapped:Boolean(lightmapped),probes:probes?.length??0,exposure:renderer.toneMappingExposure,memory:{...renderer.info.memory},
+    mobile,flightSpeed,estimatedTextureMiB:textures,estimatedProbeMiB:probes?Math.round(probes.reduce((sum,{surface})=>sum+8*surface.width*surface.height,0)/1048576):0,
+    drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
   setMode(requestedMode??'walk');
   if(!parentOrigin) canvas.focus({preventScroll:true});
   return {setMode(mode){setMode(mode);if(moves()) canvas.focus({preventScroll:true});}};
@@ -498,7 +693,7 @@ async function start() {
   const bundle=await input();
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.25:1.6));
   const scene=new T.Scene();scene.background=new T.Color('#a5b4ba');
   const media=await sceneAssets(renderer,scene,bundle);
   controls=createViewer(renderer,scene,bundle.house,media);
