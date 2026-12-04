@@ -215,7 +215,9 @@ async function main(){
  const viewerFiles=await Promise.all([['irge.html','text/html; charset=utf-8'],['irge-host.js','text/javascript; charset=utf-8']]
   .map(async([file,type])=>['/viewer/'+file,{type,bytes:await fs.readFile(path.join(site,'viewer',file))}]));
  const boot=performance.now();
- const browser=await chromium.launch({channel:'chrome',args:process.platform==='win32'?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']:[]});
+ const browserArgs=process.env.IRGE_CPU_CAPTURE==='1'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:
+  process.platform==='win32'?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']:[];
+ const browser=await chromium.launch({channel:'chrome',args:browserArgs});
  try{
   const report={browser:browser.version(),browserStartMs:Math.round(performance.now()-boot),viewerSha256:digest(viewerFiles[0][1].bytes),houses:[]};
   async function capture(dir,requiredVersion){

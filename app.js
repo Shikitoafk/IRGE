@@ -55,7 +55,10 @@ function renderAlternatives(){
   b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
-  const source=b.querySelector('.variant-source');if(source)source.textContent=/^house-[a-f0-9]{64}$/.test(matchRows[i]?.id||'')?'Детальный 3D':'';
+  const row=matchRows[i],source=b.querySelector('.variant-source');
+  if(source)source.textContent=row?.generation?.kind==='learned'?'План от обученной модели':
+   row?.generation?.kind==='procedural'?'Процедурная альтернатива':
+   /^house-[a-f0-9]{64}$/.test(row?.id||'')?'Детальный 3D':'';
   b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
  }
 }
@@ -459,7 +462,10 @@ function setupResultViews(){
    const index=matchRows.findIndex(row=>row.id===id);
    const label=$('variants').querySelector('[data-v="'+index+'"] .variant-source');
    const status=entry.job?.workerOnline===false&&generationStates.has(entry.state)?'unavailable':entry.state;
-   if(label&&label.textContent!==offerLabels[status])label.textContent=offerLabels[status];
+   const kind=matchRows[index]?.generation?.kind;
+   const provenance=kind==='learned'?'План от обученной модели':kind==='procedural'?'Процедурная альтернатива':'';
+   const text=[provenance,offerLabels[status]].filter(Boolean).join(' · ');
+   if(label&&label.textContent!==text)label.textContent=text;
    if(entry.state==='available')ready++;
   }
   const text='3D готово у '+ready+' из '+batch.entries.size+' вариантов';

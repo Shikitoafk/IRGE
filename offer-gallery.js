@@ -149,7 +149,11 @@ window.IRGEOfferGallery=(()=>{
   const actions=make('div','offer-card-actions');
   const explore=button('offer-explore','Открыть 3D',()=>choosePreview(index),`Открыть 3D · ${label}`);
   const approve=button('offer-approve','Выбрать этот дом',()=>document.dispatchEvent(new CustomEvent('irge:offer-confirm',{detail:index})),`Выбрать этот дом · ${label}`);
-  actions.append(explore,approve);body.append(heading,status,facts,costLabel,actions);card.append(media,body);
+  const source=row.source==='initial'?'Из каталога':row.generation?.kind==='learned'?'План от обученной модели':
+   row.generation?.kind==='procedural'?'Процедурная альтернатива':null;
+  actions.append(explore,approve);body.append(heading,status);
+  if(source)body.append(make('p','offer-card-facts offer-origin',source));
+  body.append(facts,costLabel,actions);card.append(media,body);
   const item=make('li','offer-stage');
   const stepName=make('strong',null,label),stepState=make('span',null,'Проверяем готовность');
   item.append(stepName,stepState);stages.append(item);

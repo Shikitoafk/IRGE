@@ -1,0 +1,36 @@
+{
+  "summary": [
+    {
+      "area": 60,
+      "rows": 5,
+      "catalogue": 0,
+      "learned": 5,
+      "fallback": 0
+    },
+    {
+      "area": 118,
+      "rows": 5,
+      "catalogue": 3,
+      "learned": 2,
+      "fallback": 0
+    },
+    {
+      "area": 150,
+      "rows": 5,
+      "catalogue": 0,
+      "learned": 5,
+      "fallback": 0
+    },
+    {
+      "area": 60,
+      "rows": 0,
+      "catalogue": 0,
+      "learned": 0,
+      "fallback": 0
+    }
+  ],
+  "hostedGuard": true,
+  "modeIsolation": true,
+  "persistedReplay": true,
+  "emptyWorkerProceduralFallback": 5
+}

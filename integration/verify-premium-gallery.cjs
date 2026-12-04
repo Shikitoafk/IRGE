@@ -13,12 +13,15 @@ const short={timeout:60000},long={timeout:15*60*1000};
 const invalidPreview=process.env.IRGE_GALLERY_BAD_PREVIEW;
 const expectBad=invalidPreview==='1'||invalidPreview==='version';
 const photo=process.env.IRGE_GALLERY_SITE_PHOTO;
+const learned=process.env.IRGE_GALLERY_LEARNED==='1';
 
 async function main(){
  assert(origin&&out&&new URL(origin).hostname==='127.0.0.1','Use a loopback server URL and an evidence directory');
  await fs.mkdir(out,{recursive:true});
  const replay=replayPath&&JSON.parse(await fs.readFile(replayPath,'utf8'));
- const browser=safari?await webkit.launch():await chromium.launch({channel:'chrome',args:process.platform==='win32'?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']:[]});
+ const args=process.env.IRGE_CPU_CAPTURE==='1'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:
+  process.platform==='win32'?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']:[];
+ const browser=safari?await webkit.launch():await chromium.launch({channel:'chrome',args});
  const viewport={width,height:mobile?844:900};
  const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',
   ...(process.env.IRGE_GALLERY_RECORD==='1'&&{recordVideo:{dir:out,size:viewport}})});
@@ -72,6 +75,11 @@ async function main(){
   const offer=await matched.json();
   assert.equal(offer.rows.length,5);
   assert.equal(offer.houseJobs.length,5);
+  if(learned){
+   assert.equal(offer.initialCount,0);
+   assert(offer.rows.every(row=>row.generation?.kind==='learned'&&row.generation.rehearsal===false));
+   data.generation=offer.rows.map(row=>row.generation);
+  }
   if(replay)assert.equal(offer.reused,true);
   const expected=offer.rows.map((row,i)=>{
    const item=offer.houseJobs[i];
@@ -83,6 +91,7 @@ async function main(){
   await page.locator('#offerProgressBar').waitFor(short);
   step('preparation');await capture('01-preparation');
   if(!await page.locator('#offerGallery').isVisible())await page.locator('#offerBrowse').click();
+  if(learned)assert.equal(await page.locator('.offer-origin').filter({hasText:'План от обученной модели'}).count(),5);
   await page.locator('#offerProgressBar[value="5"]').waitFor(long);
   await page.waitForFunction(count=>document.querySelectorAll('.offer-photo:not([hidden])').length===count,expectBad?4:5,long);
   if(expectBad){
@@ -122,6 +131,31 @@ async function main(){
    data.previews.push({hash:house,version:urls[0].split('/')[4]});
   }
   if(!replay)assert(transitions.some(item=>item.preview==='pending'),'Capture should be visible as pending in the real job feed');
+  if(learned){
+   assert.equal(new Set(expected).size,5);
+   data.verifiedAssets=[];
+   for(const [i,row] of offer.rows.entries()){
+    const response=await fetch(origin+'/api/houses/resolve',{method:'POST',headers:{'content-type':'application/json'},
+     body:JSON.stringify({offerKey:offer.key,planId:row.id})});
+    assert.equal(response.status,200);
+    const result=await response.json();
+    assert.equal(result.status,'asset');
+    assert.equal(result.houseSpec.hash,expected[i]);
+    assert.equal(result.assetVersion,data.previews[i].version);
+    assert.deepEqual(result.generation,row.generation);
+    for(const {url,byteLength,sha256} of [result.asset.model,result.asset.roof,result.asset.illumination]){
+     const assetUrl=new URL(url,origin);
+     assert.equal(assetUrl.origin,origin);
+     assert(assetUrl.pathname.includes(expected[i]));
+     const asset=await fetch(assetUrl);
+     assert.equal(asset.status,200);
+     const bytes=Buffer.from(await asset.arrayBuffer());
+     assert.equal(bytes.length,byteLength);
+     assert.equal(hash(bytes),sha256);
+     data.verifiedAssets.push({url,byteLength,sha256});
+    }
+   }
+  }
   const [resolution]=await Promise.all([route('/api/houses/resolve'),page.locator('[data-offer-index="4"] .offer-explore').click()]);
   const selected=await resolution.json();
   assert.deepEqual(resolution.request().postDataJSON(),{offerKey:offer.key,planId:offer.rows[4].id});
