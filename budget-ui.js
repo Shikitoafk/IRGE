@@ -4,7 +4,7 @@
  if(!form||!panel||!report)return;
  let storage;try{storage=localStorage;}catch{}
  const B=IRGEBudget,keys=Object.keys(B.blank()),rateKeys=B.rateKeys;
- let projectId=null,p=options[selected]||null,dirty=false;
+ let projectId=null,p=options[selected]||null,dirty=false,projectRate=null;
  const store={
   getItem:key=>storage?.getItem(projectId?key+':'+projectId:key),
   setItem:(key,value)=>storage.setItem(projectId?key+':'+projectId:key,value),
@@ -21,6 +21,9 @@
  const publish=()=>document.dispatchEvent(new CustomEvent('irge:budget-change',{detail:dirty?null:{...data}}));
  const draw=()=>{
   const e=B.estimate(data,p),q=e.q;
+  const intakeEstimate=B.areaEstimate(projectRate,p),intake=id('budgetIntakeEstimate');
+  intake.hidden=intakeEstimate===null;
+  if(!intake.hidden)intake.textContent='По вашей ставке из анкеты: около '+fmt(intakeEstimate)+'.';
   id('budgetGeometry').hidden=!q;
   if(q){set('budgetFootprint',number.format(q.footprint)+' м²');set('budgetPerimeter',number.format(q.perimeter)+' м');
    set('budgetFacade',number.format(q.grossFacade)+' м² · высота '+heightNumber.format(q.height)+' м, без вычета проёмов');}
@@ -50,8 +53,9 @@
  id('budgetClear').addEventListener('click',()=>{data=B.blank();const cleared=projectId?B.save(store,data):B.clear(store);dirty=false;delete form.dataset.contextEdited;fill();draw();publish();error.textContent=cleared?'':'Очистили форму, но браузер не подтвердил удаление сохранённой копии.';});
  document.addEventListener('irge:plan-rendered',e=>{p=e.detail;draw();});
  document.addEventListener('irge:project-context',e=>{
-  const {workspaceId,budget,legacy}=e.detail;
-  if(projectId===(workspaceId||null))return;
+  const {workspaceId,budget,legacy,rate}=e.detail;
+  projectRate=rate??null;
+  if(projectId===(workspaceId||null)){draw();return;}
   projectId=workspaceId||null;
   let existing;try{existing=store.getItem(B.key);}catch{}
   data=B.load(store);dirty=false;delete form.dataset.contextEdited;

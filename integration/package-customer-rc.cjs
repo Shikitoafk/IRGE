@@ -33,7 +33,7 @@ fs.copyFileSync(path.join(__dirname,'start-local.cjs'),path.join(output,'start-l
 
 const site=path.join(output,'release/site');
 const frontend=path.resolve(__dirname,'..');
-for(const name of ['app.js','onboarding.css']) {
+for(const name of ['app.js','assistant.js','onboarding.js','onboarding.css','budget.js','budget-ui.js','offer-gallery.js']) {
   fs.copyFileSync(path.join(frontend,name),path.join(site,name));
 }
 const html=fs.readFileSync(path.join(frontend,'index.html'),'utf8');

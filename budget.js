@@ -48,7 +48,11 @@ const IRGEBudget=(()=>{
   const data=normalize(raw);try{if(!storage)return false;storage.setItem(key,JSON.stringify({v:1,data}));return true;}catch{return false;}
  }
  function clear(storage){try{if(!storage)return false;storage.removeItem(key);return true;}catch{return false;}}
+ function areaEstimate(rate,plan){
+  const q=quantities(plan);
+  return q&&Number.isSafeInteger(rate)&&rate>0&&rate<=1e8?Math.round(rate*q.footprint):null;
+ }
  function astanaReference(data){return /^(астана|astana)$/iu.test(data.city)&&data.scope==='warm-shell'&&['brick','gasblock'].includes(data.material);}
- return Object.freeze({key,rateKeys:Object.freeze(rateKeys),labels,blank,normalize,quantities,estimate,load,save,clear,astanaReference});
+ return Object.freeze({key,rateKeys:Object.freeze(rateKeys),labels,blank,normalize,quantities,estimate,areaEstimate,load,save,clear,astanaReference});
 })();
 if(typeof module!=='undefined')module.exports=IRGEBudget;

@@ -74,7 +74,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   ['Санузлы, площади',p=>byType(p,'bath').map(m2).join(' / ')||'—'],
   ['Прихожая и коридор',p=>m2(byType(p,'hall').reduce((a,b)=>a+b,0))]
  ];
- let indices=[0,1],budgetData=null;
+ let indices=[0,1],budgetData=null,offerRate=null;
  const budgetMoney=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:0});
  const cash=n=>budgetMoney.format(n)+' ₸';
  const budgetFit={within:'В пределах лимита',overlap:'Может выйти за лимит',over:'Выше лимита'};
@@ -82,9 +82,10 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   budgetData=e.detail;
   if(dialog.open)drawPair();
  });
+ document.addEventListener('irge:offer-budget',e=>{offerRate=e.detail;});
  function drawPairBudget(a,b){
   const block=$('pairBudget'), summary=$('pairBudgetSummary'), values=$('pairBudgetValues'), cap=$('pairBudgetCap');
-  const quote=budgetData?[a,b].map(p=>IRGEBudget.estimate(budgetData,p)):null;
+  const quote=!document.documentElement.dataset.offerPreview&&budgetData?[a,b].map(p=>IRGEBudget.estimate(budgetData,p)):null;
   block.hidden=!quote?.every(e=>e.status==='quoted');
   summary.replaceChildren();values.replaceChildren();cap.textContent='';
   if(block.hidden)return;
@@ -111,7 +112,9 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   }
   const names=indices.map(variantName);
   $('pairLeftHead').textContent=names[0];$('pairRightHead').textContent=names[1];
-  $('pairStats').replaceChildren(...rows.map(([label,get])=>{
+  const estimate=plan=>{const total=IRGEBudget.areaEstimate(offerRate,plan);return total===null?'Ставка не указана':'≈ '+cash(total);};
+  const comparison=document.documentElement.dataset.offerPreview?[...rows,['По вашей ставке',estimate]]:rows;
+  $('pairStats').replaceChildren(...comparison.map(([label,get])=>{
    const tr=document.createElement('tr'),values=[label,get(a),get(b)];tr.dataset.different=String(values[1]!==values[2]);
    for(const [i,v] of values.entries()){const cell=document.createElement(i?'td':'th');if(!i)cell.scope='row';cell.textContent=v;tr.append(cell);}
    return tr;
@@ -119,7 +122,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   drawPairBudget(a,b);
   filterPair();
   [$('pairUseLeft'),$('pairUseRight')].forEach((btn,i)=>{
-   btn.textContent='Выбрать вариант '+(indices[i]+1);
+   btn.textContent=(document.documentElement.dataset.offerPreview?'К варианту ':'Выбрать вариант ')+(indices[i]+1);
    btn.setAttribute('aria-label','Открыть: '+names[i]);
   });
  }
@@ -136,6 +139,9 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   drawPair();dialog.showModal();
  }
  function use(i){
+  if(document.documentElement.dataset.offerPreview){
+   dialog.close();document.dispatchEvent(new CustomEvent('irge:offer-card',{detail:indices[i]}));return;
+  }
   stopReveal();mode='2d';choose(indices[i]);document.dispatchEvent(new Event('irge:variant-selected'));dialog.close();
   document.dispatchEvent(new Event('irge:workspace-plan'));
   const chosen=document.querySelector('[data-v="'+selected+'"]');chosen.focus({preventScroll:true});
@@ -419,6 +425,7 @@ function setupResultViews(){
   }
   const text='3D готово у '+ready+' из '+batch.entries.size+' вариантов';
   if(count.textContent!==text)count.textContent=text;
+  document.dispatchEvent(new CustomEvent('irge:offer-progress',{detail:{key:batch.key,entries:batch.entries}}));
  }
  function stopOfferProgress(){
   clearTimeout(offerProgress?.timer);
@@ -765,7 +772,9 @@ function setupResultViews(){
    hasReference=matchRows[selected]?.source==='film';
    setRoof(true);elevation=.67;
    if(!canvas.hidden)draw(next);
-   check();
+   if(document.documentElement.dataset.offerPreview&&!exploring()){
+    ++epoch;stopLookup();clearFrame();binding=null;job=null;state='idle';referenceMode=false;technicalAccepted=false;progress={phase:'prepare'};show();
+   }else check();
   }else show();
  }
  function selectView(next){

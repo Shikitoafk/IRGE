@@ -2,6 +2,9 @@
 const A=require('node:assert/strict'),B=require('./budget.js'),E=require('./engine.js'),Pack=require('./engineer-pack');
 const fs=require('node:fs'),vm=require('node:vm');
 const plan={area:120,width:10,depth:12,height:2.75};
+ A.equal(B.areaEstimate(300_000,plan),36_000_000);
+ A.equal(B.areaEstimate(null,plan),null);
+ A.equal(B.areaEstimate(300_000,{...plan,width:11}),null);
 const quoted={ceiling:18_000_000,city:'  Астана  ',scope:'warm-shell',material:'gasblock',materialsLow:'62000',materialsHigh:110_000,laborLow:30_000,laborHigh:58_000};
 const normalized=B.normalize(quoted);A.equal(normalized.city,'Астана');A.equal(normalized.materialsLow,62_000);
 const result=B.estimate(quoted,plan);
