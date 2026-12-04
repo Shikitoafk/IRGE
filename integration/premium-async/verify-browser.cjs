@@ -17,6 +17,32 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 const json = async (name,data) => fs.writeFile(path.join(evidence,name),JSON.stringify(data,null,2)+'\n');
 const request = {requestId:'guard-check-85',brief:{area:85,bed:2,bath:1,utility:false},options:{width:20,depth:20,allowRotation:false}};
 
+async function demo(browser) {
+  assert.deepEqual(await (await endpoint(gate)).json(),{mode:'demo',blender:false,capture:false,canSubmit:false});
+  const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  const errors = [], submissions = [];
+  page.on('pageerror',error => errors.push(error.message));
+  page.on('request',req => { if (new URL(req.url()).pathname === '/api/plans/match') submissions.push(req.method()); });
+  try {
+    await page.goto(origin);
+    await page.getByText('Демонстрационный режим.',{exact:false}).waitFor();
+    assert.equal(new URL(page.url()).search,'');
+    assert.equal(await page.locator('#guidedBrief').isVisible(),false);
+    assert.equal(await page.locator('#writtenBrief').isVisible(),false);
+    await page.getByRole('link',{name:'Открыть демо-анкету'}).click();
+    await page.locator('#welcome[open] #rehearsalNote').waitFor();
+    assert.equal(new URL(page.url()).search,'?competition=rehearsal');
+    assert.deepEqual(submissions,[]);
+    await page.goto(`${origin}/?competition=1`);
+    await page.locator('#offerGallery').waitFor({timeout:30000});
+    assert.equal(new URL(page.url()).search,'?competition=1');
+    assert.deepEqual(submissions,['POST']);
+    assert.deepEqual(errors,[]);
+    await page.screenshot({path:path.join(evidence,'demo-prepared-gallery.png')});
+    console.log('PASS demo landing, questionnaire-first rehearsal and explicit prepared gallery in Chromium touch mode');
+  } finally { await page.close(); }
+}
+
 async function submit(browser) {
   const readiness = await (await endpoint(gate)).json();
   assert.deepEqual(readiness,{mode:'live',blender:true,capture:true,canSubmit:true});
@@ -184,8 +210,8 @@ async function finish(browser) {
 }
 
 async function main() {
-  const tasks = {submit,pending:pendingReplay,finish};
-  assert(Object.hasOwn(tasks,mode),'Usage: verify-browser.cjs <submit|pending|finish> <origin> <package> <evidence>');
+  const tasks = {demo,submit,pending:pendingReplay,finish};
+  assert(Object.hasOwn(tasks,mode),'Usage: verify-browser.cjs <demo|submit|pending|finish> <origin> <package> <evidence>');
   await fs.mkdir(evidence,{recursive:true});
   const browser = await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try { await tasks[mode](browser); }

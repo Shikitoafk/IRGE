@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 
 function patch(file, changes) {
   let code = fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
@@ -19,6 +20,8 @@ function main(sourceArg, outputArg) {
   const source = path.resolve(sourceArg), output = path.resolve(outputArg);
   const release = JSON.parse(fs.readFileSync(path.join(source,'RELEASE.json')));
   assert.equal(release.source,'73d432a56f50e40e09c916fe608f54581876eb9e');
+  const inventory = readChecksums(source);
+  for (const [name, expected] of inventory) assert.equal(hashFile(source,name),expected,'Unexpected bundled file: '+name);
   execFileSync(process.execPath,[path.join(__dirname,'../pilot6-five/stage-performance.cjs'),source,output],{stdio:'inherit'});
   const backend = path.join(output,'release/backend'), site = path.join(output,'release/site');
   fs.copyFileSync(path.join(__dirname,'offers.cjs'),path.join(backend,'premium-offers.cjs'));
@@ -103,7 +106,28 @@ try { main(); }`]
   }`]
   ]);
   installBrowser(site);
+  const guide = fs.readFileSync(path.join(__dirname,'README.md'),'utf8').replace('../pilot6-five/PERFORMANCE.md',
+    'https://github.com/Shikitoafk/IRGE/blob/0ac5ebf591fdb406fff7c0b35fe2083cdd8f8a41/integration/pilot6-five/PERFORMANCE.md');
+  fs.writeFileSync(path.join(output,'PREMIUM_ASYNC.md'),guide);
   fs.writeFileSync(path.join(output,'RELEASE.json'),JSON.stringify({...release,premiumAsync:'local-only'},null,2)+'\n');
+  const files = [...inventory.keys(),'PREMIUM_ASYNC.md','release/backend/premium-offers.cjs','release/site/premium-generation.js'];
+  const sums = [...new Set(files)].sort().map(name => `${hashFile(output,name)}  ${name}`);
+  fs.writeFileSync(path.join(output,'SHA256SUMS'),sums.join('\n')+'\n');
+}
+
+function hashFile(directory,name) {
+  return createHash('sha256').update(fs.readFileSync(path.join(directory,name))).digest('hex');
+}
+
+function readChecksums(directory) {
+  const manifest = path.join(directory,'SHA256SUMS');
+  return new Map(fs.readFileSync(manifest,'utf8').trimEnd().split(/\r?\n/).map(line => {
+    const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
+    assert(match,'Invalid bundled checksum line');
+    const [,expected,name] = match;
+    assert(!path.isAbsolute(name) && !name.includes(':') && !name.split(/[\\/]/).includes('..'),'Invalid bundled checksum path');
+    return [name,expected];
+  }));
 }
 
 function installBrowser(site) {

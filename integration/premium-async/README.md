@@ -29,6 +29,7 @@ Set `IRGE_DEVELOPMENT_OUTBOX=1` before live startup. The optional consent form s
 
 ```powershell
 node integration/premium-async/verify-guards.cjs <staged-release> <prepared-Q72-data> <new-test-directory>
+node integration/premium-async/verify-browser.cjs demo http://127.0.0.1:18790 <staged-release> <evidence-directory>
 node integration/premium-async/verify-browser.cjs submit http://127.0.0.1:18913 <staged-release> <private-evidence-directory>
 node integration/premium-async/verify-browser.cjs pending http://127.0.0.1:18913 <staged-release> <private-evidence-directory>
 node integration/premium-async/verify-browser.cjs finish http://127.0.0.1:18913 <staged-release> <private-evidence-directory>
@@ -36,4 +37,4 @@ node integration/premium-async/verify-browser.cjs finish http://127.0.0.1:18913 
 
 The tests use a synthetic 85 m² written questionnaire. The private evidence directory contains a reusable bearer and must stay outside Git or release archives.
 
-Unchanged Q72 profiling shows baking and denoise are the largest costs, followed by exported textures. The existing encode-cache A/B verified 108 exact embedded WebPs across cache-off, verify and warm. The approved 256-sample renderer already uses Cycles adaptive threshold `0.025`. Reducing the cap or changing the threshold would alter lightmaps and still needs a controlled same-geometry visual and collision acceptance. Both settings remain pinned. Reuse already verified versioned PBR bundles and previews, never similar plans. The current acceptance retains one serial OptiX worker and the existing geometry/quality gates. See [the performance evidence](../pilot6-five/PERFORMANCE.md).
+Unchanged Q72 profiling shows baking and denoise are the largest costs, followed by exported textures. The existing encode-cache A/B verified 108 exact embedded WebPs across cache-off, verify and warm. The pinned `5f136af` renderer explicitly disables Cycles adaptive sampling and bakes at 256 samples. Adaptive sampling would change the lightmaps. A promotion needs a controlled same-geometry comparison of illumination and navigation across representative rooms. The encode cache belongs to the separate Graphics Lab exporter. It measured a 5.6 s export saving in one full-quality A/B and stays disabled here. The live path reuses only exact versioned PBR bundles and previews. The current acceptance retains one serial OptiX worker and the existing geometry and quality gates. See [the performance evidence](../pilot6-five/PERFORMANCE.md).
