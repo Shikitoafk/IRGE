@@ -42,13 +42,17 @@ footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
 .embedded #rooms-picker{top:12px;max-width:calc(100vw - 24px)}
 .embedded #rooms-picker summary{min-height:44px;align-content:center;padding:0 12px;font-size:13px}
 .embedded #rooms-picker[open]{width:min(216px,calc(100vw - 24px))}
-.embedded #map{display:grid;gap:2px;max-height:min(52dvh,342px);overflow:auto;margin:0;padding:2px 6px 6px;overscroll-behavior:contain;touch-action:pan-y}
+.embedded #map{display:grid;gap:2px;max-height:min(72dvh,342px);overflow:auto;margin:0;padding:2px 6px 6px;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#ae9e85 transparent}
 .embedded #map button{position:static;width:100%;min-height:44px;justify-items:start;padding:7px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:#fff6e6;font-size:13px}
 .embedded #map button:is(:hover,:focus-visible){background:#f5ebd222;outline-offset:-2px}
 .embedded #map button.current{color:#f9deb4;background:#f4d7a231;outline:0}
 .embedded #map button:disabled{opacity:.5}
 .embedded body:not([data-mode=walk]) #reset{display:none}
 .embedded :is(#rooms-picker,#reset){background:#222520f5;border:1px solid #f3ead65e}
+@media(max-width:540px){
+  .embedded body:is([data-mode=walk],[data-mode=fly]) #rooms-picker[open]{top:112px}
+  .embedded body:is([data-mode=walk],[data-mode=fly]) #map{max-height:clamp(92px,calc(100dvh - 196px),342px)}
+}
 #flightHeight{display:none;position:absolute;left:12px;bottom:111px;gap:5px}
 #flightHeight button{width:44px;height:44px;background:#20312bf5;border:1px solid #d6dcca;color:white;border-radius:6px;touch-action:none}
 </style>
