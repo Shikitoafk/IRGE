@@ -429,7 +429,8 @@ function setupResultViews(){
  let job,pollTimer,hasReference=false;
  let offerProgress;
  let epoch=0,previousFocus,referenceMode=false,progress={phase:'prepare'},waitHint,technicalAccepted=false;
- const exploring=()=>shell.matches(':modal');
+ const modalExplorer=()=>shell.matches(':modal');
+ const exploring=()=>modalExplorer()||shell.dataset.workspaceScene==='true';
  function showLoading(visible){
   if(visible&&loadingScreen.hidden){
    loadingHint.hidden=true;
@@ -557,16 +558,22 @@ function setupResultViews(){
   progress={phase:'prepare'};
  }
  function enterExplorer(){
+  if(modalExplorer())return;
+  header.hidden=false;
+  full.hidden=!document.fullscreenEnabled;
   if(exploring())return;
   previousFocus=document.activeElement;
   shell.removeAttribute('open');
-  header.hidden=false;
   shell.showModal();
-  full.hidden=!document.fullscreenEnabled;
  }
  function exitExplorer(){
   if(!exploring())return;
   if(document.fullscreenElement===surface)document.exitFullscreen().catch(()=>{});
+  if(!modalExplorer()){
+   $('workspacePlan').click();
+   $('workspacePlan').focus({preventScroll:true});
+   return;
+  }
   cancelPending();
   shell.close();
   shell.setAttribute('open','');
@@ -852,7 +859,21 @@ function setupResultViews(){
  controls.dollhouse.hidden=false;
  controls.walk.hidden=false;
  controls.fly.hidden=false;
- controls.plan.onclick=()=>{cancelPending();selectMode('2d');};
+ controls.plan.onclick=()=>{
+  if(document.fullscreenElement===surface)document.exitFullscreen().catch(()=>{});
+  cancelPending();
+  if(!exploring()){
+   if(state==='ready'){clearFrame();state='available';}
+   header.hidden=true;
+  }
+  selectMode('2d');
+ };
+ document.addEventListener('irge:workspace-default-view',event=>{
+  if(!offerKey||planId!==event.detail||document.documentElement.dataset.offerPreview)return;
+  const tracked=offerProgress?.key===offerKey&&offerProgress.entries.get(planId)?.state==='available';
+  const listed=matchHouseJobs.some(item=>item.planId===planId&&item.status==='asset');
+  if(tracked||listed||binding&&['available','ready'].includes(state))entry.click();
+ });
  controls.exterior.onclick=()=>selectView('exterior');
  controls.dollhouse.onclick=()=>selectView('dollhouse');
  controls.walk.onclick=()=>selectView('walk');
