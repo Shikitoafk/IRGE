@@ -14,6 +14,7 @@ const { rendererVersion } = require('./generation.cjs');
 
 const blenderStages = new Set(['modeling', 'furnishing', 'baking', 'exporting']);
 const maxAssetBytes = 64 * 1024 * 1024;
+const intermediates = ['lightmap-raw.exr', 'lightmap-denoised.exr', 'sky-carrier.jpg'];
 
 function settings(env) {
   for (const key of ['IRGE_FACTORY_DIR', 'IRGE_FACTORY_ROOT', 'IRGE_RENDER_ASSETS']) {
@@ -27,10 +28,15 @@ function settings(env) {
   const threads = Number(env.IRGE_FACTORY_THREADS || 4);
   const samples = Number(env.IRGE_FACTORY_SAMPLES || 256);
   const timeout = Number(env.IRGE_FACTORY_TIMEOUT_MS || 15 * 60_000);
+  const directory = path.resolve(env.IRGE_FACTORY_DIR);
+  if (process.platform === 'win32') {
+    assert(path.join(directory, 'work', 'r-AAAAAA', 'lightmap-denoised.exr').length < 240,
+      'Set IRGE_FACTORY_DIR to a shorter Windows path so Blender can open the render files');
+  }
   assert(Number.isInteger(threads) && threads >= 1 && threads <= 32, 'Expected 1–32 Blender threads');
   assert(Number.isInteger(samples) && samples >= 1 && samples <= 2048, 'Expected 1–2048 bake samples');
   assert(Number.isInteger(timeout) && timeout >= 5000 && timeout <= 60 * 60_000, 'Expected a bounded render timeout');
-  return { directory: path.resolve(env.IRGE_FACTORY_DIR), exporter, materials, blender, threads, samples, timeout };
+  return { directory, exporter, materials, blender, threads, samples, timeout };
 }
 
 function verify(dir, spec, original) {
@@ -81,12 +87,10 @@ function verify(dir, spec, original) {
   return sizes;
 }
 
-async function render(job, config, root, onStage, setChild) {
-  const dir = path.join(root, job.id);
+async function render(job, config, dir, onStage, setChild) {
   const spec = house.validate(JSON.parse(job.spec));
   assert.equal(job.id, 'house-' + spec.hash);
   const input = Buffer.from(JSON.stringify(spec) + '\n');
-  fs.mkdirSync(dir, { recursive: true });
   const source = path.join(dir, specName);
   fs.writeFileSync(source, input, { flag: 'wx' });
   const log = path.join(dir, 'blender.log');
@@ -123,7 +127,9 @@ async function render(job, config, root, onStage, setChild) {
     if (timedOut) throw Object.assign(Error('Blender timed out'), { code: 'render_timeout' });
     assert.equal(status, 0, 'Blender exited without a complete render');
     onStage('verifying');
-    return verify(dir, spec, input);
+    const sizes = verify(dir, spec, input);
+    for (const name of intermediates) fs.rmSync(path.join(dir, name), { force: true });
+    return sizes;
   } finally {
     clearTimeout(timer);
     stream.close();
@@ -137,7 +143,9 @@ async function main() {
   assert(/^Blender /m.test(version), 'Expected the Blender executable');
   const queue = openQueue(config.directory);
   const bundles = path.join(config.directory, 'bundles');
+  const work = path.join(config.directory, 'work');
   fs.mkdirSync(bundles, { recursive: true });
+  fs.mkdirSync(work, { recursive: true });
   const worker = randomUUID();
   let stopping = false;
   let active = null;
@@ -161,21 +169,28 @@ async function main() {
       if (!active) { await delay(750); continue; }
       const artifactId = randomUUID();
       const destination = path.join(bundles, artifactId);
+      const finalBundle = path.join(destination, active.id);
+      let temporary;
       let published = false;
       try {
-        const sizes = await render(active, config, destination, stage => queue.stage(active.id, worker, stage),
+        temporary = fs.mkdtempSync(path.join(work, 'r-'));
+        const sizes = await render(active, config, temporary, stage => queue.stage(active.id, worker, stage),
           process => { child = process; });
+        fs.mkdirSync(destination);
+        fs.renameSync(temporary, finalBundle);
+        temporary = null;
         published = queue.finish(active.id, worker, { artifactId, renderer: rendererVersion, sizes }, null);
         if (published) console.log('Verified detailed asset · ' + active.id);
       } catch (error) {
         const failure = stopping ? 'worker_interrupted' : error.code === 'render_timeout' ? 'render_timeout' : 'render_failed';
         const log = path.join(config.directory, 'last-worker-error.log');
-        const rendererLog = path.join(destination, active.id, 'blender.log');
+        const rendererLog = path.join(temporary || finalBundle, 'blender.log');
         const lastOutput = fs.existsSync(rendererLog) ? fs.readFileSync(rendererLog, 'utf8').slice(-6000) : '';
         fs.writeFileSync(log, failure + ' · ' + active.id + '\n' + error.message + '\n' + lastOutput);
         queue.finish(active.id, worker, null, failure);
         console.error(failure + ' · ' + active.id + ' · ' + error.message);
       } finally {
+        if (temporary && path.dirname(temporary) === work) fs.rmSync(temporary, { recursive: true, force: true });
         if (!published && path.dirname(destination) === bundles) fs.rmSync(destination, { recursive: true, force: true });
         active = null;
       }
