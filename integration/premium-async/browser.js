@@ -68,9 +68,6 @@ window.IRGEPremium = (() => {
   }
 
   function render(status) {
-    panel.heading.textContent = 'Подготовка детальных домов';
-    panel.summary.textContent = `${status.ready} из ${status.total} готовы с фасадом и интерьером.` +
-      (status.blocked ? ` Требуют внимания: ${status.blocked}.` : '');
     const { blender, capture } = status.health;
     panel.health.textContent = status.state === 'ready' ? 'Все модели и кадры проверены.' :
       !blender ? 'Подготовка домов приостановлена. Предложение и задания сохранены.' :
@@ -81,7 +78,9 @@ window.IRGEPremium = (() => {
     progress.hidden = false;
     progress.max = Math.max(1,status.total);
     progress.value = status.ready;
-    counters.textContent = panel.summary.textContent;
+    const count = `${status.ready} из ${status.total} домов готовы` +
+      (status.blocked ? `. Требуют внимания: ${status.blocked}.` : ' с фасадом и интерьером.');
+    if(counters.textContent!==count)counters.textContent=count;
     const browse = document.getElementById('offerBrowse');
     if (browse) browse.hidden = true;
     document.getElementById('offerStages').hidden = true;
@@ -117,8 +116,7 @@ window.IRGEPremium = (() => {
   function makePanel(token) {
     const base = node('section');
     base.id = 'premiumGeneration';
-    const heading = node('h2'), summary = node('p'), health = node('p'), time = node('p'), jobs = node('ol');
-    summary.setAttribute('role','status');
+    const health = node('p'), time = node('p'), jobs = node('ol');
     const open = node('button','Показать готовые варианты');
     open.type = 'button';
     const link = node('a','Ссылка для повторного открытия');
@@ -143,9 +141,9 @@ window.IRGEPremium = (() => {
       } catch { note.textContent = 'Не удалось сохранить согласие. Повторите попытку.'; }
       finally { submit.disabled = false; }
     };
-    base.append(heading,summary,health,time,jobs,open,link,form,note);
+    base.append(health,time,jobs,open,link,form,note);
     document.getElementById('offerPreparation').append(base);
-    return {base,heading,summary,health,time,jobs,open,form,note};
+    return {base,health,time,jobs,open,form,note};
   }
 
   async function poll(token) {

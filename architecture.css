@@ -157,8 +157,8 @@ html[data-workspace-tools] #welcome .next:disabled { background: var(--project-l
 #demoOnlyRehearsal[hidden], #premiumGeneration [hidden] { display: none; }
 #resultViewer[data-scene-blocked=true] :is(#view,#viewReal) { visibility: hidden; }
 #premiumGeneration { display: grid; gap: 10px; margin-top: 18px; }
-#premiumGeneration h2 { margin: 0; color: var(--ink); font: 650 clamp(19px,2vw,26px)/1.2 var(--sans); }
 #premiumGeneration :is(p,ol) { margin: 0; }
+#premiumGeneration p:empty { display: none; }
 #premiumGeneration ol { display: grid; gap: 6px; padding: 0; list-style: none; }
 #premiumGeneration li { padding: 10px 12px; border-radius: 10px; background: var(--project-selected); }
 #premiumGeneration :is(a,button) { justify-self: start; min-height: 44px; }
