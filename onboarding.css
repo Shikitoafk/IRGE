@@ -407,6 +407,7 @@ body:has(dialog.brief-modal[open]){overflow:hidden}
 .compare-plans{padding-block:4px 12px}
 .compare-head,.pair-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .compare-head h3{margin:0;font-size:16px}
+#offer3dCount{margin:3px 0 0;color:#4d6156;font:600 12px/1.3 var(--sans)}
 #compareOpen{min-height:44px;background:transparent;color:#713119;font-weight:700;padding:0 7px;text-decoration:underline;text-underline-offset:3px}
 #compareOpen:hover{background:#efe6d7}
 .compare-plans .variantbar{grid-template-columns:repeat(var(--variant-count,3),minmax(0,1fr));padding:2px 2px 4px}

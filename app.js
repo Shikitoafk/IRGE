@@ -1,6 +1,6 @@
 'use strict';
 const $=x=>document.getElementById(x), canvas=$('view'), ctx=canvas.getContext('2d');
-let matchRows=[],matchOfferKey=null,preferLive=false;
+let matchRows=[],matchHouseJobs=[],matchOfferKey=null,preferLive=false;
 let options=[],selected=0,mode='3d',roof=false,yaw=-2.38,elevation=.67,zoom=1,active=null;
 const fmt=(v)=>new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(v);
 function brief(){return {area:Number($('area').value),bed:Number($('bed').value),bath:Number($('bath').value),utility:$('utility').checked};}
@@ -17,12 +17,13 @@ function choose(v){
  });
 }
 function regenerate(preferred=0){
- try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;matchRows=[];matchOfferKey=null;renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
+ try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;matchRows=[];matchHouseJobs=[];matchOfferKey=null;renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
  catch(e){$('error').textContent=e.message;}
 }
 function applyMatch(match,preferred){
  if(!match?.plans?.length)return false;
- options=match.plans;matchRows=match.rows||[];matchOfferKey=match.key??null;renderAlternatives();
+ options=match.plans;matchRows=match.rows||[];matchHouseJobs=Array.isArray(match.houseJobs)?match.houseJobs:[];
+ matchOfferKey=match.key??null;renderAlternatives();
  choose(Math.max(0,Math.min(options.length-1,preferred)));
  return true;
 }
@@ -363,12 +364,22 @@ function setupResultViews(){
   baking:'Рассчитываем освещение',exporting:'Экспортируем файлы модели',verifying:'Проверяем готовую модель'
  };
  const generationStates=new Set(['queued','running']);
+ const offerStates={
+  asset:'available',generation_queued:'queued',generation_running:'running',generation_failed:'generation-failed',
+  generation_unavailable:'unavailable',generation_unsupported:'unsupported',generation_required:'pending'
+ };
+ const offerLabels={
+  available:'3D готово',queued:'В очереди на 3D',running:'Готовим 3D',
+  'generation-failed':'Сбой генерации','generation-error':'Уточняем статус 3D',
+  unavailable:'3D временно недоступно',unsupported:'Нет детального 3D',pending:'3D ещё не запущено',missing:'Файлы 3D недоступны'
+ };
  const technicalStates=new Set(['technical','pending','unsupported','unavailable','missing','error','failed','generation-failed','generation-error']);
  const coarse=window.matchMedia('(pointer: coarse)').matches;
  const walkHelp=coarse?'Потяните для обзора. Удерживайте стрелки для движения.':'Перетаскивание: обзор. WASD или стрелки: движение.';
  const flyHelp=coarse?'Стрелки: движение. + и −: высота.':'WASD: движение. Пробел и C: высота. Колесо: скорость.';
  let plan,offerKey,planId,binding,frame,viewer,viewerHost,lookup,load,timeout,view='exterior',state='technical',sentMode;
  let job,pollTimer,hasReference=false;
+ let offerProgress;
  let epoch=0,previousFocus,referenceMode=false,progress={phase:'prepare'},waitHint,technicalAccepted=false;
  const exploring=()=>shell.matches(':modal');
  function showLoading(visible){
@@ -393,6 +404,85 @@ function setupResultViews(){
   if(!job?.workerOnline)return 'Сервис генерации временно недоступен';
   if(state==='queued')return 'Ваш дом в очереди на подготовку';
   return Object.hasOwn(generationStages,job.stage)?generationStages[job.stage]:'Создаём детальную 3D-модель';
+ }
+ function showOfferProgress(batch){
+  const count=$('offer3dCount');
+  count.hidden=!batch?.entries.size;
+  if(count.hidden)return;
+  let ready=0;
+  for(const [id,entry] of batch.entries){
+   const index=matchRows.findIndex(row=>row.id===id);
+   const label=$('variants').querySelector('[data-v="'+index+'"] .variant-source');
+   const status=entry.job?.workerOnline===false&&generationStates.has(entry.state)?'unavailable':entry.state;
+   if(label&&label.textContent!==offerLabels[status])label.textContent=offerLabels[status];
+   if(entry.state==='available')ready++;
+  }
+  const text='3D готово у '+ready+' из '+batch.entries.size+' вариантов';
+  if(count.textContent!==text)count.textContent=text;
+ }
+ function stopOfferProgress(){
+  clearTimeout(offerProgress?.timer);
+  offerProgress?.request.abort();
+  offerProgress=null;
+  showOfferProgress(null);
+ }
+ function canPollOffer(entry){
+  return entry.job&&(generationStates.has(entry.state)||entry.state==='generation-error');
+ }
+ function scheduleOfferProgress(batch){
+  if(batch!==offerProgress||batch.polling||batch.timer||!Array.from(batch.entries.values()).some(canPollOffer))return;
+  batch.timer=setTimeout(()=>pollOfferProgress(batch),2500);
+ }
+ async function pollOfferProgress(batch){
+  batch.timer=null;
+  if(batch!==offerProgress||batch.request.signal.aborted)return;
+  batch.polling=true;
+  const requests=Array.from(batch.entries).filter(([id,item])=>canPollOffer(item)&&
+   !(id===planId&&batch.key===offerKey&&(pollTimer||lookup)));
+  const signal=AbortSignal.any([batch.request.signal,AbortSignal.timeout(10000)]);
+  const replies=await Promise.allSettled(requests.map(([,item])=>readJob(item.job,false,signal)));
+  if(batch!==offerProgress||batch.request.signal.aborted)return;
+  batch.polling=false;
+  replies.forEach((response,index)=>{
+   const [id,item]=requests[index];
+   if(batch.entries.get(id)!==item)return;
+   const result=response.status==='fulfilled'?response.value:{state:'generation-error'};
+   batch.entries.set(id,{hash:item.hash,state:result.state==='generated'?'available':result.state,
+    job:result.state==='generated'?null:result.job??item.job});
+  });
+  showOfferProgress(batch);
+  scheduleOfferProgress(batch);
+ }
+ async function trackOffer(key){
+  if(!key||!matchHouseJobs.length){if(offerProgress)stopOfferProgress();return;}
+  if(offerProgress?.rows===matchRows)return;
+  stopOfferProgress();
+  const batch={key,rows:matchRows,entries:new Map(),request:new AbortController()};
+  offerProgress=batch;
+  const jobs=matchHouseJobs;
+  const summaries=await Promise.all(batch.rows.slice(0,5).map(async(row)=>{
+   const summary=jobs.find(item=>item?.planId===row.id);
+   const state=summary&&Object.hasOwn(offerStates,summary.status)?offerStates[summary.status]:null;
+   if(!state||!row.plan)return null;
+   const hash=await IRGEPanoramaPlan.hash(row.plan);
+   if(!hash||hash!==summary.geometryHash)return null;
+   const result=summary.job?jobResult(summary.job,hash):{state};
+   return [row.id,{hash,state:result.state==='generated'?'available':result.state,job:result.job}];
+  }));
+  if(batch!==offerProgress)return;
+  batch.entries=new Map(summaries.filter(Boolean));
+  recordOfferProgress();
+  showOfferProgress(batch);
+  scheduleOfferProgress(batch);
+ }
+ function recordOfferProgress(){
+  const batch=offerProgress,entry=batch?.entries.get(planId);
+  if(!entry||batch.key!==offerKey)return;
+  if(binding?.hash===entry.hash)batch.entries.set(planId,{hash:entry.hash,state:'available'});
+  else if(job?.geometryHash===entry.hash)batch.entries.set(planId,{hash:entry.hash,state,job});
+  else return;
+  showOfferProgress(batch);
+  scheduleOfferProgress(batch);
  }
  function stopLookup(){
   clearTimeout(pollTimer);pollTimer=null;
@@ -659,6 +749,7 @@ function setupResultViews(){
    const delay=Number.isSafeInteger(job.pollAfterMs)?Math.max(750,Math.min(job.pollAfterMs,30000)):2000;
    pollTimer=setTimeout(()=>{pollTimer=null;check(false,'poll');},delay);
   }
+  recordOfferProgress();
   show();
   if(binding&&exploring()&&mode==='3d')start();
   else if(exploring()&&mode==='3d'&&['walk','fly'].includes(view)&&technicalStates.has(state)&&shell.dataset.sceneBlocked!=='true')technicalNavigation();
@@ -667,6 +758,7 @@ function setupResultViews(){
   const next=options[selected];
   const key=document.documentElement.dataset.planServer==='enabled'?matchOfferKey:null;
   const id=key?matchRows[selected]?.id:null;
+  trackOffer(key);
   if(next&&(next!==plan||key!==offerKey||id!==planId)){
    if(next!==plan)zoomPlan(1);
    plan=next;offerKey=key;planId=id;view='exterior';
@@ -710,6 +802,7 @@ function setupResultViews(){
  };
  quality.onclick=()=>check(!referenceMode);
  document.addEventListener('irge:plan-rendered',update);
+ document.addEventListener('irge:project-context',stopOfferProgress);
  update();
 }
 document.addEventListener('DOMContentLoaded',setupResultViews,{once:true});
