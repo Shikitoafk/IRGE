@@ -1,6 +1,6 @@
 'use strict';
 const $=x=>document.getElementById(x), canvas=$('view'), ctx=canvas.getContext('2d');
-let matchRows=[],matchHouseJobs=[],matchOfferKey=null,preferLive=false;
+let matchRows=[],matchHouseJobs=[],matchOfferKey=null,matchRequestId=null,preferLive=false;
 let options=[],selected=0,mode='3d',roof=false,yaw=-2.38,elevation=.67,zoom=1,active=null;
 const fmt=(v)=>new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(v);
 function brief(){return {area:Number($('area').value),bed:Number($('bed').value),bath:Number($('bath').value),utility:$('utility').checked};}
@@ -17,13 +17,13 @@ function choose(v){
  });
 }
 function regenerate(preferred=0){
- try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;matchRows=[];matchHouseJobs=[];matchOfferKey=null;renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
+ try{const p=[0,1,2].map(i=>generate(brief(),i));if(p.some(x=>audit(x).length))throw Error('Не удалось собрать непротиворечивый план.');options=p;matchRows=[];matchHouseJobs=[];matchOfferKey=null;matchRequestId=null;renderAlternatives();$('error').textContent='';choose([0,1,2].includes(preferred)?preferred:0);}
  catch(e){$('error').textContent=e.message;}
 }
 function applyMatch(match,preferred){
  if(!match?.plans?.length)return false;
  options=match.plans;matchRows=match.rows||[];matchHouseJobs=Array.isArray(match.houseJobs)?match.houseJobs:[];
- matchOfferKey=match.key??null;renderAlternatives();
+ matchOfferKey=match.key??null;matchRequestId=match.requestId??null;renderAlternatives();
  choose(Math.max(0,Math.min(options.length-1,preferred)));
  return true;
 }
@@ -457,7 +457,7 @@ function setupResultViews(){
   if(!key||!matchHouseJobs.length){if(offerProgress)stopOfferProgress();return;}
   if(offerProgress?.rows===matchRows)return;
   stopOfferProgress();
-  const batch={key,rows:matchRows,entries:new Map(),request:new AbortController()};
+  const batch={key,requestId:matchRequestId,rows:matchRows,entries:new Map(),request:new AbortController()};
   offerProgress=batch;
   const jobs=matchHouseJobs;
   const summaries=await Promise.all(batch.rows.slice(0,5).map(async(row)=>{
@@ -802,7 +802,9 @@ function setupResultViews(){
  };
  quality.onclick=()=>check(!referenceMode);
  document.addEventListener('irge:plan-rendered',update);
- document.addEventListener('irge:project-context',stopOfferProgress);
+ document.addEventListener('irge:project-context',event=>{
+  if(!offerProgress?.requestId||offerProgress.requestId!==event.detail?.requestId)stopOfferProgress();
+ });
  update();
 }
 document.addEventListener('DOMContentLoaded',setupResultViews,{once:true});

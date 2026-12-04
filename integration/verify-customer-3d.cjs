@@ -203,7 +203,7 @@ async function offerStatus(page,label){
     if(advance&&index===foreign)return route.fulfill({json:{job:{...job,geometryHash:'b'.repeat(64),status:'ready',stage:'ready'}}});
     await route.fulfill({json:{job}});
   });
-  await match(page,'Нас четверо, 118 м², 3 спальни, 2 санузла, без котельной.');
+  const {offer}=await match(page,'Нас четверо, 118 м², 3 спальни, 2 санузла, без котельной.');
   const badge=index=>page.locator(`#variants [data-v="${index}"]`);
   await badge(readyIndex).getByText('3D готово',{exact:true}).waitFor(timeout);
   await badge(target).getByText('В очереди на 3D',{exact:true}).waitFor(timeout);
@@ -214,7 +214,14 @@ async function offerStatus(page,label){
   assert.equal(await page.locator('#offer3dCount').textContent(),`3D готово у 2 из ${expected} вариантов`);
   assert.deepEqual(requests,[],'Browsing status does not download house asset files');
   await capture(page,label+'-offer-status');
-  console.log(`${label}: ${expected} alternatives, per-card status and ready count updated; foreign job rejected without fetching assets`);
+  const [replay]=await Promise.all([routeResponse(page,'/api/plans/match'),page.reload()]);
+  const reopened=await replay.json();
+  assert.equal(reopened.key,offer.key);
+  await badge(target).getByText('3D готово',{exact:true}).waitFor(timeout);
+  await page.evaluate(requestId=>document.dispatchEvent(new CustomEvent('irge:project-context',{detail:{requestId}})),offer.requestId);
+  assert(await page.locator('#offer3dCount').isVisible());
+  assert.equal(await page.locator('#offer3dCount').textContent(),`3D готово у 2 из ${expected} вариантов`);
+  console.log(`${label}: ${expected} alternatives, ready count and saved offer replay; foreign job rejected without fetching assets`);
 }
 
 async function demo(page,label){
