@@ -11,6 +11,7 @@ node integration/customer-generation/package.cjs <extracted-graphics-zip> <new-p
 Set-Location <new-payload-directory>
 $env:IRGE_DATA_DIR='C:/path/to/offers'
 $env:IRGE_FACTORY_DIR='C:/path/to/customer-factory'
+$env:IRGE_AUTO_GENERATE_OFFERS='1'
 node server.cjs
 # In a second terminal, from the same payload
 $env:IRGE_FACTORY_DIR='C:/path/to/customer-factory'
@@ -21,6 +22,16 @@ node generation-worker.cjs
 ```
 
 Open `http://127.0.0.1:18789`. The optional `IRGE_FACTORY_THREADS`, `IRGE_FACTORY_SAMPLES` and `IRGE_FACTORY_TIMEOUT_MS` default to four threads, 256 bake samples and 15 minutes. The worker always requests full materials, embedded WebP, furniture and a 2048 px PNG lightmap. Limits and release suitability depend on the measured hardware. Run the packaged `smoke.cjs` with the worker off to check the three existing house profiles and the offline response.
+
+`IRGE_AUTO_GENERATE_OFFERS=1` prepares each compatible row in a normal questionnaire offer. It is restricted to loopback. The match response adds `houseJobs`, an array in offer order containing `planId`, `geometryHash`, `status` and, where applicable, `job`, `reason` or `assetProfile`. Prepared rows report `asset`. Missing rows queue only with a live worker. This prepares up to five independently bound plans while keeping the catalogue-first offer itself unchanged. An empty offer returns an empty `houseJobs` array. Open a ready row using the usual resolve call. With this setting unset, resolution queues only the selected row.
+
+Run the five-house check against the combined Frontend package with fresh offer and Factory directories and a live local worker.
+
+```powershell
+node integration/customer-generation/verify-five.cjs http://127.0.0.1:18789 <playwright-core-dir> <chrome.exe> <evidence.json>
+```
+
+It submits a synthetic 60 m² questionnaire once, checks that five distinct jobs start from that offer, then verifies all five bundles and opens them through the browser. It records actual worker stages, exact plans, 15 asset checksums, conditional cache hits, walking, flight and reopening. A complete five-house run takes several sequential Blender renders. To resume after an interrupted test, restart the API and Blender worker on the same data directories and loopback port, then rerun the command with `--resume`. This replays the same recorded offer into Chromium.
 
 For the existing loopback learned overlay, build it in its own folder with its own data and apply `require('./integration/customer-generation/package.cjs').install('/path/to/disposable-overlay-package')` from this checkout. This exercises procedural and learned selected rows through the same resolver and renderer. The learner remains local and opt-in. The worker never trains a model.
 
@@ -72,3 +83,5 @@ Offers remain in `IRGE_DATA_DIR/offers.sqlite`. The existing Factory `jobs` tabl
 Blender builds in a short private `IRGE_FACTORY_DIR/work/r-*` directory. Use a short Factory root on Windows. After verification, the worker discards intermediate EXR files and the temporary sky image, and moves the bundle to `IRGE_FACTORY_DIR/bundles/<artifact-id>/house-<full-hash>`. It publishes a pointer only after Blender succeeds, the copied HouseSpec and worker render hash match, and all three assets pass validation. The manifest uses `irge.house-assets/1` with added renderer metadata. New artifacts are checked with the existing resolver and carry digest ETags. A damaged bundle is withheld and can be rebuilt on the next resolution with a worker available. Keep the Factory root private and persistent. Published assets are accessible through the existing same-origin asset URLs.
 
 Local verification requires a real Blender process and the agreed exporter revision. A hosted service needs an approved Linux Blender worker plus the API and worker on the same host or an appropriate shared durable filesystem for SQLite and assets. Keep shared SQLite on a filesystem whose locking works across those processes. Start with one active Blender process and an operator-limited private pilot. Budget about 30–45 MB per completed house plus room for active render files and existing data. The current 500 MB staging volume is too small for an open-ended catalog. Set an explicit capacity and uncached-job budget for the host, track remaining space, and retain assets referenced by saved projects. The current Railway plan and deployment remain pinned until a compatible worker host and budget are approved. Disable customer generation if no worker is available. Keep learning disabled on public staging.
+
+On December 4 the existing Railway Trial volume was 500 MB with about 35.6 MB used. Railway documents a 1 GB memory cap and shared CPU for the Trial. A local full-detail Blender process reached a 1,916 MiB peak working set. The verified configuration therefore stays on the local PC. Treat 4 GiB RAM and at least 1 GB of writable storage as a starting point for one measured, limited pilot, with enough headroom for the five published bundles and scratch. Confirm the actual resources and latency on any future Linux host before activation. [Railway Trial limits](https://docs.railway.com/pricing/free-trial) · [Volume limits](https://docs.railway.com/volumes/reference)

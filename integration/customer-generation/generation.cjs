@@ -5,6 +5,7 @@ const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
 const { openQueue, maxAttempts, publicId } = require('./factory-queue.cjs');
 const { createAssetStore, manifestName } = require('./house-assets.cjs');
+const { fromPlan } = require('./house-spec.cjs');
 
 const rendererVersion = 'customer-pbr-v1';
 const offline = { status: 'generation_unavailable', reason: 'worker_offline' };
@@ -119,7 +120,26 @@ function createGeneration(directory) {
     else respond(200, { job });
   }
 
-  return { resolve, http, file: (hash, file) => find(hash)?.files[file],
+  function prepareOffer(offer, approvedAssets) {
+    return offer.rows.map(row => {
+      const planId = row.id;
+      let spec;
+      try { spec = fromPlan(row.plan); }
+      catch { return { planId, status: 'generation_unsupported', reason: 'invalid_house_spec' }; }
+      const geometryHash = spec.hash;
+      if (approvedAssets.resolve(spec)) return { planId, geometryHash, status: 'asset' };
+      try {
+        const { status, job, reason, assetProfile } = resolve(spec);
+        return { planId, geometryHash, status, ...(job && { job }), ...(reason && { reason }),
+          ...(assetProfile && { assetProfile }) };
+      } catch (error) {
+        console.error('Prepare offer:', error.message);
+        return { planId, geometryHash, status: 'generation_unavailable', reason: 'factory_temporarily_unavailable' };
+      }
+    });
+  }
+
+  return { resolve, prepareOffer, http, file: (hash, file) => find(hash)?.files[file],
     availability: () => queue?.isOnline() ? 'online' : 'offline', close: () => queue?.close() };
 }
 
