@@ -1,0 +1,82 @@
+{
+  "offlineSha256": "c8f5351859e52d4cdfd10dec530189691d4abc913808dd92c5b9a143882dbbba",
+  "hash": "788d529a02d9ca092817f32f87116697a257d69f314f428aaa58278faf76c278",
+  "browser": "158.0.8127.108",
+  "views": [
+    {
+      "role": "exterior",
+      "name": "exterior.png",
+      "camera": [
+        12.484347718281835,
+        7.667256264724268,
+        9.8337494893883
+      ],
+      "room": -1,
+      "mode": "aerial",
+      "roofVisible": true
+    },
+    {
+      "role": "living",
+      "name": "living.png",
+      "camera": [
+        3.4000000000000012,
+        1.6,
+        -2.960000000000001
+      ],
+      "room": 1,
+      "mode": "walk",
+      "roofVisible": true
+    },
+    {
+      "role": "kitchen",
+      "name": "kitchen.png",
+      "camera": [
+        8.099277959002626,
+        1.6,
+        -4.253764494893309
+      ],
+      "room": 7,
+      "mode": "walk",
+      "roofVisible": true
+    },
+    {
+      "role": "bedroom",
+      "name": "bedroom.png",
+      "camera": [
+        3.4000000000000012,
+        1.6,
+        -8.484524685107505
+      ],
+      "room": 3,
+      "mode": "walk",
+      "roofVisible": true
+    },
+    {
+      "role": "bathroom",
+      "name": "bathroom.png",
+      "camera": [
+        3.4000000000000012,
+        1.6,
+        -10.565331107679098
+      ],
+      "room": 4,
+      "mode": "walk",
+      "roofVisible": true
+    },
+    {
+      "role": "cutaway",
+      "name": "cutaway.png",
+      "camera": [
+        15.867955978376912,
+        16.922549901795612,
+        6.363014375486544
+      ],
+      "room": 4,
+      "mode": "aerial",
+      "roofVisible": false
+    }
+  ],
+  "network": [],
+  "pageErrors": [],
+  "embeddedDigestCount": 3
+}

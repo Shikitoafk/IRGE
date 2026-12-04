@@ -66,3 +66,21 @@ The 168.73 m² reference uses the existing exact Pilot 6 example with four bedro
 3D Engine coordinated access to the RTX 3050 with Graphics Lab. The 168.73 m² H21 render used Blender 4.3.2, the packaged `5f136af` exporter, OPTIX and the 256-sample 2048 px lightmap with full textures. The bake took 52.5 seconds and the exporter took 104.3 seconds in total. The three PBR files and both gallery images retained the original geometry binding. The furnished scene passed 11 viewpoints, 121 routes and 18 furniture approaches. Chromium walked through the scene, showed the kitchen, bedroom and bath, entered flight mode and hid the roof with zero HTTP requests.
 
 [H21 exterior](product-results/renders/pilot6-h21/poster-exterior.webp) · [H21 living room](product-results/renders/pilot6-h21/poster-interior.webp) · [H21 furnished cutaway](product-results/renders/pilot6-h21/cutaway.png) · [Exact render digests](product-results/renders/pilot6-h21/assets.json) · [Browser evidence](product-results/renders/pilot6-h21/browser.json)
+
+The first house from the 72 m² questionnaire ran through the stock Factory worker from the **original saved offer**. Another Blender process started after the first attempt began. 3D Engine stopped its own exporter, then resumed the same job `10810652-fcf2-46a2-a233-6c111c3426f6` after the RTX cleared. The second attempt finished at 256 samples on OPTIX. The full HouseSpec, plan selection, checkpoint provenance and all five asset and preview digests passed verification. The furnished audit passed 49 routes and nine furniture approaches. In a separate Chromium replay with the worker offline, the saved gallery downloaded only its 2D preview before selection. Opening the original row fetched the three expected 3D files and entered the living room. All five HTTP files also returned 304 with their recorded ETag.
+
+[Questionnaire gallery after rendering](product-results/renders/questionnaire-72/cached-gallery.png) · [Walkthrough](product-results/renders/questionnaire-72/questionnaire-walkthrough.png) · [Original Factory job and five HTTP digests](product-results/renders/questionnaire-72/reopen.json)
+
+The comparison house from frozen Pilot 5 used the same brief, seed, Blender build, OPTIX device, exporter, textures and 256-sample lightmap. Both furnished scenes passed all 121 tested room-to-room routes. The cutaways show the shorter, wider Pilot 6 layout. Its utility room shares the kitchen bank and the mid-house bathroom arrangement differs. Pilot 5 uses a deeper footprint, with utility near the entrance on the living-room side. The two buildings differ, so render times are descriptive. The architectural tradeoffs in the paired plans hold the brief constant.
+
+| Pilot 6 GRU | Frozen Pilot 5 |
+| --- | --- |
+| ![Pilot 6 H21 cutaway](product-results/renders/pilot6-h21/cutaway.png) | ![Frozen Pilot 5 H21 cutaway](product-results/renders/pilot5-h21/cutaway.png) |
+| [Pilot 6 living room](product-results/renders/pilot6-h21/poster-interior.webp) | [Frozen Pilot 5 living room](product-results/renders/pilot5-h21/poster-interior.webp) |
+| [Pilot 6 asset digests](product-results/renders/pilot6-h21/assets.json) | [Frozen Pilot 5 asset digests](product-results/renders/pilot5-h21/assets.json) |
+
+The second additional Pilot 6 scene is the **125.81 m² cross-hall** from a held-out request. It passed all 81 furnished routes and 13 furniture approaches, plus interactive Chromium checks at full quality. All three Pilot 6 scenes and the one Pilot 5 comparator passed independent verification of their HouseSpecs, twelve PBR files, and eight gallery images. The optional H13 CPU backup was stopped in the bake stage once the requested scenes passed, so it contributes no render result.
+
+[Cross-hall exterior](product-results/renders/pilot6-cross-hall/poster-exterior.webp) · [Cross-hall interior](product-results/renders/pilot6-cross-hall/poster-interior.webp) · [Rendered side-by-side comparison](product-results/renders/matched-h21.jpg) · [Independent render verification](product-results/renders/verified-four-renders.json)
+
+The final local package preserves the bytes of the accepted rendering assets, viewer, exporter, material inputs, and offline files. [File verification counts](product-results/unchanged-rendering-files.json)

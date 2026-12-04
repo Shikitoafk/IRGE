@@ -67,10 +67,10 @@ async function screenshots(release,origin,match,request,spec,expected,out) {
   }finally{await browser.close();}
 }
 
-async function main(releaseArg,original,factorySource,previews,out) {
-  assert(releaseArg&&original&&factorySource&&previews&&out,
+async function main(releaseArg,original,factorySource,previews,outArg) {
+  assert(releaseArg&&original&&factorySource&&previews&&outArg,
     'Usage: reopen-render.cjs <candidate> <questionnaire proof> <stopped original Factory root> <preview directory> <new output directory>');
-  const release=path.resolve(releaseArg);
+  const release=path.resolve(releaseArg),out=path.resolve(outArg);
   const recorded=await read(path.join(original,'product.json'));
   const {request,houses}=recorded.pilot6;
   const state=path.join(out,'offers'),factory=path.join(out,'factory');

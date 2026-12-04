@@ -1,0 +1,124 @@
+{
+  "geometryHash": "339ff8f49f50f852830306c96ee7be5aada0b01bed0b3608a86cc5a9e2a28374",
+  "assetVersion": "d7d848bb1c4eb32d329c4601f0da7da0d61bbf58dcc4da4556c7924c5b08f116",
+  "generation": {
+    "kind": "learned",
+    "checkpoint": "pilot-6-d286507-gru-quality",
+    "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+    "seed": 2348875561,
+    "trial": 19,
+    "geometryHash": "339ff8f49f50f852830306c96ee7be5aada0b01bed0b3608a86cc5a9e2a28374",
+    "decoding": "sample-validate-repair",
+    "geometry": "deterministic",
+    "rehearsal": false
+  },
+  "report": {
+    "device": "OPTIX",
+    "atlas": 2048,
+    "samples": 256,
+    "textureProfile": "full",
+    "bakeMs": 67466,
+    "totalMs": 117290,
+    "lightmapScale": 3.6819527926990427,
+    "lighting": {
+      "exposureStops": 0.85,
+      "sun": 12,
+      "sunAngle": 6,
+      "sky": 3.200000047683716,
+      "skyCap": 20,
+      "skyDisplay": 1,
+      "downlight": 20
+    },
+    "faces": {
+      "shell": 808,
+      "cover": 71,
+      "site": 2121,
+      "props": 71059,
+      "decor": 96243
+    },
+    "colliders": 11,
+    "hash": "339ff8f49f50f852830306c96ee7be5aada0b01bed0b3608a86cc5a9e2a28374",
+    "customer": true,
+    "furnishedRooms": [
+      {
+        "index": 1,
+        "type": "living",
+        "piece": "sofa"
+      },
+      {
+        "index": 2,
+        "type": "bed",
+        "piece": "bed"
+      },
+      {
+        "index": 3,
+        "type": "bath",
+        "piece": "toilet"
+      },
+      {
+        "index": 4,
+        "type": "kitchen",
+        "piece": "worktop"
+      },
+      {
+        "index": 5,
+        "type": "bed",
+        "piece": "bed"
+      }
+    ],
+    "doors": 7,
+    "windows": 4,
+    "lightmapMean": 0.5300845503807068,
+    "materials": 45
+  },
+  "rendered": {
+    "baked.glb": {
+      "bytes": 24927956,
+      "sha256": "3019d25ffc8e1881bbc6f7833614050dc56f98dd4985ba7ca9e01336cc781c4f"
+    },
+    "roof.glb": {
+      "bytes": 1401244,
+      "sha256": "0bc0ce72ada7d255516681d5039dbef4ad0f3cc6621539401e8f13c6e43fdb53"
+    },
+    "illumination.png": {
+      "bytes": 3155486,
+      "sha256": "6204211d52cc356831767a16e55c2742f7e242af505166a2550978c5c4780c3c"
+    }
+  },
+  "digests": {
+    "model": {
+      "sha256": "3019d25ffc8e1881bbc6f7833614050dc56f98dd4985ba7ca9e01336cc781c4f",
+      "bytes": 24927956,
+      "conditionalStatus": 304
+    },
+    "roof": {
+      "sha256": "0bc0ce72ada7d255516681d5039dbef4ad0f3cc6621539401e8f13c6e43fdb53",
+      "bytes": 1401244,
+      "conditionalStatus": 304
+    },
+    "illumination": {
+      "sha256": "6204211d52cc356831767a16e55c2742f7e242af505166a2550978c5c4780c3c",
+      "bytes": 3155486,
+      "conditionalStatus": 304
+    },
+    "exterior": {
+      "sha256": "9b3958deeae210038c49b116d28b5116dc8d6cd1830bb6416c0d71473fdafe1f",
+      "bytes": 93048,
+      "conditionalStatus": 304
+    },
+    "interior": {
+      "sha256": "361716effce5d2de4cc6a474cbdfc6dca9c417d1fe67463a8a3a5589443e912a",
+      "bytes": 31926,
+      "conditionalStatus": 304
+    }
+  },
+  "browser": {
+    "browser": "158.0.8127.108",
+    "galleryWithNo3dTransfer": true,
+    "walkedToLivingRoom": true,
+    "sceneAssetRequests": 3
+  },
+  "usedSavedOffer": true,
+  "originalFactoryJob": "10810652-fcf2-46a2-a233-6c111c3426f6",
+  "workerOffline": true
+}

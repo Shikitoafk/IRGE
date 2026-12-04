@@ -1,0 +1,106 @@
+{
+  "houses": [
+    {
+      "hash": "1b46d3b886de91b696cfd8535d14e1a46d92deb154559019f2833e02967691f1",
+      "version": "79aaeb22078ef9797a3b253fef046374ae339a0c07432c629af6c11b54d59f6c",
+      "files": {
+        "baked.glb": {
+          "bytes": 26554552,
+          "sha256": "32f3d9651217fd608136ecb7a72cdb50e1f58857ddeae73224d8ba9f70411c26"
+        },
+        "roof.glb": {
+          "bytes": 1465900,
+          "sha256": "55b78765afd2d36f61310ca1bc741eb379eabf3e71f8e26f31f7808d5541c462"
+        },
+        "illumination.png": {
+          "bytes": 3176017,
+          "sha256": "8c5468280fb77f626fb75c31a3b79b8d6a00c20d2264588f455a26c2a8a7fe50"
+        }
+      }
+    }
+  ],
+  "manifest": {
+    "schema": "irge.house-assets/1",
+    "houseSpecSchema": "irge.house-spec/1",
+    "geometryVersion": "irge-pano-geometry-v1",
+    "geometryHash": "1b46d3b886de91b696cfd8535d14e1a46d92deb154559019f2833e02967691f1",
+    "specSha256": "ad5c96e1ef8d7fbd09a645ae640efeef58212f014ca07576cfaedf1daa410450",
+    "files": {
+      "baked.glb": "32f3d9651217fd608136ecb7a72cdb50e1f58857ddeae73224d8ba9f70411c26",
+      "roof.glb": "55b78765afd2d36f61310ca1bc741eb379eabf3e71f8e26f31f7808d5541c462",
+      "illumination.png": "8c5468280fb77f626fb75c31a3b79b8d6a00c20d2264588f455a26c2a8a7fe50"
+    },
+    "profile": "pbr",
+    "renderer": "customer-pbr-v1"
+  },
+  "exporter": "5f136af5e67d8b87b908c8322749736942663dcd",
+  "report": {
+    "device": "OPTIX",
+    "atlas": 2048,
+    "samples": 256,
+    "textureProfile": "full",
+    "bakeMs": 64153,
+    "totalMs": 124840,
+    "lightmapScale": 3.695870722881986,
+    "lighting": {
+      "exposureStops": 0.85,
+      "sun": 12,
+      "sunAngle": 6,
+      "sky": 3.200000047683716,
+      "skyCap": 20,
+      "skyDisplay": 1,
+      "downlight": 20
+    },
+    "faces": {
+      "shell": 1024,
+      "cover": 71,
+      "site": 2483,
+      "props": 86107,
+      "decor": 110879
+    },
+    "colliders": 15,
+    "hash": "1b46d3b886de91b696cfd8535d14e1a46d92deb154559019f2833e02967691f1",
+    "customer": true,
+    "furnishedRooms": [
+      {
+        "index": 2,
+        "type": "living",
+        "piece": "sofa"
+      },
+      {
+        "index": 3,
+        "type": "bath",
+        "piece": "toilet"
+      },
+      {
+        "index": 4,
+        "type": "kitchen",
+        "piece": "worktop"
+      },
+      {
+        "index": 5,
+        "type": "bed",
+        "piece": "bed"
+      },
+      {
+        "index": 6,
+        "type": "bath",
+        "piece": "toilet"
+      },
+      {
+        "index": 7,
+        "type": "bed",
+        "piece": "bed"
+      },
+      {
+        "index": 8,
+        "type": "bed",
+        "piece": "bed"
+      }
+    ],
+    "doors": 9,
+    "windows": 5,
+    "lightmapMean": 0.5386529564857483,
+    "materials": 46
+  }
+}

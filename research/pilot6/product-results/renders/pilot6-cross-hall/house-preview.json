@@ -1,0 +1,24 @@
+{
+  "schema": "irge.house-preview/1",
+  "status": "ready",
+  "geometryHash": "1b46d3b886de91b696cfd8535d14e1a46d92deb154559019f2833e02967691f1",
+  "assetVersion": "79aaeb22078ef9797a3b253fef046374ae339a0c07432c629af6c11b54d59f6c",
+  "images": {
+    "exterior": {
+      "file": "poster-exterior.webp",
+      "sha256": "c82ba479ef9c6ef9eb9c2ef0472f248f585cfb4cd472de6c51ae43ee60fa10a8",
+      "byteLength": 97616,
+      "width": 1200,
+      "height": 750,
+      "mimeType": "image/webp"
+    },
+    "interior": {
+      "file": "poster-interior.webp",
+      "sha256": "ed4d81427e79f0e2ae37d293d970748f7e8464046a73e04ba82b61fa94c4dcfa",
+      "byteLength": 33552,
+      "width": 1200,
+      "height": 750,
+      "mimeType": "image/webp"
+    }
+  }
+}
