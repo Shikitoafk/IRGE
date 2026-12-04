@@ -13,6 +13,7 @@ const expected=new URLSearchParams(location.search).get('hash');
 const referenceAssets=new URLSearchParams(location.search).get('assets')==='reference';
 const mobile=matchMedia('(pointer: coarse)').matches;
 const materialTextureLimit=768;
+const roomProbeLimit=mobile?3:Infinity;
 const embedded=Boolean($('house-data').textContent.trim());
 const waitMessage='Открываю 3D-сцену…';
 const failedMessage='3D-сцена недоступна. Откройте технический вид или попробуйте ещё раз.';
@@ -383,11 +384,13 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
   const down=new Map(),touch=new Map(),touchStarted=new Map();
   const poses=plan.rooms.map((_,i)=>nav.pose(i));
   const roomPicker=$('rooms-picker');
+  const roomSummary=roomPicker.querySelector('summary');
   const touchButtons=[...document.querySelectorAll('[data-walk]')];
   const living=plan.rooms.findIndex(r=>r.t==='living');
   const [x,y,startYaw,startPitch]=nav.pose(-1);
   let pos=[x,y],yaw=startYaw,pitch=startPitch,mode='walk',roofOn=true;
   let flightPosition=[w*.75,h+4,-d*.55],walkAngles=[yaw,pitch];
+  let flightAngles=[Math.atan2(w/2-flightPosition[0],d/2-flightPosition[2]),-.47];
   const moves=()=>mode==='walk'||mode==='fly';
   let current=-2,journey=null,velocity=[0,0],drag=null,locked=false;
   let raf=0,last=0,restoreTimer=0,lost=false,ready=false,frames=0,firstFrameMs=null;
@@ -395,7 +398,12 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
 
   function roomEnvironment(index) {
     if(!sky?.map||index<0) return sky;
-    if(probes.has(index)) return probes.get(index);
+    if(probes.has(index)) {
+      const probe=probes.get(index);
+      probes.delete(index);
+      probes.set(index,probe);
+      return probe;
+    }
     const wasVisible=roof.visible,exposure=renderer.toneMappingExposure;
     roof.visible=true;
     scene.environment=sky.map;scene.environmentIntensity=sky.scale;
@@ -403,6 +411,11 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
     try {
       const probe=captureRoomProbe(renderer,scene,plan.rooms[index]);
       probes.set(index,probe);
+      if(probes.size>roomProbeLimit) {
+        const oldest=probes.keys().next().value;
+        probes.get(oldest).surface.dispose();
+        probes.delete(oldest);
+      }
       return probe;
     } finally {
       renderer.toneMappingExposure=exposure;
@@ -436,7 +449,11 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
     if(index===current) return;
     current=index;
     $('place').textContent=index<0?'Перед домом':plan.rooms[index].n;
-    [...map.children].forEach((button,i)=>button.classList.toggle('current',i===index));
+    [...map.children].forEach((button,i)=>{
+      button.classList.toggle('current',i===index);
+      if(i===index) button.setAttribute('aria-current','location');
+      else button.removeAttribute('aria-current');
+    });
     showGuide();
   }
 
@@ -487,18 +504,23 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
     if(request==='exterior') roofOn=true;
     if(request==='dollhouse') roofOn=false;
     if(changed&&mode==='walk')walkAngles=[yaw,pitch];
+    if(changed&&mode==='fly')flightAngles=[yaw,pitch];
     mode=next;
     if(changed&&mode==='walk')[yaw,pitch]=walkAngles;
     if(changed&&mode==='fly'){
-      flightPosition=[w*.75,h+4,-d*.55];
-      yaw=Math.atan2(w/2-flightPosition[0],d/2-flightPosition[2]);
-      pitch=-.47;
+      [yaw,pitch]=flightAngles;
       $('place').textContent='Свободный полёт';
     }
     orbit.enabled=mode==='aerial';
     orbit.target.set(w/2,h*.32,-d/2);
     if(mode==='aerial') {
-      if(changed||request==='exterior'||request==='dollhouse'){
+      if(parentOrigin&&!changed&&previousRoof!==roofOn) {
+        // Keep the side of the house the customer chose. Only the elevation changes for a clearer cutaway.
+        const offset=camera.position.clone().sub(orbit.target);
+        const saved=orbitPositions.get(roofOn);
+        camera.position.y=saved?.y??(orbit.target.y+
+          Math.max(offset.y,Math.hypot(offset.x,offset.z)*.62));
+      } else if(changed||request==='exterior'||request==='dollhouse'){
         const aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
         const scale=Math.max(1,1.10/Math.max(.37,aspect));
         const offset=roofOn?[w*.57,Math.max(h+1,d*.47),d*1.18]:[w*.86,d*1.11,d*.94];
@@ -540,25 +562,32 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
   }
 
   function moveGuide(dt) {
-    const {points,leg,target}=journey;
-    const lastLeg=leg===points.length-1;
-    const [tx,ty]=points[leg];
-    const dx=tx-pos[0],dy=ty-pos[1],remaining=Math.hypot(dx,dy);
-    const cruise=lastLeg?Math.min(speed,Math.max(.20,remaining*2.7)):speed;
+    const {points,target}=journey;
+    const final=points.length-1;
+    let leg=journey.leg;
+    let [tx,ty]=points[leg];
+    let remaining=Math.hypot(tx-pos[0],ty-pos[1]);
+    const cruise=leg===final?Math.min(speed,Math.max(.20,remaining*2.7)):speed;
     const blend=reduced?1:1-Math.exp(-dt*6);
     journey.pace+=(cruise-journey.pace)*blend;
-    const step=journey.pace*dt;
+    let step=journey.pace*dt;
+    while(leg<final&&remaining<=step) {
+      pos=points[leg].slice();
+      step-=remaining;
+      leg++;
+      [tx,ty]=points[leg];
+      remaining=Math.hypot(tx-pos[0],ty-pos[1]);
+    }
+    journey.leg=leg;
+    const dx=tx-pos[0],dy=ty-pos[1];
     const fraction=remaining<=step?1:step/remaining;
     pos=[pos[0]+dx*fraction,pos[1]+dy*fraction];
-    const faceTarget=lastLeg&&remaining<.8;
+    const faceTarget=leg===final&&remaining<.8;
     const angle=faceTarget?target[2]:Math.atan2(dx,dy);
     const delta=angle-yaw;
     yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*blend;
     pitch+=((faceTarget?target[3]:-.035)-pitch)*blend;
-    if(fraction===1&&(!lastLeg||Math.abs(Math.sin(target[2]-yaw))<.025&&Math.cos(target[2]-yaw)>.95)) {
-      journey.leg++;
-      if(journey.leg===points.length) stopGuide();
-    }
+    if(leg===final&&fraction===1&&Math.abs(Math.sin(target[2]-yaw))<.025&&Math.cos(target[2]-yaw)>.95) stopGuide();
   }
 
   function movePlayer(dt) {
@@ -644,12 +673,15 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
   plan.rooms.forEach((r,i)=>{
     const button=document.createElement('button');
     button.type='button';button.dataset.i=i;
-    button.style.left=(r.x/w*100)+'%';
-    button.style.top=(100-(r.y+r.d)/d*100)+'%';
-    button.style.width=(r.w/w*100)+'%';
-    button.style.height=(r.d/d*100)+'%';
-    button.style.background=r.color;
-    button.textContent={'Распределительный холл':'Холл','Семейный санузел':'Ванная','Гостевой санузел':'Санузел'}[r.n]||r.n;
+    if(!parentOrigin) {
+      button.style.left=(r.x/w*100)+'%';
+      button.style.top=(100-(r.y+r.d)/d*100)+'%';
+      button.style.width=(r.w/w*100)+'%';
+      button.style.height=(r.d/d*100)+'%';
+      button.style.background=r.color;
+    }
+    button.textContent=parentOrigin?r.n:
+      ({'Распределительный холл':'Холл','Семейный санузел':'Ванная','Гостевой санузел':'Санузел'}[r.n]||r.n);
     button.setAttribute('aria-label',r.n);
     button.disabled=!poses[i];
     button.onclick=()=>{
@@ -669,6 +701,15 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
 
   orbit.addEventListener('change',drawSoon);
   new ResizeObserver(scheduleResize).observe(stage);
+  if(parentOrigin) {
+    roomPicker.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||!roomPicker.open) return;
+      event.preventDefault();
+      roomPicker.open=false;
+      roomSummary.focus({preventScroll:true});
+    });
+    canvas.addEventListener('pointerdown',()=>{roomPicker.open=false;});
+  }
   window.addEventListener('blur',()=>{stopInput();stopGuide();});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){stopInput();stopGuide();}
@@ -731,6 +772,7 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
       if(!moves()||event.button!==0) return;
       event.preventDefault();
       button.setPointerCapture(event.pointerId);
+      if(parentOrigin) roomPicker.open=false;
       touch.set(event.pointerId,button.dataset.walk);
       touchStarted.set(event.pointerId,performance.now());
       button.dataset.held='true';

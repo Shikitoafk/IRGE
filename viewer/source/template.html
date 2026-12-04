@@ -30,17 +30,25 @@ footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
 .embedded :is(.bar,footer,.badge small){display:none}
 .embedded main{display:block;position:relative}
 .embedded #stage{height:100dvh}
-.embedded .badge,.embedded .side{display:none}
-.embedded .side,.embedded body:is([data-mode=walk],[data-mode=fly]) .badge{display:block}
-.embedded .side{position:absolute;bottom:12px;right:12px;background:none;padding:0}
+.embedded .badge{display:none;inset:12px auto auto 12px;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#222520ee;border:1px solid #f3ead63a;border-radius:9px}
+.embedded body:is([data-mode=walk],[data-mode=fly]) .badge{display:block}
+.embedded .badge #place{font-size:13px;font-weight:650}
+.embedded .side{position:absolute;inset:0;display:block;background:none;padding:0;pointer-events:none}
 .embedded .side>:not(#reset):not(#rooms-picker):not(#go){display:none}
-.embedded #go{display:block;width:100%;margin-bottom:6px}
-.embedded #rooms-picker,.embedded #reset{background:#20312bf5;border:1px solid #d6dcca;border-radius:5px}
-.embedded #rooms-picker{margin-bottom:6px;padding:0 10px}
-.embedded #rooms-picker summary{min-height:42px;align-content:center}
-.embedded #rooms-picker[open]{width:min(208px,calc(100vw - 28px));padding-bottom:10px}
+.embedded :is(#go,#rooms-picker,#reset){position:absolute;right:12px;pointer-events:auto;border-radius:9px}
+.embedded #go{bottom:12px;background:#ecd3ac;color:#26241d}
+.embedded #reset{bottom:12px;padding-inline:12px;min-height:44px}
+.embedded #go:not([hidden])+#reset{bottom:62px}
+.embedded #rooms-picker{top:12px;max-width:calc(100vw - 24px)}
+.embedded #rooms-picker summary{min-height:44px;align-content:center;padding:0 12px;font-size:13px}
+.embedded #rooms-picker[open]{width:min(216px,calc(100vw - 24px))}
+.embedded #map{display:grid;gap:2px;max-height:min(52dvh,342px);overflow:auto;margin:0;padding:2px 6px 6px;overscroll-behavior:contain;touch-action:pan-y}
+.embedded #map button{position:static;width:100%;min-height:44px;justify-items:start;padding:7px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:#fff6e6;font-size:13px}
+.embedded #map button:is(:hover,:focus-visible){background:#f5ebd222;outline-offset:-2px}
+.embedded #map button.current{color:#f9deb4;background:#f4d7a231;outline:0}
+.embedded #map button:disabled{opacity:.5}
 .embedded body:not([data-mode=walk]) #reset{display:none}
-.embedded :is(#rooms-picker,#reset){background:#202a22f5;border:1px solid #708574}
+.embedded :is(#rooms-picker,#reset){background:#222520f5;border:1px solid #f3ead65e}
 #flightHeight{display:none;position:absolute;left:12px;bottom:111px;gap:5px}
 #flightHeight button{width:44px;height:44px;background:#20312bf5;border:1px solid #d6dcca;color:white;border-radius:6px;touch-action:none}
 </style>
