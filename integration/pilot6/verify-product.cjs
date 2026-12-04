@@ -69,7 +69,8 @@ async function browserOffer(origin,release,out) {
     assert.equal(request.brief.utility,true);
     assert.equal(offer.initialCount,0);
     assert.equal(offer.rows.length,5);
-    assert(offer.rows.every(row=>row.generation?.checkpointSha256===p6Hash&&row.generation.rehearsal===false));
+    assert(offer.rows.every(row=>row.generation?.checkpointSha256===p6Hash&&row.generation.rehearsal===false),
+      'Actual questionnaire origins: '+JSON.stringify(offer.rows.map(row=>row.generation)));
     const browse=page.locator('#offerBrowse');
     await page.locator('#offerProgressBar').waitFor({timeout:10000});
     if(!await page.locator('#offerGallery').isVisible()&&await browse.isVisible())await browse.click();
@@ -199,6 +200,11 @@ async function verify(input,data,outPath) {
   assert.equal(a.rows.length,5);
   assert.deepEqual(a.rows,b.rows);
   assert(a.rows.every(row=>row.generation?.kind==='procedural'));
+  const stalledFile=path.join(out,'stalled-model.cjs');
+  await fs.writeFile(stalledFile,'setTimeout(() => {}, 12000);\n');
+  const stalled=createAdapter({filename:stalledFile,expectedCheckpointSha256:p6Hash,timeoutMs:700});
+  const stalledOffer=resolve(makeRequest().brief,{...fallbackOptions(),learned:stalled});
+  assert.deepEqual(stalledOffer.rows,a.rows);
   const scratchRelease=path.join(out,'invalid-checkpoint-package');
   await fs.cp(release,scratchRelease,{recursive:true});
   const tampered=path.join(scratchRelease,'release/backend/research/pilot6/gru-quality.json');
@@ -217,7 +223,7 @@ async function verify(input,data,outPath) {
     (await fs.readFile(tampered)).length);
   P.write(path.join(out,'product.json'),{pilot6,rollback,proceduralDefault:true,hostedGuard:true,
     modelNamespaces:true,replayAfterRestart:true,exactFactoryJobs:5,deterministicFailureFallback:a.rows.length,
-    invalidCheckpointFallback:invalid.rows.length});
+    invalidCheckpointFallback:invalid.rows.length,timedOutWorkerFallback:stalledOffer.rows.length});
   console.log('Verified five novel exact Pilot 6 houses, Pilot 5 rollback, restart replay and deterministic fallback');
 }
 

@@ -8,6 +8,7 @@ const I = require('../research/pilot6/infer.cjs');
 
 const checkpointSha256 = '1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4';
 const checkpointName = 'pilot-6-d286507-gru-quality';
+const workerTimeoutMs = 6000;
 
 function infer(request) {
   const checkpoint = I.loadCheckpoint(path.join(__dirname, '../research/pilot6/gru-quality.json'));
@@ -34,4 +35,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = {infer,checkpointSha256,checkpointName};
+module.exports = {infer,checkpointSha256,checkpointName,workerTimeoutMs};

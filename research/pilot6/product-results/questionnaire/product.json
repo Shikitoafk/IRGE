@@ -127,6 +127,12 @@
   "deterministicFailureFallback": 5,
   "corruptionCheck": {
     "deterministicFailureFallback": 5,
-    "invalidCheckpointFallback": 5
+    "invalidCheckpointFallback": 5,
+    "timedOutWorkerFallback": 5
+  },
+  "freshArchiveVerification": {
+    "fiveLearned": 5,
+    "exactFactoryJobs": 5,
+    "rollbackLearned": 5
   }
 }

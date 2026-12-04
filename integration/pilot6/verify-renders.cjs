@@ -6,7 +6,7 @@ const path=require('node:path');
 const {verify}=require('../verify-customer-assets.cjs');
 
 async function main(release,previews,out,...triples){
-  assert(release&&previews&&out&&triples.length>=6&&triples.length%3===0,
+  assert(release&&previews&&out&&triples.length>=3&&triples.length%3===0,
     'Usage: verify-renders.cjs <package> <preview root> <report> (<label> <render directory> <source HouseSpec>)+');
   const {createPreviews,bundleVersion}=require(path.resolve(release,'release/backend/house-previews.cjs'));
   const outputs={};
@@ -22,6 +22,9 @@ async function main(release,previews,out,...triples){
     const manifest=JSON.parse(metadata);
     assert.equal(manifest.geometryHash,spec.hash);
     assert.equal(manifest.profile,'pbr');
+    const specBytes=await fs.readFile(path.join(directory,'house-spec.json'));
+    const {sha256}=require(path.resolve(release,'release/backend/house-spec.cjs'));
+    assert.equal(manifest.specSha256,sha256(specBytes));
     for(const name of names)assert.equal(manifest.files[name],files[name].sha256);
     const verified=createPreviews(previews,hash=>hash===spec.hash?{generated:true,
       files:Object.fromEntries(names.map(name=>[name,{digest:files[name].sha256}]))}:null).describe(spec.hash);
@@ -29,7 +32,7 @@ async function main(release,previews,out,...triples){
     assert.equal(verified.status,'ready','Expected both checked gallery images');
     const previewFile=path.join(previews,spec.hash,version,'house-preview.json');
     const preview=JSON.parse(await fs.readFile(previewFile,'utf8'));
-    outputs[label]={geometryHash:spec.hash,assetVersion:version,area:spec.brief.area,report,files,
+    outputs[label]={geometryHash:spec.hash,assetVersion:version,area:spec.brief.area,specSha256:manifest.specSha256,report,files,
       previewFiles:preview.images};
   }
   await fs.writeFile(out,JSON.stringify(outputs,null,2)+'\n');

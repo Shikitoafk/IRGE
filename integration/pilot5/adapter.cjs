@@ -16,13 +16,13 @@ function validates(plan,intent){
   } catch { return false; }
 }
 
-function proposeWith(intent,requestId,{filename,expectedCheckpointSha256}){
+function proposeWith(intent,requestId,{filename,expectedCheckpointSha256,timeoutMs}){
   const {brief,maxWidth,maxDepth,allowRotation}=intent;
   if(maxWidth!==null&&maxDepth!==null&&maxWidth*maxDepth<brief.area)return [];
   const seed=parseInt(House.sha256(intent.key+'|'+requestId).slice(0,8),16);
   const input={brief:{...brief,width:maxWidth,depth:maxDepth,allowRotation},seed};
   const child=spawnSync(process.execPath,['--max-old-space-size=112',filename],{
-    input:JSON.stringify(input),encoding:'utf8',timeout:workerTimeoutMs,maxBuffer:4*1024*1024,
+    input:JSON.stringify(input),encoding:'utf8',timeout:timeoutMs,maxBuffer:4*1024*1024,
     windowsHide:true,env:{...process.env,CUDA_VISIBLE_DEVICES:'-1',NODE_OPTIONS:''},
   });
   if(child.error||child.status!==0)return [];
@@ -36,8 +36,8 @@ function proposeWith(intent,requestId,{filename,expectedCheckpointSha256}){
   } catch { return []; }
 }
 
-function createAdapter({filename,expectedCheckpointSha256}){
-  return {propose:(intent,requestId)=>proposeWith(intent,requestId,{filename,expectedCheckpointSha256}),
+function createAdapter({filename,expectedCheckpointSha256,timeoutMs=workerTimeoutMs}){
+  return {propose:(intent,requestId)=>proposeWith(intent,requestId,{filename,expectedCheckpointSha256,timeoutMs}),
     validates,likeGeometry};
 }
 

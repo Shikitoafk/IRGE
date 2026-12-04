@@ -3,40 +3,12 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const {randomUUID}=require('node:crypto');
 const {verify}=require('../verify-customer-assets.cjs');
 const {run}=require('./verify-product.cjs');
 const P=require('../../research/pilot6/protocol.cjs');
 
-const files=['baked.glb','roof.glb','illumination.png'];
 const action={timeout:55000};
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
-
-async function stage(release,dir,render,spec) {
-  const {openQueue}=require(path.join(release,'release/backend/factory-queue.cjs'));
-  const {rendererVersion}=require(path.join(release,'release/backend/generation.cjs'));
-  const {createManifest}=require(path.join(release,'release/backend/house-assets.cjs'));
-  const id=randomUUID(), worker='verified-external-render';
-  const destination=path.join(dir,'bundles',id,'house-'+spec.hash);
-  await fs.mkdir(destination,{recursive:true});
-  for(const name of ['house-spec.json','build-report.json',...files]) {
-    await fs.copyFile(path.join(render,name),path.join(destination,name));
-  }
-  const manifest=createManifest(destination,spec);
-  P.write(path.join(destination,'house-assets.json'),{...manifest,renderer:rendererVersion,profile:'pbr'});
-  const queue=openQueue(dir);
-  try{
-    queue.heartbeat(worker);
-    const selected=queue.selection(spec).job;
-    const claimed=queue.claim(worker);
-    assert.equal(selected.id,claimed.id);
-    const sizes=Object.fromEntries(await Promise.all(files.map(async name=>
-      [name,(await fs.stat(path.join(destination,name))).size])));
-    assert(queue.finish(claimed.id,worker,{artifactId:id,renderer:rendererVersion,sizes},null));
-    queue.offline(worker);
-    return {jobId:claimed.public_id,assets:manifest.files};
-  }finally{queue.close();}
-}
 
 async function screenshots(release,origin,match,request,spec,expected,out) {
   const {chromium}=require(process.env.IRGE_PLAYWRIGHT||path.join(release,'viewer/source/node_modules/playwright-core'));
@@ -95,19 +67,30 @@ async function screenshots(release,origin,match,request,spec,expected,out) {
   }finally{await browser.close();}
 }
 
-async function main(releaseArg,original,render,previews,out) {
-  assert(releaseArg&&original&&render&&previews&&out,
-    'Usage: reopen-render.cjs <candidate> <questionnaire proof directory> <house 1 render> <preview directory> <new output directory>');
+async function main(releaseArg,original,factorySource,previews,out) {
+  assert(releaseArg&&original&&factorySource&&previews&&out,
+    'Usage: reopen-render.cjs <candidate> <questionnaire proof> <stopped original Factory root> <preview directory> <new output directory>');
   const release=path.resolve(releaseArg);
   const recorded=await read(path.join(original,'product.json'));
   const {request,houses}=recorded.pilot6;
-  const {spec,report,files:rendered}=await verify(render,path.join(original,'house-1/house-spec.json'));
-  assert.equal(report.samples,256);
-  assert.equal(spec.hash,houses[0].geometryHash);
   const state=path.join(out,'offers'),factory=path.join(out,'factory');
   await fs.mkdir(out,{recursive:false});
   await fs.cp(path.join(original,'state'),state,{recursive:true});
-  const staged=await stage(release,factory,render,spec);
+  await fs.cp(factorySource,factory,{recursive:true});
+  const {openQueue}=require(path.join(release,'release/backend/factory-queue.cjs'));
+  const queue=openQueue(factory);
+  let actual;
+  try{
+    assert(!queue.isOnline(),'Snapshot after the original worker has shut down');
+    actual=queue.job(houses[0].geometryHash);
+    assert.equal(actual?.state,'built');
+  }finally{queue.close();}
+  const artifact=JSON.parse(actual.output).artifactId;
+  assert.match(artifact,/^[a-f0-9-]{36}$/);
+  const renderedDir=path.join(factory,'bundles',artifact,actual.id);
+  const {spec,report,files:rendered}=await verify(renderedDir,path.join(original,'house-1/house-spec.json'));
+  assert.equal(report.samples,256);
+  assert.equal(spec.hash,houses[0].geometryHash);
   await run(release,state,'pilot6',async(origin,post)=>{
     const offer=await post('/api/plans/match',request);
     assert.equal(offer.reused,true);
@@ -117,7 +100,7 @@ async function main(releaseArg,original,render,previews,out) {
     assert.equal(result.status,'asset');
     assert.deepEqual(result.houseSpec,spec);
     assert.deepEqual(result.generation,houses[0].generation);
-    assert.equal(result.job.id,staged.jobId);
+    assert.equal(result.job.id,actual.public_id);
     assert.equal(result.preview.status,'ready');
     assert.equal(result.assetVersion,result.preview.assetVersion);
     const digests={};
@@ -139,7 +122,7 @@ async function main(releaseArg,original,render,previews,out) {
     const browser=await screenshots(release,origin,offer,request,spec,result,out);
     P.write(path.join(out,'reopen.json'),{geometryHash:spec.hash,assetVersion:result.assetVersion,
       generation:result.generation,report,rendered,digests,browser,usedSavedOffer:true,
-      importedVerifiedExternalRender:true});
+      originalFactoryJob:actual.public_id,workerOffline:true});
   },{IRGE_FACTORY_DIR:path.resolve(factory),IRGE_PREVIEW_DIR:path.resolve(previews)});
 }
 

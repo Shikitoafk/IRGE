@@ -31,8 +31,9 @@ function main(base, pilot4, out) {
 if(model&&!['pilot5','pilot6'].includes(model))throw Error('IRGE_LEARNED_MODEL must be pilot5 or pilot6');
 const baseAdapter=learn?require('./release/backend/learned/adapter.cjs'):null;
 const pilot6File=model==='pilot6'?require.resolve('./release/backend/learned/pilot6.cjs'):null;
+const config=pilot6File?require(pilot6File):null;
 const learned=pilot6File?baseAdapter.createAdapter({
-  filename:pilot6File,expectedCheckpointSha256:require(pilot6File).checkpointSha256,
+  filename:pilot6File,expectedCheckpointSha256:config.checkpointSha256,timeoutMs:config.workerTimeoutMs,
 }):baseAdapter;`;
   server = server.replace(before, adapterSelection);
   const offerStorage = "path.join(data, learn ? 'offers-pilot5.sqlite' : 'offers.sqlite')";
