@@ -33,9 +33,10 @@ fs.copyFileSync(path.join(__dirname,'start-local.cjs'),path.join(output,'start-l
 
 const site=path.join(output,'release/site');
 const frontend=path.resolve(__dirname,'..');
-for(const name of ['app.js','assistant.js','onboarding.js','onboarding.css','budget.js','budget-ui.js','offer-gallery.js']) {
+for(const name of ['app.js','assistant.js','onboarding.js','onboarding.css','budget.js','budget-ui.js','offer-gallery.js','site-photo.js']) {
   fs.copyFileSync(path.join(frontend,name),path.join(site,name));
 }
+execFileSync(process.execPath,[path.join(frontend,'viewer/source/build-site-montage.cjs'),path.join(site,'viewer/site-montage.js')],{stdio:'inherit'});
 const html=fs.readFileSync(path.join(frontend,'index.html'),'utf8');
 assert(html.includes('<html lang="ru">'));
 const hidden=new Set(['catalogue-engine.js','hybrid-catalogue.js','match-cache.js','unique-offer.js','catalogue-ui.js']);
@@ -50,6 +51,7 @@ assert(smokeSource.includes(oldNotice),'Unexpected Graphics RC smoke source');
 fs.writeFileSync(smoke,smokeSource.replace(oldNotice,"  assert.match(index, /Попробовать демо/);"));
 const readme=path.join(__dirname,'CUSTOMER_GENERATION.md');
 if(fs.existsSync(readme)) fs.copyFileSync(readme,path.join(output,'README.md'));
+fs.copyFileSync(path.join(__dirname,'SITE_PHOTOMONTAGE.md'),path.join(output,'SITE_PHOTOMONTAGE.md'));
 const sourceRevision=execFileSync('git',['-c','safe.directory='+frontend.replaceAll('\\','/'),'-C',frontend,'rev-parse','HEAD'],
   {encoding:'utf8'}).trim();
 const metadata={...baseline,source:sourceRevision,graphicsBaseline:graphics,customerGeneration:'customer-pbr-v1',exporter:exporterRevision};
