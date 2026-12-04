@@ -4,11 +4,11 @@ window.IRGEOfferGallery=(()=>{
  const preparation=$('offerPreparation'),stages=$('offerStages'),gallery=$('offerGallery'),cards=$('offerCards');
  const browse=$('offerBrowse'),retry=$('offerRetry'),viewer=$('resultViewer'),viewerHome=viewer.parentElement,viewerNext=viewer.nextSibling;
  const statuses={
-  available:'3D готово',queued:'В очереди',running:'Готовим 3D','generation-failed':'Сбой генерации','generation-error':'Проверяем статус',
-  unavailable:'Сервис 3D недоступен',unsupported:'Детальный 3D недоступен',pending:'3D по запросу',missing:'Файлы 3D недоступны'
+  available:'Доступна прогулка',queued:'Ожидает подготовки',running:'Готовим дом','generation-failed':'Не удалось подготовить','generation-error':'Проверяем статус',
+  unavailable:'Прогулка временно недоступна',unsupported:'Доступна планировка',pending:'3D по запросу',missing:'Сцена недоступна'
  };
- const running={starting:'Подготовка сцены',modeling:'Архитектурная модель',furnishing:'Меблировка',baking:'Расчёт освещения',
-  exporting:'Экспорт модели',verifying:'Проверка модели'};
+ const running={starting:'Начинаем работу',modeling:'Собираем дом',furnishing:'Обустраиваем интерьер',baking:'Настраиваем свет',
+  exporting:'Готовим прогулку',verifying:'Проверяем детали'};
  const finished=new Set(['available','generation-failed','unavailable','unsupported','pending','missing']);
  const money=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:0});
  const nodes=new Map();
@@ -145,13 +145,12 @@ window.IRGEOfferGallery=(()=>{
   const body=make('div','offer-card-body');
   const facts=make('p','offer-card-facts',`${fmt(plan.area)} м² · ${fmt(plan.width)} × ${fmt(plan.depth)} м`);
   const cost=IRGEBudget.areaEstimate(brief.rate,plan);
-  const costLabel=make('p','offer-card-cost',cost===null?'Оценка по ставке не задана':`≈ ${money.format(cost)} ₸ по вашей ставке`);
+  const costLabel=make('p','offer-card-cost',cost===null?'':`≈ ${money.format(cost)} ₸ по вашей ставке`);
   if(cost!==null&&brief.budget){costLabel.dataset.over=String(cost>brief.budget);costLabel.textContent+=' · '+(cost>brief.budget?'выше лимита':'в пределах лимита');}
   const actions=make('div','offer-card-actions');
   const explore=button('offer-explore','Открыть 3D',()=>choosePreview(index),`Открыть 3D · ${label}`);
   const approve=button('offer-approve','Выбрать этот дом',()=>document.dispatchEvent(new CustomEvent('irge:offer-confirm',{detail:index})),`Выбрать этот дом · ${label}`);
-  const source=row.source==='initial'?'Из каталога':row.generation?.kind==='learned'?'План от обученной модели':
-   row.generation?.kind==='procedural'?'Процедурная альтернатива':null;
+  const source=row.source==='initial'?'Готовая планировка':row.generation?'По вашему запросу':null;
   actions.append(explore,approve);body.append(heading,status);
   if(source)body.append(make('p','offer-card-facts offer-origin',source));
   body.append(facts,costLabel,actions);card.append(media,body);
@@ -165,7 +164,7 @@ window.IRGEOfferGallery=(()=>{
   if(!offer||!gallery.hidden)return;
   const moveFocus=focus||document.activeElement===browse;
   gallery.hidden=false;browse.hidden=true;page.dataset.phase='gallery';
-  title.textContent='Сравните ваши дома';
+  title.textContent='Найдите свой дом';
   nodes.forEach(showMedia);
   if(moveFocus)title.focus({preventScroll:true});
  }

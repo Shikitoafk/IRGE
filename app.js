@@ -56,8 +56,7 @@ function renderAlternatives(){
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
   const row=matchRows[i],source=b.querySelector('.variant-source');
-  if(source)source.textContent=row?.generation?.kind==='learned'?'План от обученной модели':
-   row?.generation?.kind==='procedural'?'Процедурная альтернатива':
+  if(source)source.textContent=['learned','procedural'].includes(row?.generation?.kind)?'По вашему запросу':
    /^house-[a-f0-9]{64}$/.test(row?.id||'')?'Детальный 3D':'';
   b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
  }
@@ -409,7 +408,7 @@ function setupResultViews(){
  };
  const generationStages={
   starting:'Подготавливаем сцену',modeling:'Собираем архитектурную модель',furnishing:'Расставляем мебель',
-  baking:'Рассчитываем освещение',exporting:'Экспортируем файлы модели',verifying:'Проверяем готовую модель'
+  baking:'Рассчитываем освещение',exporting:'Готовим прогулку',verifying:'Проверяем готовую модель'
  };
  const generationStates=new Set(['queued','running']);
  const offerStates={
@@ -464,7 +463,7 @@ function setupResultViews(){
    const label=$('variants').querySelector('[data-v="'+index+'"] .variant-source');
    const status=entry.job?.workerOnline===false&&generationStates.has(entry.state)?'unavailable':entry.state;
    const kind=matchRows[index]?.generation?.kind;
-   const provenance=kind==='learned'?'План от обученной модели':kind==='procedural'?'Процедурная альтернатива':'';
+   const provenance=['learned','procedural'].includes(kind)?'По вашему запросу':'';
    const text=[provenance,offerLabels[status]].filter(Boolean).join(' · ');
    if(label&&label.textContent!==text)label.textContent=text;
    if(entry.state==='available')ready++;
