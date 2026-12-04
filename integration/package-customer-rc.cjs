@@ -15,7 +15,7 @@ assert.equal(baseline.source,graphics);
 assert.equal(baseline.backend,'87304ccfe31e599b21ed7fe450e45cae627de535');
 assert(!fs.existsSync(output),'Use a new dedicated output directory');
 const exporter=path.resolve(exporterArg);
-const exporterRevision='4c9b1aae7621f2658ac009fc8fff5d9b8754c24c';
+const exporterRevision='5f136af5e67d8b87b908c8322749736942663dcd';
 const exporterFiles=['export_pbr.py','furnish.py','library.py'];
 const exporterGit=(...args)=>execFileSync('git',['-c','safe.directory='+exporter.replaceAll('\\','/'),'-C',exporter,...args],{encoding:'utf8'}).trim();
 assert.equal(exporterGit('rev-parse','HEAD'),exporterRevision);

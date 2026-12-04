@@ -6,7 +6,7 @@ The app starts from Graphics RC 2249a38. The API derives the exact HouseSpec fro
 
 The prepared customer-generation ZIP includes the pinned PBR exporter and the three prepared house bundles. It needs the installed Blender 4.3.2 executable and the textures/cc0-sources directory from the verified Graphics Lab 0ee3320 package. The PBR renderer consumes the canonical HouseSpec read-only, builds the exact shell and roof, and adds the furnishings, lighting and exterior around it.
 
-To rebuild the package, extract the Graphics RC 2249a38 archive (SHA-256 75339745536fb9b5e89c4a9d546a4198e392737a473beacac656eb989d0837f4) and check out codex/irge-customer-pbr at 4c9b1aa. Keep the existing release archive and its deployment as rollback.
+To rebuild the package, extract the Graphics RC 2249a38 archive (SHA-256 75339745536fb9b5e89c4a9d546a4198e392737a473beacac656eb989d0837f4) and check out codex/irge-customer-pbr at 5f136af. Keep the existing release archive and its deployment as rollback.
 
     node integration/package-customer-rc.cjs <extracted-graphics-rc> . dist/Customer-Generation-P0 <pbr-exporter-checkout>
 
