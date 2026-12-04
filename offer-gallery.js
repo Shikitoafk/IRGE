@@ -2,10 +2,10 @@
 window.IRGEOfferGallery=(()=>{
  const page=$('customerOffer'),title=$('offerTitle'),message=$('offerMessage'),progress=$('offerProgressBar');
  const preparation=$('offerPreparation'),stages=$('offerStages'),gallery=$('offerGallery'),cards=$('offerCards');
- const browse=$('offerBrowse'),retry=$('offerRetry'),viewer=$('resultViewer'),viewerHome=viewer.parentElement,viewerNext=viewer.nextSibling;
+ const retry=$('offerRetry'),outcome=$('offerOutcome'),viewer=$('resultViewer'),viewerHome=viewer.parentElement,viewerNext=viewer.nextSibling;
  const statuses={
-  available:'Доступна прогулка',queued:'Ожидает подготовки',running:'Готовим дом','generation-failed':'Не удалось подготовить','generation-error':'Проверяем статус',
-  unavailable:'Прогулка временно недоступна',unsupported:'Доступна планировка',pending:'3D по запросу',missing:'Сцена недоступна'
+  available:'Готов к просмотру',queued:'В очереди',running:'Готовим дом','generation-failed':'Не удалось подготовить 3D','generation-error':'Уточняем состояние',
+  unavailable:'3D временно недоступно',unsupported:'Доступен план',pending:'3D по запросу',missing:'3D пока недоступно'
  };
  const running={starting:'Начинаем работу',modeling:'Собираем дом',furnishing:'Обустраиваем интерьер',baking:'Настраиваем свет',
   exporting:'Готовим прогулку',verifying:'Проверяем детали'};
@@ -94,19 +94,22 @@ window.IRGEOfferGallery=(()=>{
  function mediaLabel(node,mode,slot){
   if(mode==='plan')return 'Планировка';
   if(slot?.src)return roles[mode];
-  if(slot?.failed||node.previewState==='unavailable')return 'Планировка · кадр недоступен';
-  if(slot||node.previewState==='pending')return 'Планировка · кадр готовится';
-  return 'Планировка';
+  if(slot?.failed||node.previewState==='unavailable')return 'Изображение недоступно';
+  if(slot||node.previewState==='pending')return 'Загружаем изображение';
+  return 'Изображение недоступно';
  }
  function showMedia(node){
   const mode=page.dataset.preview,slot=gallery.hidden?null:imageFor(node,mode);
-  node.photo.hidden=!slot?.src;node.drawing.hidden=!node.photo.hidden;
+  node.photo.hidden=!slot?.src;node.drawing.hidden=mode!=='plan';
+  node.placeholder.hidden=mode==='plan'||!node.photo.hidden;
+  node.placeholder.textContent=mediaLabel(node,mode,slot);
   if(!node.photo.hidden){
    if(node.photo.getAttribute('src')!==slot.src)node.photo.src=slot.src;
    node.photo.alt=`${roles[mode]} · ${node.label}`;
    node.photo.dataset.version=node.manifest.version;
   }else{node.photo.removeAttribute('src');delete node.photo.dataset.version;}
-  node.caption.textContent=mediaLabel(node,mode,slot);
+  node.caption.hidden=mode==='plan'||node.photo.hidden;
+  node.caption.textContent=roles[mode]??'';
  }
  function place(){
   page.hidden=false;document.documentElement.dataset.offerPreview='true';
@@ -119,7 +122,7 @@ window.IRGEOfferGallery=(()=>{
   place();erase();offer=null;brief=project;title.textContent='Подбираем дома';
   $('offerBrief').textContent=`${fmt(project.area)} м² · спален ${project.bed} · санузлов ${project.bath}`;
   $('offerCompetitionNote').hidden=true;
-  preparation.hidden=false;stages.hidden=false;gallery.hidden=true;retry.hidden=true;browse.hidden=true;$('offerPreviewCount').hidden=true;
+  preparation.hidden=false;stages.hidden=false;gallery.hidden=true;retry.hidden=true;outcome.hidden=true;$('offerPreviewCount').hidden=true;
   progress.hidden=false;progress.removeAttribute('value');announce('Подбираем планировки по параметрам вашего дома.');
   page.dataset.phase='matching';title.focus({preventScroll:true});window.scrollTo(0,0);
  }
@@ -136,11 +139,12 @@ window.IRGEOfferGallery=(()=>{
   const plan=row.plan, label='Вариант '+(index+1), card=make('article','offer-card');
   card.dataset.offerIndex=String(index);
   const heading=make('h2','offer-card-title',label);heading.tabIndex=-1;
-  const caption=make('span','offer-media-caption','Планировка');
+  const caption=make('span','offer-media-caption');
   const media=make('div','offer-card-media');
   const photo=make('img','offer-photo');photo.hidden=true;photo.alt='';photo.decoding='async';
-  const drawing=make('div','offer-plan');drawing.innerHTML=svg(plan,false,true);
-  media.append(drawing,photo,caption);
+  const drawing=make('div','offer-plan');drawing.hidden=true;drawing.innerHTML=svg(plan,false,true);
+  const placeholder=make('p','offer-image-placeholder','Загружаем изображение');
+  media.append(drawing,photo,placeholder,caption);
   const status=make('span','offer-card-status');
   status.textContent='Проверяем готовность';
   const body=make('div','offer-card-body');
@@ -151,23 +155,20 @@ window.IRGEOfferGallery=(()=>{
   const actions=make('div','offer-card-actions');
   const explore=button('offer-explore','Открыть 3D',()=>choosePreview(index),`Открыть 3D · ${label}`);
   const approve=button('offer-approve','Выбрать этот дом',()=>document.dispatchEvent(new CustomEvent('irge:offer-confirm',{detail:index})),`Выбрать этот дом · ${label}`);
-  const source=row.source==='initial'?'Готовая планировка':row.generation?'По вашему запросу':null;
   actions.append(explore,approve);body.append(heading,status);
-  if(source)body.append(make('p','offer-card-facts offer-origin',source));
   body.append(facts,costLabel,actions);card.append(media,body);
   const item=make('li','offer-stage');
   const stepName=make('strong',null,label),stepState=make('span',null,'Проверяем готовность');
   item.append(stepName,stepState);stages.append(item);
-  nodes.set(row.id,{status,caption,photo,drawing,item,stepState,heading,label,images:{}});
+  nodes.set(row.id,{status,caption,photo,drawing,placeholder,item,stepState,heading,label,explore,images:{}});
   return card;
  }
  function openGallery(focus){
   if(!offer||!gallery.hidden)return;
-  const moveFocus=focus||document.activeElement===browse;
-  gallery.hidden=false;browse.hidden=true;page.dataset.phase='gallery';
-  title.textContent='Найдите свой дом';
+  gallery.hidden=false;preparation.hidden=true;page.dataset.phase='gallery';
+  title.textContent='Ваши варианты дома';
   nodes.forEach(showMedia);
-  if(moveFocus)title.focus({preventScroll:true});
+  if(focus||document.activeElement===document.body)title.focus({preventScroll:true});
  }
  function update(entries){
   if(!offer||page.hidden)return;
@@ -179,6 +180,9 @@ window.IRGEOfferGallery=(()=>{
    if(state==='available')ready++;
    if(finished.has(state))settled++;
    node.item.dataset.state=state??'checking';node.status.dataset.state=state??'checking';
+   node.explore.disabled=['unsupported','unavailable'].includes(state);
+   node.explore.textContent=state==='pending'?'Запросить 3D':'Открыть 3D';
+   node.explore.setAttribute('aria-label',node.explore.textContent+' · '+node.label);
    const manifest=checkedImages(entry);
    if(manifest?.signature!==node.manifest?.signature){
     clearImages(node);node.manifest=manifest;
@@ -195,14 +199,22 @@ window.IRGEOfferGallery=(()=>{
    if(node.status.textContent!==text)node.status.textContent=text;
   });
   progress.hidden=false;progress.max=nodes.size;progress.value=ready;stages.hidden=ready===nodes.size&&previewPending===0;
-  announce(`Готово ${ready} из ${nodes.size} 3D-моделей`+(settled===nodes.size&&ready<nodes.size?'. Остальные варианты можно изучить по планам.':'.'));
+  announce(`Готово ${ready} из ${nodes.size} домов`);
   const previewCount=$('offerPreviewCount');
   previewCount.hidden=!previewReady&&!previewPending;
   previewCount.textContent=`Фасады и интерьеры готовы для ${previewReady} из ${nodes.size} домов`;
-  if(settled===nodes.size)openGallery(false);
+  if(settled===nodes.size&&previewPending===0){
+   const detail=ready<nodes.size
+    ?`3D доступно для ${ready} из ${nodes.size} вариантов. Все планировки можно открыть во вкладке «Планы».`
+    :previewReady<nodes.size
+     ?`У ${nodes.size-previewReady} из ${nodes.size} вариантов пока нет изображений. Их можно открыть в 3D или посмотреть на плане.`:'';
+   outcome.hidden=nodes.size===5&&!detail;
+   if(!outcome.hidden)outcome.textContent=[nodes.size<5?`По вашему запросу найдено ${nodes.size} из 5 вариантов.`:'',detail].filter(Boolean).join(' ');
+   openGallery(false);
+  }
   document.dispatchEvent(new Event('irge:offer-image'));
  }
- function present(match,project,immediate=false){
+ function present(match,project){
   loading(project);offer=match;
   $('offerCompetitionNote').hidden=!project.competitionReused;
   const rows=match.rows;
@@ -211,11 +223,10 @@ window.IRGEOfferGallery=(()=>{
   $('offerCompare').hidden=rows.length<2;
   page.dataset.phase='preparing';page.dataset.preview='exterior';
   $('offerViewModes').querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.preview==='exterior')));
-  title.textContent='Готовим ваши дома';browse.hidden=false;
+  title.textContent='Готовим ваши дома';
   if(!match.houseJobs?.length){
    update(new Map(rows.map(row=>[row.id,{state:'pending'}])));
   }else update(lastProgress?.key===match.key?lastProgress.entries:null);
-  if(immediate)openGallery(false);
  }
  function close(){
   page.hidden=true;offer=null;brief=null;erase();
@@ -223,7 +234,6 @@ window.IRGEOfferGallery=(()=>{
   if(viewer.parentElement!==viewerHome)viewerHome.insertBefore(viewer,viewerNext);
   $('closeScene').textContent='К проекту';
  }
- browse.onclick=()=>openGallery(true);
  $('offerEdit').onclick=()=>document.dispatchEvent(new Event('irge:offer-edit'));
  $('offerCompare').onclick=()=>$('compareOpen').click();
  $('offerViewModes').onclick=event=>{

@@ -129,7 +129,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
    const {src,label}=window.IRGEOfferGallery.pair(index,pairMode);
    const figure=document.createElement('figure'),caption=document.createElement('figcaption');
    if(src){const photo=document.createElement('img');photo.src=src;photo.alt=label+' · '+variantName(index);figure.append(photo);}
-   else figure.innerHTML=planThumbnail(options[index],maxW,maxD,160,146,true);
+   else figure.className='pair-image-placeholder';
    caption.textContent=label;figure.append(caption);return figure;
   }));
  }
@@ -632,7 +632,7 @@ function setupResultViews(){
   stage.dataset.liveVisible=String(live);
   if(frame)frame.dataset.visible=String(live);
   stage.setAttribute('aria-busy',String(busy&&selectedView!=='plan'));
-  technicalView.hidden=!blocked;
+  technicalView.hidden=!blocked||Boolean(offerKey);
   fallback.hidden=blocked||!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
   fallback.textContent=selectedView==='fly'?'Технический полёт':'Техническая прогулка';
   const canRetry=offerKey||assetVariants&&matchRows[selected]?.source==='film';
