@@ -4,11 +4,27 @@
  const entry=e('frontDoor'),recovery=e('planRecovery'),empty=e('emptyPlan');
  let project={},history=[],acceptedRows=[],active=false,preview=false,cataloguePreview=false,revising=false;
  let awaitingChoice=false,acceptedMatch=null,stagedPhoto=null;
- const customerJourney=/^https?:$/.test(location.protocol)&&new URLSearchParams(location.search).get('pitch')!=='1'&&document.body.dataset.pitchStart!=='true';
- const draftKey='irge-offer-draft-v1',visitKey='irge-customer-visited-v1';
+ const params=new URLSearchParams(location.search);
+ const customerJourney=/^https?:$/.test(location.protocol)&&params.get('pitch')!=='1'&&document.body.dataset.pitchStart!=='true';
+ const demo=window.IRGECompetitionBrief;
+ const competition=customerJourney&&demo?params.get('competition'):null;
+ const rehearsal=competition==='rehearsal',prepared=competition==='1';
+ const competitionMode=rehearsal||prepared;
+ const storageKey=key=>competitionMode?key+':competition':key;
+ const draftKey=storageKey('irge-offer-draft-v1'),visitKey='irge-customer-visited-v1';
+ document.body.dataset.competition=String(competitionMode);
+ e('rehearsalNote').hidden=!rehearsal;
+ if(rehearsal)home.setAttribute('aria-describedby','introHint rehearsalNote');
+ e('preparedOfferLink').hidden=!customerJourney||!demo||competitionMode;
  function stored(key){try{return localStorage.getItem(key);}catch{return null;}}
  function store(key,value){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch{}}
- const safe={read(){try{return JSON.parse(localStorage.getItem(storage)||'null')}catch{return null}},write(o){try{localStorage.setItem(storage,JSON.stringify(o))}catch{}},clear(){try{localStorage.removeItem(storage)}catch{}}};
+ function readProject(key){
+  try{
+   const brief=JSON.parse(stored(key)||'null');
+   return !competitionMode&&demo&&brief?.requestId===demo.requestId?null:brief;
+  }catch{return null;}
+ }
+ const safe={read:()=>readProject(storageKey(storage)),write:o=>store(storageKey(storage),JSON.stringify(o))};
  function bubble(who,txt){history.push({who,txt});const p=document.createElement('p');p.className='bubble '+who;p.textContent=txt;log.append(p);log.scrollTop=log.scrollHeight;}
  function setStudy(show){entry.hidden=true;studio.hidden=false;delete studio.dataset.filmHouse;e('filmOpen').hidden=true;active=show;
   e('backToOffer').hidden=!(show&&project.customerFlow);
@@ -117,8 +133,9 @@
    if(customerJourney&&q.customerFlow&&q.planId&&savedIndex<0&&match.plans?.length){awaitingChoice=true;studio.hidden=true;}
    if(awaitingChoice){
     if(!match.plans?.length){IRGEOfferGallery.error('Подходящих домов пока нет. Измените параметры участка или дома.');return;}
+    project.competitionReused=Boolean(competitionMode&&q.requestId===demo.requestId&&match.reused);
     acceptedRows=rows;acceptedMatch=match;
-    IRGEOfferGallery.present(match,q);
+    IRGEOfferGallery.present(match,project);
     applyMatch(match,0);selectMode('2d');
     return;
    }
@@ -267,6 +284,9 @@
   const {photo,...brief}=ev.detail;
   const fresh=!revising;
   brief.workspaceId=fresh?requestToken():project.workspaceId;
+  if(rehearsal&&['area','bed','bath','utility','width','depth','allowRotation'].every(key=>brief[key]===demo[key])){
+   brief.requestId=demo.requestId;
+  }
   if(!fresh){brief.transcript=history.slice(-15);brief.customerFlow=project.customerFlow;}
   revising=false;
   if(customerJourney&&(fresh||brief.customerFlow)){stagedPhoto=photo??(awaitingChoice?stagedPhoto:null);openBrief(brief,true,true,true);return;}
@@ -307,7 +327,7 @@
  e('resetProject').onclick=resetToBrief;
  e('resume').hidden=!safe.read();
  e('resume').onclick=()=>{const p=safe.read();if(!openBrief(p))openIntake(true);};
- e('brandHome').onclick=x=>{x.preventDefault();showEntry();};
+ e('brandHome').onclick=x=>{x.preventDefault();if(competitionMode)location.assign(location.pathname);else showEntry();};
  function showEntry(){
   ++latestRequest;awaitingChoice=false;
   window.IRGEOfferGallery?.close();
@@ -351,7 +371,6 @@
  });
  e('filmClose').onclick=()=>info.close();
  e('filmHouse').onclick=()=>{filmChosen=true;info.close();showFilmHouse();};
- const params=new URLSearchParams(location.search);
  if(params.get('demo')===IRGECinema.id||document.body.dataset.pitchStart==='true'){
   showFilmHouse();
   if(params.get('view')==='film')openFilm(e('filmOpen'));
@@ -362,10 +381,10 @@
   }
  }else if(customerJourney){
   document.addEventListener('DOMContentLoaded',()=>{
-   const demo=window.IRGECompetitionBrief;
-   if(params.get('competition')==='1'&&demo&&openBrief(demo,false,true,true))return;
+   if(prepared&&openBrief(demo,false,true,true))return;
+   if(rehearsal){showEntry();openIntake(true);return;}
    const saved=safe.read();
-   let draft;try{draft=JSON.parse(stored(draftKey)||'null');}catch{}
+   const draft=readProject(draftKey);
    if(draft&&openBrief(draft,false,true,true))return;
    if(openBrief(saved,false,true,Boolean(saved&&!saved.planId&&!saved.catalogueId)))return;
    showEntry();

@@ -141,6 +141,7 @@ async function main(args) {
   copy(examplePhoto, path.join(target, 'demo-photo/stubble-field.jpg'));
   copy(path.join(__dirname, 'README.md'), path.join(target, 'README.md'));
   copy(path.join(__dirname, 'verify.cjs'), path.join(target, 'integration/competition-final/verify.cjs'));
+  copy(path.join(__dirname, 'verify-onboarding.cjs'), path.join(target, 'integration/competition-final/verify-onboarding.cjs'));
   const releasePath = path.join(target, 'RELEASE.json');
   const release = JSON.parse(fs.readFileSync(releasePath, 'utf8'));
   release.competitionFallback = release.source;

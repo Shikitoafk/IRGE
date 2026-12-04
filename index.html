@@ -26,6 +26,7 @@
    <h1 tabindex="-1" id="introQuestion">Сколько этажей в вашем доме?</h1>
    <p id="introHint" class="intro-hint">Для одноэтажного дома доступны планировки и прогулка внутри.</p>
   </div>
+  <p id="rehearsalNote" class="competition-note" hidden>Репетиция IRGE. Для примера выберите 72 м², 2 спальни, 1 санузел, котельную и габариты 20 × 20 м без поворота. Для этих параметров есть готовые результаты.</p>
   <div class="progress-row sr"><progress id="introProgress" max="6" value="1" aria-label="Прогресс опроса"></progress><span id="introCount">1 / 6</span></div>
   <form id="wizardForm"><div id="introChoices" class="intro-choices" aria-label="Варианты ответа"></div>
    <label id="introDetailWrap" class="intro-detail" hidden><span id="introDetailLabel">Уточнить</span><input type="number" id="introDetail" step="1"></label>
@@ -34,7 +35,7 @@
   </form>
    <button id="catalogueFromIntro" type="button" hidden>Выбрать дом из каталога</button>
    <div class="consultation-links"><a id="walkDemoFromIntro" class="walk-link film-intro-link" href="?demo=118&amp;view=3d">Попробовать демо</a><button id="filmFromIntro" type="button" hidden>Ролик</button>
-   <button id="describeOpen" type="button" aria-expanded="false" aria-controls="describeForm">Описать дом одной фразой</button></div>
+   <button id="describeOpen" type="button" aria-expanded="false" aria-controls="describeForm">Описать дом одной фразой</button><a id="preparedOfferLink" class="walk-link" href="?competition=1" hidden>Готовые дома для показа</a></div>
    <form id="describeForm" hidden>
     <label for="houseDescription">Ваш дом в нескольких словах</label>
     <textarea id="houseDescription" rows="3" maxlength="400" placeholder="Нас четверо, 120 м², 3 спальни, 2 санузла, без котельной." aria-describedby="describeHelp describeError"></textarea>
@@ -63,7 +64,7 @@
 </dialog>
 <main id="customerOffer" class="customer-offer wrap" aria-labelledby="offerTitle" hidden>
  <header class="offer-head">
-  <div><h1 id="offerTitle" tabindex="-1">Подбираем дома</h1><p id="offerBrief"></p></div>
+  <div><h1 id="offerTitle" tabindex="-1">Подбираем дома</h1><p id="offerBrief"></p><p id="offerCompetitionNote" class="competition-note" role="status" hidden>Конкурсный показ. Планировки, 3D и превью подготовлены заранее для этого запроса.</p></div>
   <button id="offerEdit" type="button" class="plain">Изменить запрос</button>
  </header>
  <section id="offerPreparation" class="offer-preparation" aria-label="Готовность моделей">

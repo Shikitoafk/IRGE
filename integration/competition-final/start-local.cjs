@@ -78,7 +78,9 @@ function main() {
   }
   process.once('SIGINT', () => stop(0));
   process.once('SIGTERM', () => stop(0));
-  console.log('IRGE · http://127.0.0.1:' + port + (demo ? '/?competition=1' : '/'));
+  const url = 'http://127.0.0.1:' + port + '/';
+  console.log('IRGE · ' + url);
+  if (demo) console.log('Competition rehearsal · ' + url + '?competition=rehearsal');
   console.log('Local data · ' + data);
 }
 

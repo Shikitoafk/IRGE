@@ -6,11 +6,13 @@
  const plot=$('siteDialog');
  const architect=$('projectAssistant'),architectHome=architect.parentElement,drawer=$('assistantDrawer'),architectContext=$('architectContext');
  const historyDialog=$('projectHistoryDialog'),historyList=$('projectHistoryList');
- const historyKey='irge-project-versions-v1',dateFmt=new Intl.DateTimeFormat('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const competition=document.body.dataset.competition==='true';
+ const historyKey='irge-project-versions-v1'+(competition?':competition':''),dateFmt=new Intl.DateTimeFormat('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  let activeProject=null,confirmedProject=false,initialView=false,versions=[];
  try{
   const saved=JSON.parse(localStorage.getItem(historyKey)||'[]');
-  if(Array.isArray(saved))versions=saved.filter(v=>v?.brief?.workspaceId&&v.brief.requestId&&Number.isFinite(v.at));
+  if(Array.isArray(saved))versions=saved.filter(v=>v?.brief?.workspaceId&&v.brief.requestId&&Number.isFinite(v.at)&&
+   (competition||v.brief.requestId!==window.IRGECompetitionBrief?.requestId));
  }catch{}
  const tools={plan:$('workspacePlan'),explore:$('workspaceExplore'),land:$('siteOpen'),budget:$('workspaceBudget'),project:$('workspaceProject')};
  function show(tool){
