@@ -11,21 +11,21 @@ npm ci --prefix viewer/source
 node integration/package-customer-rc.cjs <graphics-release> <preview-backend> <new-payload> <exporter>
 ```
 
-Run the API and Blender worker with the existing local launcher. Set a writable preview directory in the launcher's environment. Keep the offer and Factory data directories between runs to reuse their verified bundles.
+Run the API and Blender worker with the existing local launcher. Set a writable preview directory in the launcher's environment. The local gallery archive includes `previews/` with the three verified prepared Graphics RC pairs. Use that directory or copy its contents to the configured preview directory. Keep the offer and Factory data directories between runs to reuse their verified bundles.
 
 ```powershell
 Set-Location C:/IRGE/new-payload
-$env:IRGE_PREVIEW_DIR='C:/IRGE/gallery-previews'
+$env:IRGE_PREVIEW_DIR='C:/IRGE/new-payload/previews'
 node start-local.cjs 'C:/IRGE/Blender/blender.exe' 'C:/IRGE/verified-cc0' 'C:/IRGE/customer-data'
 ```
 
 Run one capture process for that output directory from the source checkout. It watches the Factory database read-only and uses the packaged IRGE viewer against a temporary loopback endpoint. It does not start new model jobs. Keep it running while creating offers. The output layout and pending marker lease are shared with Backend.
 
 ```powershell
-node integration/capture-house-previews.cjs --watch 'C:/IRGE/new-payload/release/site' 'C:/IRGE/gallery-previews' 'C:/IRGE/customer-data/factory'
+node integration/capture-house-previews.cjs --watch 'C:/IRGE/new-payload/release/site' 'C:/IRGE/new-payload/previews' 'C:/IRGE/customer-data/factory'
 ```
 
-The one-shot form takes one or more verified PBR bundle directories in place of the Factory directory and omits `--watch`. Use it for approved prepared bundles or offline backfill. Set `IRGE_PLAYWRIGHT` to a local `playwright-core` directory only when using an existing install outside the checkout.
+The one-shot form takes one or more verified PBR bundle directories in place of the Factory directory and omits `--watch`. Use it for approved prepared bundles or offline backfill. Prepared bundles must match the packaged `graphics-manifests.json`. Set `IRGE_PLAYWRIGHT` to a local `playwright-core` directory only when using an existing install outside the checkout.
 
 ## Identity and lifecycle
 

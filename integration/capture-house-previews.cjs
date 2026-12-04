@@ -6,6 +6,7 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {once}=require('node:events');
 const {setTimeout:delay}=require('node:timers/promises');
+const {isDeepStrictEqual}=require('node:util');
 const {verifySpec}=require('../viewer/source/contract.cjs');
 const {chromium}=require(process.env.IRGE_PLAYWRIGHT||'../viewer/source/node_modules/playwright-core');
 
@@ -15,10 +16,10 @@ const timeout={timeout:60000};
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const bundleVersion=(hash,hashes)=>digest(JSON.stringify(['irge.pbr-bundle/1',hash,...hashes]));
 
-async function checkedBundle(dir){
+async function checkedBundle(dir,approved){
  const meta=JSON.parse(await fs.readFile(path.join(dir,'house-assets.json'),'utf8'));
  assert.equal(meta.schema,'irge.house-assets/1');
- assert.equal(meta.profile,'pbr','Capture requires the verified PBR bundle');
+ assert(meta.profile==='pbr'||isDeepStrictEqual(approved.get(meta.geometryHash),meta),'Capture requires the verified PBR bundle');
  const hash=meta.geometryHash,raw=await fs.readFile(path.join(dir,'house-spec.json'));
  assert.equal(digest(raw),meta.specSha256);
  const houseSpec=await verifySpec(JSON.parse(raw),hash);
@@ -77,7 +78,9 @@ async function render(browser,bundle,viewerFiles){
    const shot=performance.now();
    const pose=await view.evaluate(()=>window.__irgeView());
    assert.equal(pose.source,bundle.hash);assert.equal(pose.lightmapped,true);
-   const png=await frame.locator('#screen').screenshot({type:'png',animations:'disabled'});
+   const box=await frame.locator('#screen').boundingBox();
+   assert(box&&box.width===size.width&&box.height===size.height,'Expected the fixed capture viewport');
+   const png=await page.screenshot({type:'png',clip:box,timeout:timeout.timeout});
    const encoded=await page.evaluate(({input,width,height})=>new Promise((resolve,reject)=>{
     const image=new Image();image.onerror=reject;image.onload=()=>{
      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
@@ -205,6 +208,10 @@ async function main(){
  assert(site&&output&&directories.length&&(!watching||directories.length===1),
   'Usage: node integration/capture-house-previews.cjs [--watch] <packaged release/site> <output> <verified PBR bundle directories, or Factory root with --watch>');
  await fs.mkdir(output,{recursive:true});
+ const approved=JSON.parse(await fs.readFile(path.join(site,'..','graphics-manifests.json'),'utf8').catch(error=>{
+  if(error.code==='ENOENT')return '[]';throw error;
+ }));
+ const prepared=new Map(approved.map(({manifest})=>[manifest.geometryHash,manifest]));
  const viewerFiles=await Promise.all([['irge.html','text/html; charset=utf-8'],['irge-host.js','text/javascript; charset=utf-8']]
   .map(async([file,type])=>['/viewer/'+file,{type,bytes:await fs.readFile(path.join(site,'viewer',file))}]));
  const boot=performance.now();
@@ -212,7 +219,7 @@ async function main(){
  try{
   const report={browser:browser.version(),browserStartMs:Math.round(performance.now()-boot),viewerSha256:digest(viewerFiles[0][1].bytes),houses:[]};
   async function capture(dir,requiredVersion){
-   const start=performance.now(),bundle=await checkedBundle(dir);
+   const start=performance.now(),bundle=await checkedBundle(dir,prepared);
    if(requiredVersion)assert.equal(bundle.version,requiredVersion,'Bundle changed after capture was queued');
    const checkedMs=Math.round(performance.now()-start);
    const result=await render(browser,bundle,viewerFiles);
