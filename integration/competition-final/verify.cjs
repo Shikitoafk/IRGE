@@ -146,13 +146,28 @@ async function main() {
     await page.locator('#closeScene').click();
     await card.locator('.offer-approve').click();
     await page.locator('#workspace').waitFor(wait);
+    const renderedWorkspace = page.waitForFunction(hash => {
+      const viewer = document.querySelector('#resultViewer[data-workspace-scene=true]');
+      const frame = viewer?.querySelector('#liveHouse');
+      const view = frame?.contentWindow?.__irgeView?.();
+      return view?.ready && view.source === hash;
+    }, info.chosen.hash, wait);
+    await renderedWorkspace.catch(async error => {
+      await screenshot('04-workspace-unready');
+      throw error;
+    });
     await screenshot('04-workspace');
     await page.locator('#workspaceBudget').click();
     await page.locator('#costEstimate:visible').waitFor(wait);
+    assert.equal(await page.locator('#costEstimate [name=material]').count(), 1);
     await screenshot('05-budget');
     await page.locator('#workspaceProject').click();
     await page.locator('#workspaceProjectPanel:visible').waitFor(wait);
     await screenshot('06-project');
+    await page.locator('#projectHistoryOpen').click();
+    await page.locator('#projectHistoryDialog[open] #projectHistoryList button').first().waitFor(wait);
+    await screenshot('06-history');
+    await page.locator('#projectHistoryDialog button[type=submit]').click();
     await page.locator('#siteOpen').click();
     await page.locator('#siteFile').setInputFiles(photo);
     const dialog = page.locator('#siteDialog[data-montage-state=ready]');
@@ -172,9 +187,10 @@ async function main() {
     if (hq === 'hq') {
       const submitted = page.waitForRequest(request => new URL(request.url()).pathname === '/api/site-montage', wait);
       const rendered = page.waitForResponse(response => api(response) === '/api/site-montage', { timeout: 900_000 });
-      const pending = download('#siteSaveDetailed', info.chosen.hash, 'IRGE-site-detailed-', 900_000);
-      pending.catch(() => {});
+      const pending = download('#siteSaveDetailed', info.chosen.hash, 'IRGE-site-detailed-', 900_000)
+        .then(() => null, error => error);
       const request = (await submitted).postDataJSON();
+      await fs.writeFile(path.join(out, 'montage-calibration.json'), JSON.stringify(request, null, 2));
       assert.deepEqual(Object.keys(request).sort(), ['assetVersion', 'camera', 'geometryHash', 'house', 'image', 'sky', 'sun']);
       assert.equal(request.geometryHash, info.chosen.hash);
       assert.equal(request.assetVersion, info.chosen.version);
@@ -184,10 +200,18 @@ async function main() {
         throw Error('Detailed export returned ' + reply.status() + ' ' + await reply.text());
       }
       const layers = await reply.json();
+      console.log('HQ layers returned', layers.device, layers.elapsedMs, layers.width, layers.height);
       assert.equal(layers.geometryHash, info.chosen.hash);
       assert.equal(layers.assetVersion, info.chosen.version);
       info.detail = { renderMs: layers.elapsedMs, device: layers.device, layerSize: [layers.width, layers.height] };
-      await pending;
+      const completion = await Promise.race([
+        pending,
+        page.waitForFunction(() => {
+          const status = document.querySelector('#siteStatus')?.textContent || '';
+          if (/Не удалось|недоступен|изменил/.test(status)) return status;
+        }, null, { timeout: 60_000 }).then(async error => Error(await error.jsonValue()), error => error)
+      ]);
+      if (completion) throw completion;
       await screenshot('08-detailed-ready');
     }
     assert.equal(requests.some(item => item.url.startsWith('http') && new URL(item.url).origin !== origin), false);

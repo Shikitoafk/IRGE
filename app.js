@@ -579,7 +579,7 @@ function setupResultViews(){
   shell.setAttribute('open','');
   header.hidden=true;
   zoomPlan(1);
-  selectMode('2d');
+  controls.plan.click();
   previousFocus?.focus({preventScroll:true});
  }
  close.onclick=exitExplorer;
