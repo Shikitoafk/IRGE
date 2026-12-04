@@ -1,7 +1,7 @@
 [
   {
     "area": 96,
-    "dir": "build\\staging-assets\\house-a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b",
+    "dir": "bundles/house-a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b",
     "manifest": {
       "schema": "irge.house-assets/1",
       "houseSpecSchema": "irge.house-spec/1",
@@ -9,20 +9,20 @@
       "geometryHash": "a4f0bbd48f16d1ac294b64f91fb02a5b813280c952f78dc1415e1ca3c49e028b",
       "specSha256": "7df0429aca94b1cbc4e61e32e5e1687d5205f6ded89cbbe5823a076a369783d5",
       "files": {
-        "baked.glb": "cf8372e54e7371f5a643708d91fac74f665004178bb47a6de58bbe427f3709ff",
-        "roof.glb": "101f8bfb3abf39a96d2d558a6f349de6817e7c236d03d78f015baef485ada699",
-        "illumination.png": "4eee6c91cf5b30a7619c3ca5d840ad4707972378eec35b2bcc0531dd8a196401"
+        "baked.glb": "cd3d6768b5f6003a34d8facf3bea6a33ba3ec843c912a2d5c1d20c4574096975",
+        "roof.glb": "89d9c6103dcdbcd5c011131fe223b54155c89595715c71cbe8b582507a0ea0d2",
+        "illumination.png": "574c5d837ae75e72d9c06e3b43b2df1e12602068cd7e1f71140ea0f415a88cef"
       }
     },
     "bytes": {
-      "baked.glb": 23473692,
-      "roof.glb": 1454436,
-      "illumination.png": 1958481
+      "baked.glb": 26523740,
+      "roof.glb": 1465904,
+      "illumination.png": 3051306
     }
   },
   {
     "area": 118,
-    "dir": "build\\staging-assets\\house-1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
+    "dir": "bundles/house-1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
     "manifest": {
       "schema": "irge.house-assets/1",
       "houseSpecSchema": "irge.house-spec/1",
@@ -30,20 +30,20 @@
       "geometryHash": "1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
       "specSha256": "b5937bdb32605586644616bc9fc505e734ca07463b28c5576d6b1edc6a58518e",
       "files": {
-        "baked.glb": "4775eede9450d7facb1d6254ddea06e482ee40e6588f35ce5400cfa31135da09",
-        "roof.glb": "146788a838f0eeb2320727cd63b357efba153e5ca2cf4bd6d1b69fa3da9e3489",
-        "illumination.png": "363d9da195e44d75aa4daf84e98b448f5dea1e3d2101655d05cf826d3c46b713"
+        "baked.glb": "9d4051b97ceba1638b6c210b785d3d62a08f5ac887e6d956281a8d82ac17a248",
+        "roof.glb": "40f00ffcfd74da8860571d0d83f40d8d85fc4ec580d05aa88f5e3d29d7c0adc6",
+        "illumination.png": "11d276a64a5ff6f1694ed3ff6f562ca56f4b9fea114c7c1db68540025f81c49e"
       }
     },
     "bytes": {
-      "baked.glb": 29050956,
-      "roof.glb": 1454444,
-      "illumination.png": 1818042
+      "baked.glb": 32483172,
+      "roof.glb": 1465912,
+      "illumination.png": 3182592
     }
   },
   {
     "area": 160,
-    "dir": "build\\staging-assets\\house-f37d6196a4b629cdfe67f1b57b6822eb08743b3f0767465144fb0e75745f95a5",
+    "dir": "bundles/house-f37d6196a4b629cdfe67f1b57b6822eb08743b3f0767465144fb0e75745f95a5",
     "manifest": {
       "schema": "irge.house-assets/1",
       "houseSpecSchema": "irge.house-spec/1",
@@ -51,15 +51,15 @@
       "geometryHash": "f37d6196a4b629cdfe67f1b57b6822eb08743b3f0767465144fb0e75745f95a5",
       "specSha256": "7a616fbd80c1e4b96682089df31ebdaf03d38fa770de4cb87904fda6feea0eb5",
       "files": {
-        "baked.glb": "c0373d6f8f8f9f60f5ddb5b3d4dff10bc3528395fed7defc1a5a30c9264dccc9",
-        "roof.glb": "dd659cca5df2e56653d5cb8101d8c22de65c14832f28371838e67673ebd87dba",
-        "illumination.png": "a66c3a2f0a9674066c2ab714d2e808e927edcddafa6ea4507dc7ab9669204c40"
+        "baked.glb": "d0afc32f6550fc7a9a76ce00e07202ba218c8099de211ec72087173bd88bc864",
+        "roof.glb": "93e454bae58e94793db0b54db3b19dfeabdb399d3627a0c9987ba552e08ccd7f",
+        "illumination.png": "eadf092b82a9b01181c81f85ef7cb89f0bde8b2e60bf7bd932184ea1e6bf78c6"
       }
     },
     "bytes": {
-      "baked.glb": 27189372,
-      "roof.glb": 1465220,
-      "illumination.png": 1832031
+      "baked.glb": 31325780,
+      "roof.glb": 1476696,
+      "illumination.png": 3104317
     }
   }
 ]

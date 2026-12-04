@@ -15,6 +15,26 @@ for(const folder of process.argv.slice(2)) {
     return ty-sy<1.54&&ty+sy>.12?[{x:tx-sx,y:-tz-sz,w:2*sx,d:2*sz}]:[];
   });
   const nav=createNavigation(spec,boxes,{roomFraming:true});
+  const architecture=createNavigation(spec,[],{roomFraming:true});
+  const approaches=[[1,0],[-1,0],[0,1],[0,-1]];
+  let furnitureTested=0;
+  for(const box of boxes) {
+    const target=[box.x+box.w/2,box.y+box.d/2];
+    if(nav.roomAt(target)<0||architecture.blocked(...target)) continue;
+    for(const [x,y] of approaches) {
+      const from=[target[0]+x*(box.w/2+.4),target[1]+y*(box.d/2+.4)];
+      if(nav.roomAt(from)!==nav.roomAt(target)||nav.blocked(...from)) continue;
+      const dx=target[0]-from[0],dy=target[1]-from[1];
+      const clear=architecture.move(from,dx,dy);
+      if(Math.hypot(clear[0]-target[0],clear[1]-target[1])>.001) continue;
+      const stopped=nav.move(from,dx,dy);
+      assert(Math.hypot(stopped[0]-target[0],stopped[1]-target[1])>.13,'Walking stops at baked furniture');
+      assert(!nav.blocked(...stopped),'Walking remains outside the obstacle');
+      furnitureTested++;
+      break;
+    }
+  }
+  assert(furnitureTested>0,'Test at least one furniture approach independent of architectural walls');
   const count=spec.p.rooms.length;
   for(const [i,room] of spec.p.rooms.entries()) {
     const shot=nav.pose(i);
@@ -35,5 +55,5 @@ for(const folder of process.argv.slice(2)) {
       }
     }
   }
-  console.log(`${spec.brief.area} m² · ${count} safe viewpoints · ${count*count} collision-checked routes`);
+  console.log(`${spec.brief.area} m² · ${count} safe viewpoints · ${count*count} collision-checked routes · ${furnitureTested} furniture approach checks`);
 }

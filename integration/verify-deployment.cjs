@@ -20,10 +20,17 @@ async function main() {
     return res;
   }
   const post=(route,body,headers)=>request(route,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
-  function variantHeaders(response) {
+  function variantHeaders(response,etag) {
     assert(response.headers.get('vary')?.toLowerCase().split(/\s*,\s*/).includes('x-irge-assets'),
       'Preserve Vary: X-IRGE-Assets');
-    assert.match(response.headers.get('cache-control')??'',/\bno-store\b/,'Geometry-bound paths serve multiple variants');
+    const directives=(response.headers.get('cache-control')??'').toLowerCase().split(/\s*,\s*/);
+    if(!etag) {
+      assert(directives.includes('no-store'),'Offer resolution must not be reused');
+      return;
+    }
+    assert.equal(response.headers.get('etag'),etag,'The validator must identify the verified asset bytes');
+    assert(['private','max-age=0','must-revalidate'].every(directive=>directives.includes(directive)),
+      'Asset caches must be private and revalidate before reuse');
   }
   const index=await request('/');
   assert.match(await index.text(),/data-plan-server="enabled"\s+data-asset-variants="enabled"/);
@@ -50,9 +57,19 @@ async function main() {
       }
       await readSelection(resolved,geometryHash,AbortSignal.timeout(30000),async (route,{signal})=>{
         const file=await request(route,{headers,signal});
-        variantHeaders(file);
+        const name=route.split('/').at(-1);
+        const digest=(isReference?reference[area].files:files)[name];
+        const etag='"sha256-'+digest+'"';
+        variantHeaders(file,etag);
         const type=route.endsWith('.glb')?'model/gltf-binary':'image/png';
         assert.equal(file.headers.get('content-type'),type);
+        const validation=await fetch(new URL(route,site),{method:'HEAD',headers:{...headers,'If-None-Match':etag},signal});
+        assert.equal(validation.status,304);
+        variantHeaders(validation,etag);
+        const otherDigest=(isReference?files:reference[area].files)[name];
+        assert.notEqual(otherDigest,digest);
+        const cross=await request(route,{method:'HEAD',signal,headers:{...headers,'If-None-Match':'"sha256-'+otherDigest+'"'}});
+        variantHeaders(cross,etag);
         return file;
       });
       console.log(area+' m² '+mode+' hashes, content types and cache headers passed');

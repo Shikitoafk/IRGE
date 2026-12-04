@@ -20,6 +20,10 @@ All assets used by `export_pbr.py` and `furnish.py` come from [Poly Haven](https
 | Wooden Bowl 01 (`wooden_bowl_01`) | model | yes | Oliver Harries | https://polyhaven.com/a/wooden_bowl_01 |
 | Shrub 04 (`shrub_04`) | model | fetched, not placed | Rico Cilliers | https://polyhaven.com/a/shrub_04 |
 | Tree Small 02 (`tree_small_02`) | model | fetched, not placed | Rico Cilliers | https://polyhaven.com/a/tree_small_02 |
+| Outdoor Table Chair Set 01 (`outdoor_table_chair_set_01`) | model | fetched, not placed | James Ray Cock | https://polyhaven.com/a/outdoor_table_chair_set_01 |
+| Shrub 02 (`shrub_02`) | model | fetched, not placed | Rico Cilliers | https://polyhaven.com/a/shrub_02 |
+| Shrub 03 (`shrub_03`) | model | fetched, not placed | Rico Cilliers | https://polyhaven.com/a/shrub_03 |
+| Throw Pillows 01 (`throw_pillows_01`) | model | fetched, not placed | Serhii Khromov | https://polyhaven.com/a/throw_pillows_01 |
 | Wood Floor (`wood_floor`) | texture | yes | Dimitrios Savva | https://polyhaven.com/a/wood_floor |
 | White Plaster 02 (`white_plaster_02`) | texture | yes | Rob Tuytel | https://polyhaven.com/a/white_plaster_02 |
 | Plastered Wall 02 (`plastered_wall_02`) | texture | yes | Charlotte Baglioni | https://polyhaven.com/a/plastered_wall_02 |
@@ -38,6 +42,12 @@ All assets used by `export_pbr.py` and `furnish.py` come from [Poly Haven](https
 | Square Concrete Pavers (`square_concrete_pavers`) | texture | yes | Amal Kumar | https://polyhaven.com/a/square_concrete_pavers |
 | Gravel (`gravel`) | texture | yes | Dimitrios Savva | https://polyhaven.com/a/gravel |
 | Oak Veneer 01 (`oak_veneer_01`) | texture | yes | Jenelle van Heerden | https://polyhaven.com/a/oak_veneer_01 |
+| Wood Planks Grey (`wood_planks_grey`) | texture | yes (plot fence) | Rob Tuytel | https://polyhaven.com/a/wood_planks_grey |
+| Wood Chips (`wood_chips`) | texture | yes (planting beds) | eye-candy.xyz | https://polyhaven.com/a/wood_chips |
 | Dry Orchard Meadow (`dry_orchard_meadow`) | hdri | yes | Alexander Scholten | https://polyhaven.com/a/dry_orchard_meadow |
 
 Fabric scans (`wool_boucle`, `rough_linen`, `waffle_pique_cotton`) contribute normal maps only; their colour comes from the material palette. `tree_small_02` (2.06 M triangles) and `shrub_04` are fetched but not placed because they exceed the web triangle budget.
+
+## Authored for IRGE
+
+The sofa, beds (headboard, frame, mattress, duvet, pillows, throw) and close-coupled toilet are built procedurally in `library.py`, and the entrance canopy, wall lanterns, gutters, downpipes, plot fence and planting beds in `export_pbr.py`. They are original geometry written for this repository and carry its licence; their surfaces use the CC0 textures above. No CC0 model of a contemporary sofa, upholstered bed or toilet that fits the interior was found (the only CC0 sofa, `sofa_02`, is a dark Victorian piece). Sizes, placement rules, colliders and texture budgets of every piece, authored or downloaded, are listed in [asset-registry.json](asset-registry.json).
