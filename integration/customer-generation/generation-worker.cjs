@@ -147,16 +147,35 @@ async function main() {
   fs.mkdirSync(bundles, { recursive: true });
   fs.mkdirSync(work, { recursive: true });
   const worker = randomUUID();
+  const launchId = process.env.IRGE_LAUNCH_ID;
+  const readyMarker = path.join(config.directory, 'blender-worker.json');
+  async function advertise() {
+    if (!launchId) return;
+    const temporary = readyMarker + '.' + worker + '.tmp';
+    try {
+      fs.writeFileSync(temporary, JSON.stringify({ launchId, expiresAt: Date.now() + 25_000 }));
+      for (let attempt = 0; ; attempt++) {
+        try { await fs.promises.rename(temporary, readyMarker); break; }
+        catch (error) {
+          if (!['EPERM','EBUSY','EACCES'].includes(error.code) || attempt === 5) throw error;
+          await delay(40);
+        }
+      }
+    } finally { fs.rmSync(temporary, { force: true }); }
+  }
   let stopping = false;
   let active = null;
   let child = null;
   const stop = () => { stopping = true; child?.kill('SIGKILL'); };
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
+  process.once('disconnect', stop);
   queue.heartbeat(worker);
+  await advertise();
   const heartbeat = setInterval(() => {
     try {
       if (!queue.heartbeat(worker, active?.id)) child?.kill('SIGKILL');
+      else void advertise().catch(error => console.error('Worker readiness marker:',error.message));
     } catch (error) {
       console.error('Worker heartbeat failed:', error.message);
       stop();
@@ -209,6 +228,12 @@ async function main() {
   } finally {
     clearInterval(heartbeat);
     queue.offline(worker);
+    if (launchId) {
+      try {
+        const marker = JSON.parse(fs.readFileSync(readyMarker, 'utf8'));
+        if (marker.launchId === launchId) fs.rmSync(readyMarker, { force: true });
+      } catch (error) { if (error.code !== 'ENOENT') console.error('Worker readiness cleanup:', error.message); }
+    }
     queue.close();
   }
 }

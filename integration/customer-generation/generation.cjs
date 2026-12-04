@@ -19,7 +19,7 @@ function descriptor(file, url) {
   return { url, sha256: file.digest, byteLength: file.size };
 }
 
-function createGeneration(directory, previews) {
+function createGeneration(directory, previews, canEnqueue = () => true) {
   const queue = directory ? openQueue(directory) : null;
   const validated = new Map();
 
@@ -84,7 +84,8 @@ function createGeneration(directory, previews) {
 
   function resolve(spec) {
     if (!queue) return offline;
-    let record = queue.selection(spec);
+    const enqueue = canEnqueue();
+    let record = queue.selection(spec, enqueue);
     if (!record.job) return offline;
     if (record.job.state === 'built') {
       const ready = asset(spec);
@@ -94,7 +95,7 @@ function createGeneration(directory, previews) {
           ...(binding.preview && { job: jobView(record, binding.preview) }) };
       }
       queue.invalidate(record.job);
-      record = queue.retry(record.job.public_id);
+      record = enqueue ? queue.retry(record.job.public_id) : queue.status(record.job.public_id);
     }
     const job = jobView(record);
     if (!job.workerOnline && job.status !== 'failed') return { ...offline, job };
@@ -127,6 +128,10 @@ function createGeneration(directory, previews) {
       queue.invalidate(result.job);
       result = queue.status(id);
     }
+    if (retry && !canEnqueue()) {
+      respond(409, { error: 'Generation workers are unavailable', job: { ...jobView(result), canRetry: false } });
+      return;
+    }
     if (retry) result = queue.retry(id);
     const job = jobView(result);
     if (result.conflict) respond(409, { error: result.conflict, job });
@@ -156,6 +161,7 @@ function createGeneration(directory, previews) {
   }
 
   return { resolve, previewBinding, prepareOffer, http, files: hash => find(hash)?.files, file: (hash, file) => find(hash)?.files[file],
+    estimate: (ids, initial) => queue?.estimate(ids, initial),
     availability: () => queue?.isOnline() ? 'online' : 'offline', close: () => queue?.close() };
 }
 

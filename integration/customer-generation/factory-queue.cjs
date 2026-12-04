@@ -25,7 +25,8 @@ function openQueue(directory, now = Date.now) {
       job_id TEXT PRIMARY KEY REFERENCES jobs(id), public_id TEXT NOT NULL UNIQUE,
       stage TEXT NOT NULL, worker TEXT
     );
-    CREATE TABLE IF NOT EXISTS customer_render_workers (id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS customer_render_workers (id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS customer_render_timings (id TEXT PRIMARY KEY, elapsed_ms INTEGER NOT NULL, completed_at INTEGER NOT NULL);`);
 
   const fields = 'j.*,r.public_id,r.stage,r.worker';
   const joined = 'jobs j JOIN customer_renders r ON r.job_id=j.id';
@@ -59,7 +60,7 @@ function openQueue(directory, now = Date.now) {
     }
   }
 
-  function selection(spec) {
+  function selection(spec, enqueue = true) {
     return transaction(() => {
       const time = now();
       recoverExpired(time);
@@ -67,7 +68,7 @@ function openQueue(directory, now = Date.now) {
       const hasWorker = Boolean(online.get(time));
       let job = byId.get(id);
       if (job && !isDeepStrictEqual(JSON.parse(job.spec), spec)) throw Error('Geometry has a conflicting HouseSpec');
-      if (!job && hasWorker) {
+      if (!job && hasWorker && enqueue) {
         const { area, bed, bath } = spec.brief;
         const existing = db.prepare('SELECT spec,state FROM jobs WHERE id=?').get(id);
         if (existing && !isDeepStrictEqual(JSON.parse(existing.spec), spec)) {
@@ -165,17 +166,39 @@ function openQueue(directory, now = Date.now) {
   function finish(id, worker, output, error) {
     return transaction(() => {
       const time = now();
+      const previous = output && byId.get(id);
       const updated = db.prepare(`UPDATE jobs SET state=?,output=?,error=?,lease_until=NULL,updated_at=?
         WHERE id=? AND state='running' AND lease_until>?
         AND EXISTS(SELECT 1 FROM customer_renders WHERE job_id=? AND worker=?)`)
         .run(output ? 'built' : 'failed', output ? JSON.stringify(output) : null, error, time, id, time, id, worker);
-      if (updated.changes) setStage.run(output ? 'ready' : 'failed', null, id);
+      if (updated.changes) {
+        setStage.run(output ? 'ready' : 'failed', null, id);
+        if (previous) db.prepare(`INSERT INTO customer_render_timings VALUES(?,?,?)
+          ON CONFLICT(id) DO UPDATE SET elapsed_ms=excluded.elapsed_ms, completed_at=excluded.completed_at`)
+          .run(id, Math.max(0, time - previous.updated_at), time);
+      }
       return Boolean(updated.changes);
     });
   }
 
+  function estimate(ids, initial) {
+    const durations = db.prepare('SELECT elapsed_ms FROM customer_render_timings ORDER BY completed_at DESC LIMIT 30').all()
+      .map(row => row.elapsed_ms).filter(ms => ms >= 10_000 && ms <= 3_600_000);
+    const samples = durations.length >= 3 ? durations.sort((a,b) => a-b) : initial;
+    const typical = samples[Math.floor(samples.length / 2)];
+    const slow = samples[Math.floor((samples.length - 1) * .9 + .5)];
+    const waiting = db.prepare(`SELECT public_id, state, updated_at FROM ${joined}
+      WHERE state IN ('running','queued') ORDER BY state='queued',created_at,j.id`).all();
+    const last = waiting.findLastIndex(job => ids.includes(job.public_id));
+    if (last < 0) return { typicalMs: 0, slowMs: 0, samples: samples.length, measured: durations.length >= 3 };
+    const at = now();
+    const total = ms => waiting.slice(0,last + 1).reduce((sum,job) => sum + (job.state === 'running'
+      ? Math.max(5000, ms - (at - job.updated_at)) : ms), 0);
+    return { typicalMs: total(typical), slowMs: total(slow), samples: samples.length, measured: durations.length >= 3 };
+  }
+
   return {
-    selection, status, retry, invalidate, heartbeat, claim, stage, finish,
+    selection, status, retry, invalidate, heartbeat, claim, stage, finish, estimate,
     isOnline: () => Boolean(online.get(now())),
     job: hash => byId.get('house-' + hash),
     offline: worker => db.prepare('DELETE FROM customer_render_workers WHERE id=?').run(worker),
