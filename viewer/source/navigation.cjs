@@ -7,6 +7,30 @@ const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 const clamp = (n,min,max) => Math.max(min,Math.min(n,max));
 const center = (a,b) => (a+b)/2;
 
+function segmentHitsBox(a,b,box) {
+  const [ax,ay]=a, [bx,by]=b;
+  const left=box.x,right=left+box.w,top=box.y,bottom=top+box.d;
+  if(Math.max(ax,bx)<=left-RADIUS||Math.min(ax,bx)>=right+RADIUS||
+      Math.max(ay,by)<=top-RADIUS||Math.min(ay,by)>=bottom+RADIUS) return false;
+  const dx=bx-ax,dy=by-ay,lengthSquared=dx*dx+dy*dy;
+  if(!lengthSquared) return false; // The caller already checks both endpoints.
+  // A segment either crosses a box edge or reaches its minimum distance at an endpoint or corner.
+  if(dx) for(const edge of [left,right]) {
+    const t=(edge-ax)/dx,y=ay+t*dy;
+    if(t>=0&&t<=1&&y>=top&&y<=bottom) return true;
+  }
+  if(dy) for(const edge of [top,bottom]) {
+    const t=(edge-ay)/dy,x=ax+t*dx;
+    if(t>=0&&t<=1&&x>=left&&x<=right) return true;
+  }
+  for(const x of [left,right]) for(const y of [top,bottom]) {
+    const scale=clamp(((x-ax)*dx+(y-ay)*dy)/lengthSquared,0,1);
+    const offsetX=x-(ax+scale*dx),offsetY=y-(ay+scale*dy);
+    if(offsetX*offsetX+offsetY*offsetY<RADIUS*RADIUS) return true;
+  }
+  return false;
+}
+
 function entrance(plan) {
   const door = plan.openings.find(o => o.kind==='entrance');
   if (!door) throw Error('HouseSpec has no entrance');
@@ -64,12 +88,7 @@ function createNavigation(spec, colliders, {roomFraming=false,legacyFurniture=tr
   }
 
   function lineClear(a,b) {
-    const n=Math.max(1,Math.ceil(distance(a,b)/.055));
-    for(let i=0;i<=n;i++) {
-      const t=i/n;
-      if(blocked(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)) return false;
-    }
-    return true;
+    return !blocked(...a)&&!blocked(...b)&&!obstacles.some(box=>segmentHitsBox(a,b,box));
   }
 
   const door=entry.at(0);
@@ -212,7 +231,7 @@ function createNavigation(spec, colliders, {roomFraming=false,legacyFurniture=tr
       if(!segment) return passage(from,target);
       segments.push(...segment.slice(1));
     }
-    return [from,...segments].filter((point,i,list)=>!i||distance(point,list[i-1])>.008);
+    return [from,...segments].filter((point,i,list)=>!i||distance(point,list[i-1])>1e-9);
   }
 
   return {blocked,lineClear,move,pose,path,roomAt};
