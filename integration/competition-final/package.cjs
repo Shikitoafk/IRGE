@@ -46,7 +46,8 @@ function installMontage(output, graphics) {
   ].join('\n'));
   server = replaceOnce(server, '    if (previews.http(req, res, pathname)) return;',
     '    if (await montage.http(req, res, pathname)) return;\n    if (previews.http(req, res, pathname)) return;');
-  server = replaceOnce(server, "'.webp': 'image/webp',", "'.webp': 'image/webp', '.jpg': 'image/jpeg',");
+  server = replaceOnce(server, "'.webp': 'image/webp',",
+    "'.webp': 'image/webp', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.woff2': 'font/woff2',");
   server = replaceOnce(server, '    const file = [\'GET\', \'HEAD\'].includes(req.method)',
     "    if ((pathname === '/competition-offer.js' && process.env.IRGE_DEMO_OFFER !== '1') ||\n" +
     "        pathname === '/site-photo-hq.js' && !montage.enabled) {\n" +
@@ -140,6 +141,7 @@ async function main(args) {
     '<h2>Интерактивные дома</h2>\n<p><a href="./houses/IRGE-Pilot6-72-PBR.html">Pilot 6 · дом 72 м²</a></p>'));
   copy(examplePhoto, path.join(target, 'demo-photo/stubble-field.jpg'));
   copy(path.join(__dirname, 'README.md'), path.join(target, 'README.md'));
+  copy(path.join(source, 'DESIGN.md'), path.join(target, 'DESIGN.md'));
   copy(path.join(__dirname, 'verify.cjs'), path.join(target, 'integration/competition-final/verify.cjs'));
   copy(path.join(__dirname, 'verify-onboarding.cjs'), path.join(target, 'integration/competition-final/verify-onboarding.cjs'));
   const releasePath = path.join(target, 'RELEASE.json');
