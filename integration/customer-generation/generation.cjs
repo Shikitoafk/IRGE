@@ -118,7 +118,7 @@ function createGeneration(directory, previews) {
       return;
     }
     if (retry) req.resume();
-    let result = retry ? queue?.retry(id) : queue?.status(id);
+    let result = queue?.status(id);
     if (!result) {
       respond(404, { error: 'Job not found' });
       return;
@@ -127,6 +127,7 @@ function createGeneration(directory, previews) {
       queue.invalidate(result.job);
       result = queue.status(id);
     }
+    if (retry) result = queue.retry(id);
     const job = jobView(result);
     if (result.conflict) respond(409, { error: result.conflict, job });
     else respond(200, { job });

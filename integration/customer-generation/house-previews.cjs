@@ -10,7 +10,14 @@ const assets = ['baked.glb', 'roof.glb', 'illumination.png'];
 const hash = /^[a-f0-9]{64}$/;
 const imageRoute = /^\/api\/house-previews\/([a-f0-9]{64})\/([a-f0-9]{64})\/([a-f0-9]{64})\.webp$/;
 const maxBytes = 512 * 1024;
+const maxCachedPairs = 32;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function fileInfo(filename, limit) {
+  const stat = fs.lstatSync(filename, { bigint: true });
+  if (!stat.isFile() || stat.size < 1n || stat.size > BigInt(limit)) throw Error('Invalid preview file');
+  return [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':');
+}
 
 function bundleVersion(geometryHash, digests) {
   if (!hash.test(geometryHash) || digests.length !== assets.length || !digests.every(digest => hash.test(digest))) return null;
@@ -58,6 +65,7 @@ function webpSize(bytes) {
 
 function createPreviews(directory, pbrFiles, now = Date.now) {
   const root = directory && path.resolve(directory);
+  const verifiedPairs = new Map();
 
   function current(geometryHash) {
     if (!root || !hash.test(geometryHash)) return null;
@@ -99,9 +107,19 @@ function createPreviews(directory, pbrFiles, now = Date.now) {
       if (houseInfo && !houseInfo.isDirectory()) return { summary: { ...identity, status: 'unavailable' } };
       const pair = path.join(house, assetVersion);
       const pairInfo = fs.lstatSync(pair, { throwIfNoEntry: false });
+      const manifestFile = path.join(pair, 'house-preview.json');
+      const signatures = () => [fileInfo(manifestFile, 8192),
+        ...roles.map(role => fileInfo(path.join(pair, `poster-${role}.webp`), maxBytes))].join('|');
       try {
         if (!pairInfo?.isDirectory()) throw Error('Missing preview directory');
-        const manifest = JSON.parse(readSmallFile(path.join(pair, 'house-preview.json'), 8192));
+        const stamp = signatures();
+        const cached = verifiedPairs.get(pair);
+        verifiedPairs.delete(pair);
+        if (cached?.stamp === stamp) {
+          verifiedPairs.set(pair, cached);
+          return cached.result;
+        }
+        const manifest = JSON.parse(readSmallFile(manifestFile, 8192));
         if (manifest.schema !== schema || manifest.status !== 'ready' || manifest.geometryHash !== geometryHash ||
             manifest.assetVersion !== assetVersion || Object.keys(manifest.images).length !== roles.length) throw Error('Invalid preview manifest');
         const images = {};
@@ -121,8 +139,13 @@ function createPreviews(directory, pbrFiles, now = Date.now) {
           images[role] = { url: `/api/house-previews/${geometryHash}/${assetVersion}/${digest}.webp`,
             sha256: digest, byteLength, width, height, mimeType };
         }
-        return { summary: { ...identity, status: 'ready', images }, files };
+        if (signatures() !== stamp) throw Error('Preview changed during verification');
+        const result = { summary: { ...identity, status: 'ready', images }, files };
+        verifiedPairs.set(pair, { stamp, result });
+        if (verifiedPairs.size > maxCachedPairs) verifiedPairs.delete(verifiedPairs.keys().next().value);
+        return result;
       } catch {
+        verifiedPairs.delete(pair);
         if (pairInfo) return { summary: { ...identity, status: 'unavailable' } };
         const exact = value => value?.geometryHash === geometryHash && value.assetVersion === assetVersion;
         const failed = marker(path.join(house, assetVersion + '.failed.json'));
