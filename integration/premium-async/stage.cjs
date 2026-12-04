@@ -138,9 +138,17 @@ function installContemporaryBrowser(output, viewerArg) {
     fs.copyFileSync(path.join(source,name),path.join(site,name));
   }
   fs.cpSync(path.join(source,'assets/ui'),path.join(site,'assets/ui'),{recursive:true});
+  const captureViewer = path.join(output,'release','viewer-capture.html');
+  fs.copyFileSync(path.join(site,'viewer/irge.html'),captureViewer);
   fs.copyFileSync(viewer,path.join(site,'viewer/irge.html'));
+  patch(path.join(output,'integration/capture-house-previews.cjs'),[
+    ["await fs.readFile(path.join(site,'viewer',file))",
+     "await fs.readFile(file==='irge.html'?path.join(site,'..','viewer-capture.html'):path.join(site,'viewer',file))"]
+  ]);
   fs.copyFileSync(path.join(source,'DESIGN.md'),path.join(output,'DESIGN.md'));
   fs.copyFileSync(path.join(source,'integration/competition-final/README.md'),path.join(output,'README.md'));
+  fs.copyFileSync(path.join(source,'integration/premium-async/RESULTS.md'),path.join(output,'LIVE-85-RESULTS.md'));
+  fs.copyFileSync(path.join(source,'integration/competition-final/verify-contemporary.cjs'),path.join(output,'integration/competition-final/verify-contemporary.cjs'));
   const blocked = /<script src="(?:catalogue-engine\.js|hybrid-catalogue\.js|match-cache\.js|unique-offer\.js|catalogue-ui\.js)"><\/script>/g;
   const html = path.join(site,'index.html');
   fs.writeFileSync(html,fs.readFileSync(html,'utf8').replace(blocked,''));
