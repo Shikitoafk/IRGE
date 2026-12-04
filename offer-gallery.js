@@ -175,7 +175,8 @@ window.IRGEOfferGallery=(()=>{
   let ready=0,settled=0,previewReady=0,previewPending=0;
   nodes.forEach((node,id)=>{
    const entry=entries?.get(id),job=entry?.job;
-   const state=entry&&job?.workerOnline===false&&['queued','running'].includes(entry.state)?'unavailable':entry?.state;
+   const reported=entry?.state??(entries?'unavailable':null);
+   const state=job?.workerOnline===false&&['queued','running'].includes(reported)?'unavailable':reported;
    const phase=state==='running'&&Object.hasOwn(running,job?.stage)?running[job.stage]:null;
    if(state==='available')ready++;
    if(finished.has(state))settled++;

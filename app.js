@@ -456,7 +456,10 @@ function setupResultViews(){
  function showOfferProgress(batch){
   const count=$('offer3dCount');
   count.hidden=!batch?.entries.size;
-  if(count.hidden)return;
+  if(count.hidden){
+   if(batch)document.dispatchEvent(new CustomEvent('irge:offer-progress',{detail:{key:batch.key,entries:batch.entries}}));
+   return;
+  }
   let ready=0;
   for(const [id,entry] of batch.entries){
    const index=matchRows.findIndex(row=>row.id===id);
