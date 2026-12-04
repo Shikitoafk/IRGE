@@ -173,14 +173,25 @@ async function main() {
       let temporary;
       let published = false;
       try {
+        const started = performance.now();
+        const stageMs = {};
         temporary = fs.mkdtempSync(path.join(work, 'r-'));
-        const sizes = await render(active, config, temporary, stage => queue.stage(active.id, worker, stage),
+        const sizes = await render(active, config, temporary, stage => {
+          stageMs[stage] = Math.round(performance.now() - started);
+          queue.stage(active.id, worker, stage);
+        },
           process => { child = process; });
+        const verifiedMs = Math.round(performance.now() - started);
         fs.mkdirSync(destination);
         fs.renameSync(temporary, finalBundle);
         temporary = null;
         published = queue.finish(active.id, worker, { artifactId, renderer: rendererVersion, sizes }, null);
-        if (published) console.log('Verified detailed asset · ' + active.id);
+        if (published) {
+          const totalMs = Math.round(performance.now() - started);
+          const timing = { jobId: active.public_id, stageMs, verifiedMs, publishMs: totalMs - verifiedMs, totalMs };
+          console.log('Verified detailed asset · ' + active.id);
+          console.log('IRGE_FACTORY_TIMING ' + JSON.stringify(timing));
+        }
       } catch (error) {
         const failure = stopping ? 'worker_interrupted' : error.code === 'render_timeout' ? 'render_timeout' : 'render_failed';
         const log = path.join(config.directory, 'last-worker-error.log');

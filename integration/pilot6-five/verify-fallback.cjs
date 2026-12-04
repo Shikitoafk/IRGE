@@ -35,7 +35,7 @@ async function main(){
  assert.equal(normal.reused,false);
  assert(normal.rows.every(row=>!row.generation));
  assert.equal(pilot5.reused,false);
- assert(pilot5.rows.some(row=>row.generation?.checkpoint.startsWith('pilot-4')));
+ assert(pilot5.rows.some(row=>row.generation?.checkpoint?.startsWith('pilot-4')), 'Expected a learned row from the frozen Pilot 5 checkpoint');
  const packageMatch = require(path.join(release,'release/backend/match-cache.js'));
  const goal = packageMatch.normalize(q.brief,q.options);
  assert(fallback.rows.every(row=>packageMatch.exactRequirements(row.plan,goal,0)));

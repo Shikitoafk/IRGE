@@ -88,11 +88,16 @@ function openQueue(directory, now = Date.now) {
 
   function status(id) {
     if (!publicId.test(id)) return null;
+    const time = now();
+    const job = byPublicId.get(id);
+    if (!job) return null;
+    if (job.state !== 'running' || job.lease_until > time) {
+      return { job, online: Boolean(online.get(time)) };
+    }
     return transaction(() => {
-      const time = now();
-      recoverExpired(time);
-      const job = byPublicId.get(id);
-      return job ? { job, online: Boolean(online.get(time)) } : null;
+      const current = now();
+      recoverExpired(current);
+      return { job: byPublicId.get(id), online: Boolean(online.get(current)) };
     });
   }
 
