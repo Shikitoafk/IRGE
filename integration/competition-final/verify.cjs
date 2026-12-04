@@ -174,6 +174,19 @@ async function main() {
     await dialog.waitFor(wait);
     assert.equal(await dialog.getAttribute('data-geometry-hash'), info.chosen.hash);
     assert.equal(await dialog.getAttribute('data-asset-version'), info.chosen.version);
+    const prepared = await page.evaluate(() => window.IRGECompetitionMontage);
+    if (prepared) {
+      const example = page.getByRole('link', {name:'Готовый пример фотомонтажа'});
+      await example.waitFor(wait);
+      assert.equal(prepared.geometryHash, info.chosen.hash);
+      assert.equal(prepared.assetVersion, info.chosen.version);
+      assert.equal(await example.getAttribute('href'), prepared.illustration);
+      const photoReply = await fetch(new URL(prepared.illustration, origin));
+      assert.equal(photoReply.status, 200);
+      assert.equal(photoReply.headers.get('content-type'), 'image/jpeg');
+      assert.equal(digest(Buffer.from(await photoReply.arrayBuffer())), prepared.sha256);
+      info.preparedMontage = prepared;
+    }
     await page.evaluate(() => {
       const setting = { X: 39, Y: 51, Scale: 52, Angle: -24, Horizon: 44, Lens: 63.4, Sun: 64, Elevation: 33 };
       for (const [key, value] of Object.entries(setting)) {

@@ -3,6 +3,12 @@
  const dlg=$('siteDialog'), photo=$('sitePhoto'), overlay=$('siteHouse'), input=$('siteFile'), result=$('siteResult');
  const status=$('siteStatus'), save=$('siteSave'), retry=$('siteRetry'), original=$('siteOriginal'), mask=$('siteMaskMode');
  const name=$('siteVariantInfo'), ctx=overlay.getContext('2d');
+ const example=window.IRGECompetitionMontage;
+ const exampleLink=example&&Object.assign(document.createElement('a'),{
+  href:example.illustration,target:'_blank',rel:'noopener',
+  textContent:'Готовый пример фотомонтажа',hidden:true
+ });
+ if(exampleLink)save.parentElement.after(exampleLink);
  const controls=Object.fromEntries(['X','Y','Scale','Angle','Horizon','Lens','Roll','Sun','Elevation','Softness','Exposure','Warmth','Shadow','Brush'].map(key=>
   [key.toLowerCase(),$('site'+key)]));
  const layer=document.createElement('canvas'), layerCtx=layer.getContext('2d');
@@ -23,6 +29,8 @@
   retry.hidden=!canRetry;
   $('siteHorizonPick').disabled=next!=='ready';
   overlay.hidden=next!=='ready'||original.checked;
+  if(exampleLink)exampleLink.hidden=next!=='ready'||dlg.dataset.geometryHash!==example.geometryHash||
+   dlg.dataset.assetVersion!==example.assetVersion;
  }
  function clearModel(){
   sequence++;

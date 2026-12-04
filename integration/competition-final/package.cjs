@@ -46,8 +46,9 @@ function installMontage(output, graphics) {
   ].join('\n'));
   server = replaceOnce(server, '    if (previews.http(req, res, pathname)) return;',
     '    if (await montage.http(req, res, pathname)) return;\n    if (previews.http(req, res, pathname)) return;');
+  server = replaceOnce(server, "'.webp': 'image/webp',", "'.webp': 'image/webp', '.jpg': 'image/jpeg',");
   server = replaceOnce(server, '    const file = [\'GET\', \'HEAD\'].includes(req.method)',
-    "    if (pathname === '/competition-offer.js' && process.env.IRGE_DEMO_OFFER !== '1' ||\n" +
+    "    if ((pathname === '/competition-offer.js' && process.env.IRGE_DEMO_OFFER !== '1') ||\n" +
     "        pathname === '/site-photo-hq.js' && !montage.enabled) {\n" +
     '      res.writeHead(200, {\'content-type\': \'text/javascript; charset=utf-8\', \'cache-control\': \'no-store\'}).end();\n' +
     "      return;\n    }\n    const file = ['GET', 'HEAD'].includes(req.method)");
@@ -78,7 +79,7 @@ function installSite(output) {
   fs.writeFileSync(path.join(site, 'index.html'), html);
 }
 
-async function installDemo(output, demo) {
+async function installDemo(output, demo, montage, examplePhoto) {
   const target = path.join(output, 'competition-demo');
   const read = name => JSON.parse(fs.readFileSync(path.join(demo, 'evidence', name), 'utf8'));
   const { request, rows } = read('original-offer.json');
@@ -94,22 +95,44 @@ async function installDemo(output, demo) {
   for (const dir of ['factory/bundles', 'previews']) {
     fs.cpSync(path.join(demo, dir), path.join(target, dir), { recursive: true, force: false, errorOnExist: true });
   }
+  const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  const montageInputs = JSON.parse(fs.readFileSync(path.join(montage, 'verified-inputs.json'), 'utf8'));
+  const {geometryHash, assetVersion, photoSha256, files} = montageInputs;
+  assert(rows.some(row => row.spec.hash === geometryHash));
+  assert(fs.existsSync(path.join(target, 'previews', geometryHash, assetVersion, 'house-preview.json')));
+  assert.equal(hash(examplePhoto), photoSha256, 'HQ montage must use the licensed demo photograph');
+  const bundles = path.join(target, 'factory', 'bundles');
+  const matched = fs.readdirSync(bundles).map(id => path.join(bundles, id, 'house-' + geometryHash)).filter(fs.existsSync);
+  assert.equal(matched.length, 1, 'HQ montage requires one exact cached bundle');
+  for (const name of ['house-spec.json', 'baked.glb', 'roof.glb', 'illumination.png']) {
+    assert.equal(hash(path.join(matched[0], name)), files[name].sha256, 'HQ montage input mismatch for ' + name);
+  }
+  const illustration = 'demo-assets/q72-land.jpg';
+  const composite = path.join(montage, 'q72-stubble', 'q72-stubble-after.jpg');
+  const report = JSON.parse(fs.readFileSync(path.join(path.dirname(composite), 'montage.json'), 'utf8'));
+  assert.equal(report.geometryHash, geometryHash);
+  assert.equal(report.assets['baked.glb'], files['baked.glb'].sha256);
+  assert.equal(report.assets['roof.glb'], files['roof.glb'].sha256);
+  copy(composite, path.join(output, 'release/site', illustration));
   const brief = { ...request.brief, ...request.options, family: 3, rate: 300000, requestId: request.requestId };
+  const placement = { geometryHash, assetVersion, illustration, sha256: hash(composite) };
   fs.writeFileSync(path.join(output, 'release/site/competition-offer.js'),
-    'window.IRGECompetitionBrief=Object.freeze(' + JSON.stringify(brief) + ');\n');
-  return { requestId: request.requestId, geometryHashes: rows.map(row => row.spec.hash) };
+    'window.IRGECompetitionBrief=Object.freeze(' + JSON.stringify(brief) + ');\n' +
+    'window.IRGECompetitionMontage=Object.freeze(' + JSON.stringify(placement) + ');\n');
+  return { requestId: request.requestId, geometryHashes: rows.map(row => row.spec.hash), placement };
 }
 
 async function main(args) {
-  assert.equal(args.length, 8,
-    'Usage: package.cjs <extracted e57eda8> <Pilot 4 checkout> <HQ Graphics checkout> <new release directory> <verified demo snapshot> <verified hosted viewer> <verified Q72 offline viewer> <licensed plot photo>');
-  const [accepted, pilot4, graphics, target, demo, hostedViewer, offlineViewer, examplePhoto] = args.map(file => path.resolve(file));
+  assert.equal(args.length, 9,
+    'Usage: package.cjs <extracted e57eda8> <Pilot 4 checkout> <HQ Graphics checkout> <new release directory> <verified demo snapshot> <verified hosted viewer> <verified Q72 offline viewer> <licensed plot photo> <verified HQ demo directory>');
+  const [accepted, pilot4, graphics, target, demo, hostedViewer, offlineViewer, examplePhoto, montage] =
+    args.map(file => path.resolve(file));
   packagePilot6(accepted, pilot4, target);
   installSite(target);
   copy(hostedViewer, path.join(target, 'release/site/viewer/irge.html'));
   copy(path.join(__dirname, 'start-local.cjs'), path.join(target, 'start-local.cjs'));
   const rendererSha256 = installMontage(target, graphics);
-  const rehearsal = await installDemo(target, demo);
+  const rehearsal = await installDemo(target, demo, montage, examplePhoto);
   copy(offlineViewer, path.join(target, 'offline/houses/IRGE-Pilot6-72-PBR.html'));
   const offlineIndex = path.join(target, 'offline/index.html');
   const menu = fs.readFileSync(offlineIndex, 'utf8');
