@@ -19,7 +19,7 @@ function descriptor(file, url) {
   return { url, sha256: file.digest, byteLength: file.size };
 }
 
-function createGeneration(directory) {
+function createGeneration(directory, previews) {
   const queue = directory ? openQueue(directory) : null;
   const validated = new Map();
 
@@ -64,17 +64,20 @@ function createGeneration(directory) {
     };
   }
 
-  function jobView({ job, online }) {
+  function jobView({ job, online }, approvedPreview) {
     const status = job.state === 'built' ? 'ready' : job.state;
+    const geometryHash = job.id.slice('house-'.length);
+    const preview = approvedPreview || previews.describe(geometryHash, online && (status === 'queued' || status === 'running'));
     return {
       id: job.public_id,
-      geometryHash: job.id.slice('house-'.length),
+      geometryHash,
       status,
       stage: job.stage,
       attempt: job.attempts,
       workerOnline: online,
       canRetry: status === 'failed' && online && (job.attempts < maxAttempts || job.error === 'asset_unverified'),
       pollAfterMs: 2000,
+      ...(preview && { preview, assetVersion: preview.assetVersion }),
       ...(status === 'failed' && { error: job.error })
     };
   }
@@ -85,13 +88,22 @@ function createGeneration(directory) {
     if (!record.job) return offline;
     if (record.job.state === 'built') {
       const ready = asset(spec);
-      if (ready) return { status: 'asset', asset: ready, assetProfile: 'pbr' };
+      if (ready) {
+        const binding = previewBinding(spec.hash, ready);
+        return { status: 'asset', asset: ready, assetProfile: 'pbr', ...binding,
+          ...(binding.preview && { job: jobView(record, binding.preview) }) };
+      }
       queue.invalidate(record.job);
       record = queue.retry(record.job.public_id);
     }
     const job = jobView(record);
     if (!job.workerOnline && job.status !== 'failed') return { ...offline, job };
     return { status: 'generation_' + job.status, job };
+  }
+
+  function previewBinding(geometryHash, asset) {
+    const assetVersion = previews.version(geometryHash, asset);
+    return assetVersion ? { assetVersion, preview: previews.describe(geometryHash) } : {};
   }
 
   function http(req, res, id, retry) {
@@ -129,17 +141,20 @@ function createGeneration(directory) {
       const geometryHash = spec.hash;
       if (approvedAssets.resolve(spec)) return { planId, geometryHash, status: 'asset' };
       try {
-        const { status, job, reason, assetProfile } = resolve(spec);
+        const { status, job, reason, assetProfile, preview } = resolve(spec);
         return { planId, geometryHash, status, ...(job && { job }), ...(reason && { reason }),
-          ...(assetProfile && { assetProfile }) };
+          ...(assetProfile && { assetProfile }), ...(preview && { preview }) };
       } catch (error) {
         console.error('Prepare offer:', error.message);
         return { planId, geometryHash, status: 'generation_unavailable', reason: 'factory_temporarily_unavailable' };
       }
+    }).map(row => {
+      const preview = row.preview || row.job?.preview || previews.describe(row.geometryHash);
+      return preview ? { ...row, preview, assetVersion: preview.assetVersion } : row;
     });
   }
 
-  return { resolve, prepareOffer, http, file: (hash, file) => find(hash)?.files[file],
+  return { resolve, previewBinding, prepareOffer, http, files: hash => find(hash)?.files, file: (hash, file) => find(hash)?.files[file],
     availability: () => queue?.isOnline() ? 'online' : 'offline', close: () => queue?.close() };
 }
 

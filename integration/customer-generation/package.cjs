@@ -19,7 +19,7 @@ function edit(filename, changes) {
 
 function install(root) {
   const runtime = path.join(root, 'release', 'backend');
-  for (const filename of ['factory-queue.cjs', 'generation.cjs', 'generation-worker.cjs']) {
+  for (const filename of ['factory-queue.cjs', 'generation.cjs', 'generation-worker.cjs', 'house-previews.cjs']) {
     fs.copyFileSync(path.join(__dirname, filename), path.join(runtime, filename));
   }
   const frozen = path.join(runtime, 'server.cjs');
@@ -29,6 +29,8 @@ function install(root) {
   edit(frozen, [
     ['function houseResponse(raw, offers, store){', 'function houseResponse(raw, offers, store, generation){'],
     [opts + '}={})', opts + ',generation}={})'],
+    ["if(asset)return [200,{status:'asset',...selection,asset}];",
+      "if(asset)return [200,{status:'asset',...selection,asset,...generation?.previewBinding(houseSpec.hash,asset)}];"],
     [" const profile=house.factoryProfile(houseSpec);", " if(generation)return [200,{...selection,...generation.resolve(houseSpec)}];\n const profile=house.factoryProfile(houseSpec);"],
     [learned ? 'raw=>matchResponse(raw,archive,offers,offer.resolve,learned)' : 'raw=>matchResponse(raw,archive,offers)',
       `raw=>{
@@ -47,19 +49,30 @@ function install(root) {
   edit(hosted, [
     ["const database = path.join(data, 'offers.sqlite');", `const database = path.join(data, 'offers.sqlite');
 const { createGeneration } = require('./release/backend/generation.cjs');
+const { createPreviews } = require('./release/backend/house-previews.cjs');
 const factoryDirectory = process.env.IRGE_FACTORY_DIR;
 if (process.env.IRGE_AUTO_GENERATE_OFFERS === '1' &&
     (!['127.0.0.1', '::1', 'localhost'].includes(host) || process.env.RAILWAY_ENVIRONMENT_ID)) {
   throw Error('Automatic whole-offer generation currently requires a local loopback server');
 }
-const generation = createGeneration(factoryDirectory && path.resolve(factoryDirectory));`],
+const previews = createPreviews(process.env.IRGE_PREVIEW_DIR, hash => {
+  const bundle = approved.default.get(hash);
+  if (!bundle) {
+    const files = generation.files(hash);
+    return files && { files, generated: true };
+  }
+  if (bundle.root === variants.pbr && bundle.complete()) return { files: bundle.files, generated: false };
+  return undefined;
+});
+const generation = createGeneration(factoryDirectory && path.resolve(factoryDirectory), previews);`],
     [learnedWrapper ? 'houseAssetsDir: preferred, learned }' : 'houseAssetsDir: preferred }',
       learnedWrapper ? 'houseAssetsDir: preferred, learned, generation }' : 'houseAssetsDir: preferred, generation }'],
     [learnedWrapper ? 'learnedAssetsDir: learnedEnabled ? learnedRoot : undefined }' : 'houseAssetsDir: variants.reference }',
       learnedWrapper ? 'learnedAssetsDir: learnedEnabled ? learnedRoot : undefined, generation }' : 'houseAssetsDir: variants.reference, generation }'],
     ["res.setHeader('x-irge-generation', 'offline');", "res.setHeader('x-irge-generation', generation.availability());"],
     ["generation: 'offline'", 'generation: generation.availability()'],
-    ["    if (pathname === '/api/plans/match' || pathname === '/api/houses/resolve') {", `    const job = /^\\/api\\/house-jobs\\/([^/]+)(\\/retry)?$/.exec(pathname);
+    ["    if (pathname === '/api/plans/match' || pathname === '/api/houses/resolve') {", `    if (previews.http(req, res, pathname)) return;
+    const job = /^\\/api\\/house-jobs\\/([^/]+)(\\/retry)?$/.exec(pathname);
     if (job) {
       generation.http(req, res, job[1], Boolean(job[2]));
       return;
