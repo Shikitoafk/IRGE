@@ -1,0 +1,253 @@
+{
+  "source": "Wassim Jabi, Modified Swiss Dwellings JSON Dataset (2025)",
+  "sourceDoi": "10.5281/zenodo.17294451",
+  "parentDoi": "10.5281/zenodo.7788422",
+  "license": "CC BY 4.0",
+  "archiveMd5Published": "3368b047832b541ba2b6b5f71fdd6c86",
+  "wholeArchiveMd5Verified": false,
+  "memberCrcVerified": true,
+  "shuffleSeed": 862470,
+  "graphFiles": 4572,
+  "sampledFloors": 16,
+  "distinctBuildings": 16,
+  "distinctPlanIds": 16,
+  "archiveSplitLabels": {
+    "train": 16
+  },
+  "counts": {
+    "residentialUnits": 70,
+    "unitsWithMultipleNodes": 70,
+    "connectedUnits": 67,
+    "connectedTreeUnits": 32,
+    "unitsWithCycles": 36,
+    "validRoomPolygons": 533,
+    "nonRectangularRoomPolygons": 161
+  },
+  "roomTypes": {
+    "Corridor": 66,
+    "Livingroom": 59,
+    "Bathroom": 101,
+    "Kitchen": 75,
+    "Balcony": 74,
+    "Stairs": 1,
+    "Bedroom": 150,
+    "Storeroom": 7
+  },
+  "sourceEdgeLabels": {
+    "door": 412,
+    "passage": 92
+  },
+  "shapely": "2.1.2",
+  "members": [
+    {
+      "member": "msd_json/graphs/3115_graph.json",
+      "sha256": "951c37c4c4c62d73559aa83a2d89fae4007e461a82e27dc5634c77a323ddbc28",
+      "counts": {
+        "residentialUnits": 4,
+        "unitsWithMultipleNodes": 4,
+        "connectedUnits": 4,
+        "connectedTreeUnits": 3,
+        "unitsWithCycles": 1,
+        "validRoomPolygons": 21,
+        "nonRectangularRoomPolygons": 13
+      }
+    },
+    {
+      "member": "msd_json/graphs/25752_graph.json",
+      "sha256": "a34b82e4a67236cfcf2c7d8ca9a9fba4f93b60e70a5c7dfc52013fc8d5097a5e",
+      "counts": {
+        "residentialUnits": 3,
+        "unitsWithMultipleNodes": 3,
+        "connectedUnits": 3,
+        "connectedTreeUnits": 3,
+        "unitsWithCycles": 0,
+        "validRoomPolygons": 21,
+        "nonRectangularRoomPolygons": 5
+      }
+    },
+    {
+      "member": "msd_json/graphs/6796_graph.json",
+      "sha256": "741219b9dbb8419953ecca8730c54a2ef4c08c4a5d9d605bd8d6af50a38bb67b",
+      "counts": {
+        "residentialUnits": 4,
+        "unitsWithMultipleNodes": 4,
+        "connectedUnits": 4,
+        "connectedTreeUnits": 2,
+        "unitsWithCycles": 2,
+        "validRoomPolygons": 28,
+        "nonRectangularRoomPolygons": 6
+      }
+    },
+    {
+      "member": "msd_json/graphs/48863_graph.json",
+      "sha256": "0f843dd4acaff11107d3a8a922df43e28984af488bbf94fe72652e324b2aa467",
+      "counts": {
+        "residentialUnits": 2,
+        "unitsWithMultipleNodes": 2,
+        "connectedUnits": 1,
+        "connectedTreeUnits": 0,
+        "unitsWithCycles": 2,
+        "validRoomPolygons": 21,
+        "nonRectangularRoomPolygons": 10
+      }
+    },
+    {
+      "member": "msd_json/graphs/9508_graph.json",
+      "sha256": "d7bcd80ef5b1f39ec66c83735f2d962d7fc54cedac894fe611f075a2eed87748",
+      "counts": {
+        "residentialUnits": 2,
+        "unitsWithMultipleNodes": 2,
+        "connectedUnits": 0,
+        "connectedTreeUnits": 0,
+        "unitsWithCycles": 0,
+        "validRoomPolygons": 19,
+        "nonRectangularRoomPolygons": 0
+      }
+    },
+    {
+      "member": "msd_json/graphs/1755_graph.json",
+      "sha256": "232def91bd2aa9b19cf5fcd23a706eedd3d2380912598e2b2d969f7bc163cc45",
+      "counts": {
+        "residentialUnits": 3,
+        "unitsWithMultipleNodes": 3,
+        "connectedUnits": 3,
+        "connectedTreeUnits": 2,
+        "unitsWithCycles": 1,
+        "validRoomPolygons": 22,
+        "nonRectangularRoomPolygons": 2
+      }
+    },
+    {
+      "member": "msd_json/graphs/2146_graph.json",
+      "sha256": "ae9a9d870c78009b7ad34b32675a9fdff5514c5fb09c04b5b71b0c1856e67d50",
+      "counts": {
+        "residentialUnits": 3,
+        "unitsWithMultipleNodes": 3,
+        "connectedUnits": 3,
+        "connectedTreeUnits": 2,
+        "unitsWithCycles": 1,
+        "validRoomPolygons": 27,
+        "nonRectangularRoomPolygons": 11
+      }
+    },
+    {
+      "member": "msd_json/graphs/49946_graph.json",
+      "sha256": "31a2726f9d06a4b2523e9dfa599a93ba073c747f233805b74cbf6e9541db1036",
+      "counts": {
+        "residentialUnits": 6,
+        "unitsWithMultipleNodes": 6,
+        "connectedUnits": 6,
+        "connectedTreeUnits": 2,
+        "unitsWithCycles": 4,
+        "validRoomPolygons": 42,
+        "nonRectangularRoomPolygons": 7
+      }
+    },
+    {
+      "member": "msd_json/graphs/14282_graph.json",
+      "sha256": "dbbe869f1ffd71fbb23f9a8c36f2efcebd2491d385337c436edc6c762f0ad9cd",
+      "counts": {
+        "residentialUnits": 6,
+        "unitsWithMultipleNodes": 6,
+        "connectedUnits": 6,
+        "connectedTreeUnits": 0,
+        "unitsWithCycles": 6,
+        "validRoomPolygons": 46,
+        "nonRectangularRoomPolygons": 12
+      }
+    },
+    {
+      "member": "msd_json/graphs/1575_graph.json",
+      "sha256": "3f8ae5446c2bc83f7d1a7d0b39ccf456adfa5a6b5487664bbc08d183131777ee",
+      "counts": {
+        "residentialUnits": 2,
+        "unitsWithMultipleNodes": 2,
+        "connectedUnits": 2,
+        "connectedTreeUnits": 2,
+        "unitsWithCycles": 0,
+        "validRoomPolygons": 16,
+        "nonRectangularRoomPolygons": 10
+      }
+    },
+    {
+      "member": "msd_json/graphs/6370_graph.json",
+      "sha256": "ecda1cc5c2665e83a9b0b0424696e46a0bae3ffc4c4b804de9994d51cbea1db1",
+      "counts": {
+        "residentialUnits": 2,
+        "unitsWithMultipleNodes": 2,
+        "connectedUnits": 2,
+        "connectedTreeUnits": 1,
+        "unitsWithCycles": 1,
+        "validRoomPolygons": 18,
+        "nonRectangularRoomPolygons": 1
+      }
+    },
+    {
+      "member": "msd_json/graphs/28443_graph.json",
+      "sha256": "35269ad1d2341f90fa5ed69302a443f42aab76d30c5701dfda8ea3e816571cba",
+      "counts": {
+        "residentialUnits": 3,
+        "unitsWithMultipleNodes": 3,
+        "connectedUnits": 3,
+        "connectedTreeUnits": 0,
+        "unitsWithCycles": 3,
+        "validRoomPolygons": 27,
+        "nonRectangularRoomPolygons": 4
+      }
+    },
+    {
+      "member": "msd_json/graphs/1357_graph.json",
+      "sha256": "a9d33eea644df69472be33d69317d79220946bb1a89704bf7aa47e725b86cf04",
+      "counts": {
+        "residentialUnits": 3,
+        "unitsWithMultipleNodes": 3,
+        "connectedUnits": 3,
+        "connectedTreeUnits": 2,
+        "unitsWithCycles": 1,
+        "validRoomPolygons": 19,
+        "nonRectangularRoomPolygons": 2
+      }
+    },
+    {
+      "member": "msd_json/graphs/7776_graph.json",
+      "sha256": "7b22072672a4477adc58ec3a3c46c97fa44b4c60261376210ec9d53f28860b69",
+      "counts": {
+        "residentialUnits": 4,
+        "unitsWithMultipleNodes": 4,
+        "connectedUnits": 4,
+        "connectedTreeUnits": 4,
+        "unitsWithCycles": 0,
+        "validRoomPolygons": 34,
+        "nonRectangularRoomPolygons": 14
+      }
+    },
+    {
+      "member": "msd_json/graphs/45779_graph.json",
+      "sha256": "7e144e3d916750a4b239171126a7a6d9483d8d89154a49b9c1d4b0c0e73bd693",
+      "counts": {
+        "residentialUnits": 2,
+        "unitsWithMultipleNodes": 2,
+        "connectedUnits": 2,
+        "connectedTreeUnits": 1,
+        "unitsWithCycles": 1,
+        "validRoomPolygons": 19,
+        "nonRectangularRoomPolygons": 6
+      }
+    },
+    {
+      "member": "msd_json/graphs/48091_graph.json",
+      "sha256": "67620276f92cf8bc274e55d040685ec33486b09ec26c9f624391648eea25f49e",
+      "counts": {
+        "residentialUnits": 21,
+        "unitsWithMultipleNodes": 21,
+        "connectedUnits": 21,
+        "connectedTreeUnits": 8,
+        "unitsWithCycles": 13,
+        "validRoomPolygons": 153,
+        "nonRectangularRoomPolygons": 58
+      }
+    }
+  ],
+  "externalTrainingPlans": 0,
+  "scope": "Archive sample for domain/topology inspection only. Within-unit published graph links. Non-rectangular room proxy: area / minimum rotated rectangle area < 0.90 after 4 cm simplification. Aggregates exclude raw coordinates, building identifiers and apartment identifiers."
+}

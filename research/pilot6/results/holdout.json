@@ -1,0 +1,351 @@
+{
+  "test": [
+    {
+      "id": "H1",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "area": 106.47
+      },
+      "seed": 642187
+    },
+    {
+      "id": "H2",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "area": 107.34,
+        "width": 11.71,
+        "depth": 11.81,
+        "allowRotation": false
+      },
+      "seed": 642576
+    },
+    {
+      "id": "H3",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "area": 108.61,
+        "width": 10,
+        "depth": 13.44,
+        "allowRotation": false
+      },
+      "seed": 642965
+    },
+    {
+      "id": "H4",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 2,
+        "bath": 2,
+        "utility": true,
+        "area": 109.73,
+        "width": 10.37,
+        "depth": 13.51,
+        "allowRotation": true
+      },
+      "seed": 643354
+    },
+    {
+      "id": "H5",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 3,
+        "bath": 3,
+        "utility": false,
+        "area": 139.29
+      },
+      "seed": 644100
+    },
+    {
+      "id": "H6",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 3,
+        "bath": 3,
+        "utility": false,
+        "area": 140.16,
+        "width": 13.38,
+        "depth": 13.5,
+        "allowRotation": false
+      },
+      "seed": 644489
+    },
+    {
+      "id": "H7",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 3,
+        "bath": 3,
+        "utility": false,
+        "area": 141.43,
+        "width": 11.42,
+        "depth": 15.34,
+        "allowRotation": false
+      },
+      "seed": 644878
+    },
+    {
+      "id": "H8",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 3,
+        "bath": 3,
+        "utility": false,
+        "area": 142.55,
+        "width": 11.82,
+        "depth": 15.4,
+        "allowRotation": true
+      },
+      "seed": 645267
+    },
+    {
+      "id": "H9",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 5,
+        "bath": 2,
+        "utility": true,
+        "area": 174.38
+      },
+      "seed": 646013
+    },
+    {
+      "id": "H10",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 5,
+        "bath": 2,
+        "utility": true,
+        "area": 175.25,
+        "width": 14.96,
+        "depth": 15.09,
+        "allowRotation": false
+      },
+      "seed": 646402
+    },
+    {
+      "id": "H11",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 5,
+        "bath": 2,
+        "utility": true,
+        "area": 176.52,
+        "width": 12.75,
+        "depth": 17.14,
+        "allowRotation": false
+      },
+      "seed": 646791
+    },
+    {
+      "id": "H12",
+      "kind": "unseen-program",
+      "brief": {
+        "bed": 5,
+        "bath": 2,
+        "utility": true,
+        "area": 177.64,
+        "width": 13.19,
+        "depth": 17.19,
+        "allowRotation": true
+      },
+      "seed": 647180
+    },
+    {
+      "id": "H13",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 2,
+        "bath": 1,
+        "utility": false,
+        "area": 82.24
+      },
+      "seed": 647926
+    },
+    {
+      "id": "H14",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 2,
+        "bath": 1,
+        "utility": false,
+        "area": 83.11,
+        "width": 10.3,
+        "depth": 10.39,
+        "allowRotation": false
+      },
+      "seed": 648315
+    },
+    {
+      "id": "H15",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 2,
+        "bath": 1,
+        "utility": false,
+        "area": 84.38,
+        "width": 8.82,
+        "depth": 11.85,
+        "allowRotation": false
+      },
+      "seed": 648704
+    },
+    {
+      "id": "H16",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 2,
+        "bath": 1,
+        "utility": false,
+        "area": 85.5,
+        "width": 9.15,
+        "depth": 11.93,
+        "allowRotation": true
+      },
+      "seed": 649093
+    },
+    {
+      "id": "H17",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "area": 125.81
+      },
+      "seed": 649839
+    },
+    {
+      "id": "H18",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "area": 126.68,
+        "width": 12.72,
+        "depth": 12.83,
+        "allowRotation": false
+      },
+      "seed": 650228
+    },
+    {
+      "id": "H19",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "area": 127.95,
+        "width": 10.86,
+        "depth": 14.59,
+        "allowRotation": false
+      },
+      "seed": 650617
+    },
+    {
+      "id": "H20",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "area": 129.07,
+        "width": 11.25,
+        "depth": 14.66,
+        "allowRotation": true
+      },
+      "seed": 651006
+    },
+    {
+      "id": "H21",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 4,
+        "bath": 3,
+        "utility": true,
+        "area": 168.73
+      },
+      "seed": 651752
+    },
+    {
+      "id": "H22",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 4,
+        "bath": 3,
+        "utility": true,
+        "area": 169.6,
+        "width": 14.72,
+        "depth": 14.85,
+        "allowRotation": false
+      },
+      "seed": 652141
+    },
+    {
+      "id": "H23",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 4,
+        "bath": 3,
+        "utility": true,
+        "area": 170.87,
+        "width": 12.55,
+        "depth": 16.86,
+        "allowRotation": false
+      },
+      "seed": 652530
+    },
+    {
+      "id": "H24",
+      "kind": "unseen-area-band",
+      "brief": {
+        "bed": 4,
+        "bath": 3,
+        "utility": true,
+        "area": 171.99,
+        "width": 12.98,
+        "depth": 16.92,
+        "allowRotation": true
+      },
+      "seed": 652919
+    }
+  ],
+  "impossible": [
+    {
+      "id": "N1",
+      "kind": "impossible",
+      "brief": {
+        "bed": 3,
+        "bath": 2,
+        "utility": false,
+        "area": 128.77,
+        "width": 7,
+        "depth": 8
+      },
+      "seed": 29039
+    },
+    {
+      "id": "N2",
+      "kind": "impossible",
+      "brief": {
+        "bed": 4,
+        "bath": 3,
+        "utility": true,
+        "area": 173.16,
+        "width": 8,
+        "depth": 7,
+        "allowRotation": true
+      },
+      "seed": 29040
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "seed": 621943,
+  "oldBriefKeysExcluded": 278,
+  "frozenCheckpoint": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+  "nearMeters": 0.18,
+  "externalTrainingPlans": 0,
+  "candidateTrialsPerBrief": 36,
+  "sha256": {
+    "actions.json.gz": "2e9de83327877a359035b89291ba28ab627f6f94ac8f726f168432bed60d1f6d",
+    "geometry.json.gz": "e38fbe778be0a88d2e982d113c59f9b49778530428d8c8200b53be6fcdddf726",
+    "holdout.json": "345c5a94c7a9ce0df2eb3638b554737b6ecd4854c347ac73342b1e679e91810f"
+  },
+  "composition": {
+    "validation": {
+      "attempts": 2592,
+      "invalid": 343,
+      "clearance": 201,
+      "duplicate": 23,
+      "nearValidation": 0,
+      "accepted": 2025,
+      "bySource": {
+        "procedural": 1153,
+        "frozen-sampled": 872
+      },
+      "byFamily": {
+        "straight": 1878,
+        "cross": 147
+      },
+      "byProgram": {
+        "1/1/false": 90,
+        "1/1/true": 105,
+        "2/1/false": 97,
+        "2/1/true": 106,
+        "2/2/false": 104,
+        "3/1/false": 136,
+        "3/1/true": 138,
+        "3/2/false": 106,
+        "3/2/true": 100,
+        "3/3/true": 122,
+        "4/1/false": 139,
+        "4/2/false": 113,
+        "4/2/true": 101,
+        "4/3/false": 108,
+        "4/3/true": 104,
+        "5/1/false": 144,
+        "5/2/false": 98,
+        "5/3/true": 114
+      },
+      "byPlot": {
+        "bounded": 1480,
+        "unbounded": 545
+      },
+      "meanMerit": 79.70089953371563,
+      "meanWeight": 1.8030363707524426,
+      "briefs": 72,
+      "briefsWithPlans": 72,
+      "events": 57123,
+      "stochasticEvents": 52316
+    },
+    "train": {
+      "attempts": 13608,
+      "invalid": 2072,
+      "clearance": 1040,
+      "duplicate": 145,
+      "nearValidation": 46,
+      "accepted": 10305,
+      "bySource": {
+        "procedural": 5978,
+        "frozen-sampled": 4327
+      },
+      "byFamily": {
+        "straight": 9706,
+        "cross": 599
+      },
+      "byProgram": {
+        "1/1/false": 483,
+        "1/1/true": 528,
+        "2/1/false": 582,
+        "2/1/true": 602,
+        "2/2/false": 527,
+        "3/1/false": 698,
+        "3/1/true": 703,
+        "3/2/false": 493,
+        "3/2/true": 472,
+        "3/3/true": 564,
+        "4/1/false": 728,
+        "4/2/false": 492,
+        "4/2/true": 526,
+        "4/3/false": 557,
+        "4/3/true": 571,
+        "5/1/false": 737,
+        "5/2/false": 507,
+        "5/3/true": 535
+      },
+      "byPlot": {
+        "bounded": 8277,
+        "unbounded": 2028
+      },
+      "meanMerit": 79.61444792534198,
+      "meanWeight": 1.8041025017196162,
+      "briefs": 378,
+      "briefsWithPlans": 378,
+      "events": 289536,
+      "stochasticEvents": 265261
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "generation": {
+    "kind": "learned",
+    "checkpoint": "gru-quality",
+    "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+    "seed": 644100,
+    "trial": 16,
+    "geometryHash": "19f7f971c1f8ff483fdb272aa01cc39a6745c2bc684327ab4fe6d9365cee9512",
+    "decoding": "sample-validate-repair"
+  },
+  "actions": {
+    "family": "straight",
+    "sequence": [
+      "living",
+      "bed",
+      "bed",
+      "/",
+      "bath",
+      "kitchen",
+      "bed",
+      "bath",
+      "bath"
+    ],
+    "bands": {
+      "left": [
+        "living",
+        "bed",
+        "bed"
+      ],
+      "right": [
+        "bath",
+        "kitchen",
+        "bed",
+        "bath",
+        "bath"
+      ],
+      "rear": [],
+      "front": []
+    },
+    "values": {
+      "aspect": -0.061682374365627735,
+      "hall": 1.6023538655228913,
+      "split": 0.40940077087143445,
+      "span:left:0": 0.490275594034174,
+      "span:left:1": 0.2640567873578402,
+      "span:left:2": 0.26592251021327684,
+      "span:right:0": 0.13409628919267563,
+      "span:right:1": 0.360755160174449,
+      "span:right:2": 0.3025748053612187,
+      "span:right:3": 0.15013694701250643,
+      "span:right:4": 0.13349897208216133,
+      "entrance": 0.49072021714043024,
+      "door:left:0": 0.4710616432431076,
+      "door:left:1": 0.49420260545642425,
+      "door:left:2": 0.47629506088366425,
+      "door:right:0": 0.48518971430409386,
+      "door:right:1": 0.4789791214861907,
+      "door:right:2": 0.47248914619849525,
+      "door:right:3": 0.4872436066594673,
+      "door:right:4": 0.4975953571187953
+    }
+  },
+  "quality": {
+    "score": 87.41895590714708,
+    "old": 9,
+    "originalRoutes": 9,
+    "portalRoutes": 9,
+    "rooms": 9,
+    "proportionsFlagged": 0,
+    "bedroomDoorSeparation": 7.543904210359343,
+    "livingKitchenDoorDistance": 1.7450583102470325,
+    "familyBathDistance": 1.7242776386096472,
+    "guestDistance": 1.087001277060616,
+    "circulationFraction": 0.14440651195611542,
+    "occupied": 5,
+    "glazed": 5,
+    "sufficientGlazing": 2,
+    "averageGlazingRatio": 0.09899572632781566,
+    "wideRoutes": 9
+  },
+  "proceduralHash": "25e5295f2b3b04cea1d4e8e19e50004ac8a9ff4f1632c8babe85fd9ebc542537"
+}

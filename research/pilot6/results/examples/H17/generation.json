@@ -1,0 +1,78 @@
+{
+  "generation": {
+    "kind": "learned",
+    "checkpoint": "gru-quality",
+    "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+    "seed": 649839,
+    "trial": 17,
+    "geometryHash": "bf190bc2b0db0ef93d007b18d571bf0133bf245780a8d462dd8b01188eae3aae",
+    "decoding": "sample-validate-repair"
+  },
+  "actions": {
+    "family": "straight",
+    "sequence": [
+      "living",
+      "bath",
+      "bed",
+      "/",
+      "bath",
+      "kitchen",
+      "bed",
+      "bed"
+    ],
+    "bands": {
+      "left": [
+        "living",
+        "bath",
+        "bed"
+      ],
+      "right": [
+        "bath",
+        "kitchen",
+        "bed",
+        "bed"
+      ],
+      "rear": [],
+      "front": []
+    },
+    "values": {
+      "aspect": -0.013919759020209366,
+      "hall": 1.6006281559541822,
+      "split": 0.5134686509030872,
+      "span:left:0": 0.5102487932206713,
+      "span:left:1": 0.129079919065407,
+      "span:left:2": 0.4265459646991804,
+      "span:right:0": 0.14130141275119967,
+      "span:right:1": 0.2668583711775136,
+      "span:right:2": 0.29194529420987236,
+      "span:right:3": 0.26981901422987,
+      "entrance": 0.4789904151907346,
+      "door:left:0": 0.4998586737114238,
+      "door:left:1": 0.4866405290464172,
+      "door:left:2": 0.49891347512117745,
+      "door:right:0": 0.4925960959604708,
+      "door:right:1": 0.4932018496610302,
+      "door:right:2": 0.4780407887340212,
+      "door:right:3": 0.48067901415148906
+    }
+  },
+  "quality": {
+    "score": 87.09368948649653,
+    "old": 8,
+    "originalRoutes": 8,
+    "portalRoutes": 8,
+    "rooms": 8,
+    "proportionsFlagged": 0,
+    "bedroomDoorSeparation": 6.495313187023223,
+    "livingKitchenDoorDistance": 1.6833185636395842,
+    "familyBathDistance": 1.6282157970354096,
+    "guestDistance": 1.1792644683948195,
+    "circulationFraction": 0.1447032033829701,
+    "occupied": 5,
+    "glazed": 5,
+    "sufficientGlazing": 0,
+    "averageGlazingRatio": 0.09552632802817178,
+    "wideRoutes": 8
+  },
+  "proceduralHash": "471589b5db25f02d29396469b485e0ffc7f067d55db7ba38dac3e9cd58541c89"
+}

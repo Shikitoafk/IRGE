@@ -1,0 +1,2343 @@
+{
+  "drawsPerBrief": 24,
+  "seedOffset": 110941,
+  "newShapesSearched": 12330,
+  "priorShapesSearched": 850,
+  "nearToleranceM": 0.18,
+  "frozenParameters": 9856,
+  "frozenSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+  "modelParity": {
+    "linear": {
+      "events": 18,
+      "maxAbsError": 4.3401494620454173e-7
+    },
+    "mlp": {
+      "events": 18,
+      "maxAbsError": 0.000004186002744432926
+    },
+    "gru": {
+      "events": 18,
+      "maxAbsError": 0.0000016499605512976245
+    },
+    "gru-quality": {
+      "events": 18,
+      "maxAbsError": 0.0000010826056784374316
+    },
+    "mlp-quality": {
+      "events": 18,
+      "maxAbsError": 0.000003207739574406787
+    }
+  },
+  "test": {
+    "pilot5-native": {
+      "briefs": 24,
+      "complete": 24,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 576,
+      "validBeforeRepair": 534,
+      "clearBeforeRepair": 534,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 120,
+      "crossHall": 5,
+      "distinctOrdersPerBrief": 4.541666666666667,
+      "meanOrdersAcrossAllClear": 12.458333333333334,
+      "inferenceP90Ms": 152.26470000000018,
+      "shortlistP90Ms": 73.43419999999969,
+      "quality": 82.58642677906595,
+      "flaggedRoomShare": 0.16547619047619047,
+      "privacyM": 6.470416874297099,
+      "livingKitchenM": 3.1381031006897357,
+      "familyBathroomM": 2.042282605336984,
+      "guestBathroomM": 1.7583713395337908,
+      "glazingShare": 0.19367063492063485,
+      "glazingRatio": 0.10180703360175732,
+      "portalReach": 1,
+      "viewpoints": 0.9819970538720535,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.1504209951135754
+    },
+    "pilot5-common": {
+      "briefs": 24,
+      "complete": 23,
+      "empty": 0,
+      "unfilledSlots": 3,
+      "attempted": 576,
+      "validBeforeRepair": 323,
+      "clearBeforeRepair": 285,
+      "recovered": 14,
+      "nearCorpusExcluded": 0,
+      "selected": 117,
+      "crossHall": 10,
+      "distinctOrdersPerBrief": 4.75,
+      "meanOrdersAcrossAllClear": 9.208333333333334,
+      "inferenceP90Ms": 12.428899999999885,
+      "shortlistP90Ms": 34.75470000000132,
+      "quality": 83.14355097619166,
+      "flaggedRoomShare": 0.17435897435897446,
+      "privacyM": 6.814829059867466,
+      "livingKitchenM": 2.8430089545378534,
+      "familyBathroomM": 1.9603479516634028,
+      "guestBathroomM": 1.7295634163383509,
+      "glazingShare": 0.20455840455840452,
+      "glazingRatio": 0.10174450538670214,
+      "portalReach": 1,
+      "viewpoints": 0.9887550720884053,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.151789859140112
+    },
+    "linear": {
+      "briefs": 24,
+      "complete": 23,
+      "empty": 0,
+      "unfilledSlots": 4,
+      "attempted": 576,
+      "validBeforeRepair": 290,
+      "clearBeforeRepair": 256,
+      "recovered": 7,
+      "nearCorpusExcluded": 0,
+      "selected": 116,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 4.833333333333333,
+      "meanOrdersAcrossAllClear": 9.041666666666666,
+      "inferenceP90Ms": 10.56420000000071,
+      "shortlistP90Ms": 33.46260000000075,
+      "quality": 81.75468266648518,
+      "flaggedRoomShare": 0.2592364532019704,
+      "privacyM": 6.524211729164575,
+      "livingKitchenM": 3.0258734213433596,
+      "familyBathroomM": 1.987113768612491,
+      "guestBathroomM": 1.6473586629226808,
+      "glazingShare": 0.18388752052545157,
+      "glazingRatio": 0.1016995063902729,
+      "portalReach": 1,
+      "viewpoints": 0.9906500348310693,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14748744109863884
+    },
+    "mlp": {
+      "briefs": 24,
+      "complete": 24,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 576,
+      "validBeforeRepair": 400,
+      "clearBeforeRepair": 357,
+      "recovered": 22,
+      "nearCorpusExcluded": 0,
+      "selected": 120,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 12.125,
+      "inferenceP90Ms": 21.897399999999834,
+      "shortlistP90Ms": 40.1863000000003,
+      "quality": 85.15521086149086,
+      "flaggedRoomShare": 0.063234126984127,
+      "privacyM": 6.8412534203372966,
+      "livingKitchenM": 2.7818990143857953,
+      "familyBathroomM": 2.015091635936124,
+      "guestBathroomM": 1.5989502033208893,
+      "glazingShare": 0.18809523809523804,
+      "glazingRatio": 0.10111253190034364,
+      "portalReach": 1,
+      "viewpoints": 0.9925189393939393,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15161225908702403
+    },
+    "gru": {
+      "briefs": 24,
+      "complete": 24,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 576,
+      "validBeforeRepair": 484,
+      "clearBeforeRepair": 443,
+      "recovered": 19,
+      "nearCorpusExcluded": 0,
+      "selected": 120,
+      "crossHall": 4,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.5,
+      "inferenceP90Ms": 44.86629999999968,
+      "shortlistP90Ms": 70.6333999999988,
+      "quality": 86.07639465723065,
+      "flaggedRoomShare": 0.02906746031746031,
+      "privacyM": 7.106085771093271,
+      "livingKitchenM": 2.5473311775744922,
+      "familyBathroomM": 1.954032820094914,
+      "guestBathroomM": 1.3904876070606433,
+      "glazingShare": 0.1933333333333333,
+      "glazingRatio": 0.10170258723543088,
+      "portalReach": 1,
+      "viewpoints": 0.9898989898989898,
+      "widePortalShare": 0.9986111111111111,
+      "circulationAreaShare": 0.15178584025147088
+    },
+    "gru-quality": {
+      "briefs": 24,
+      "complete": 24,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 576,
+      "validBeforeRepair": 496,
+      "clearBeforeRepair": 458,
+      "recovered": 23,
+      "nearCorpusExcluded": 2,
+      "selected": 120,
+      "crossHall": 3,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.416666666666666,
+      "inferenceP90Ms": 50.033100000000104,
+      "shortlistP90Ms": 48.61959999999999,
+      "quality": 86.65113425984757,
+      "flaggedRoomShare": 0.010178571428571427,
+      "privacyM": 7.139059228174275,
+      "livingKitchenM": 2.2461949176393365,
+      "familyBathroomM": 1.9858686673638208,
+      "guestBathroomM": 1.2661198952452082,
+      "glazingShare": 0.19509920634920636,
+      "glazingRatio": 0.10168627531076571,
+      "portalReach": 1,
+      "viewpoints": 0.9960542929292928,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15176802918102011
+    },
+    "mlp-quality": {
+      "briefs": 24,
+      "complete": 24,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 576,
+      "validBeforeRepair": 423,
+      "clearBeforeRepair": 379,
+      "recovered": 21,
+      "nearCorpusExcluded": 1,
+      "selected": 120,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 4.958333333333333,
+      "meanOrdersAcrossAllClear": 12.208333333333334,
+      "inferenceP90Ms": 21.86100000000033,
+      "shortlistP90Ms": 43.095900000000256,
+      "quality": 86.11804342900162,
+      "flaggedRoomShare": 0.021785714285714283,
+      "privacyM": 7.104985262598367,
+      "livingKitchenM": 2.542687026898009,
+      "familyBathroomM": 2.0053707927585576,
+      "guestBathroomM": 1.5879899719507082,
+      "glazingShare": 0.1909126984126984,
+      "glazingRatio": 0.10109330314987768,
+      "portalReach": 1,
+      "viewpoints": 0.9893939393939392,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15292082996465692
+    },
+    "procedural": {
+      "briefs": 24,
+      "complete": 24,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 576,
+      "validBeforeRepair": 576,
+      "clearBeforeRepair": 530,
+      "recovered": 0,
+      "nearCorpusExcluded": 12,
+      "selected": 120,
+      "crossHall": 3,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.5,
+      "inferenceP90Ms": 51.51220000000103,
+      "shortlistP90Ms": 64.9680999999996,
+      "quality": 85.76969464607899,
+      "flaggedRoomShare": 0.019742063492063488,
+      "privacyM": 6.562631341015881,
+      "livingKitchenM": 2.446502609347201,
+      "familyBathroomM": 1.9435840240672186,
+      "guestBathroomM": 1.2759333585603552,
+      "glazingShare": 0.1539285714285714,
+      "glazingRatio": 0.09827942440888872,
+      "portalReach": 1,
+      "viewpoints": 0.9776830808080804,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14564101982326963
+    }
+  },
+  "unseenPrograms": {
+    "pilot5-native": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 288,
+      "clearBeforeRepair": 288,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 4.083333333333333,
+      "meanOrdersAcrossAllClear": 11,
+      "inferenceP90Ms": 193.09410000000025,
+      "shortlistP90Ms": 94.32229999999981,
+      "quality": 81.01244425881599,
+      "flaggedRoomShare": 0.2209523809523809,
+      "privacyM": 6.668983280508323,
+      "livingKitchenM": 3.3766154359953306,
+      "familyBathroomM": 2.053809576777396,
+      "guestBathroomM": 1.684165843174471,
+      "glazingShare": 0.18011904761904762,
+      "glazingRatio": 0.10055781285381458,
+      "portalReach": 1,
+      "viewpoints": 0.978261784511784,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15218669089032805
+    },
+    "pilot5-common": {
+      "briefs": 12,
+      "complete": 11,
+      "empty": 0,
+      "unfilledSlots": 3,
+      "attempted": 288,
+      "validBeforeRepair": 113,
+      "clearBeforeRepair": 104,
+      "recovered": 1,
+      "nearCorpusExcluded": 0,
+      "selected": 57,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 4.666666666666667,
+      "meanOrdersAcrossAllClear": 7.833333333333333,
+      "inferenceP90Ms": 12.428899999999885,
+      "shortlistP90Ms": 28.800000000000182,
+      "quality": 82.22225444746887,
+      "flaggedRoomShare": 0.2447368421052633,
+      "privacyM": 7.177738228387588,
+      "livingKitchenM": 2.357974778624999,
+      "familyBathroomM": 1.8043491712166888,
+      "guestBathroomM": 1.6480451979911583,
+      "glazingShare": 0.15877192982456143,
+      "glazingRatio": 0.09893495909014055,
+      "portalReach": 1,
+      "viewpoints": 0.9926679071415913,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14652294840495822
+    },
+    "linear": {
+      "briefs": 12,
+      "complete": 11,
+      "empty": 0,
+      "unfilledSlots": 4,
+      "attempted": 288,
+      "validBeforeRepair": 107,
+      "clearBeforeRepair": 98,
+      "recovered": 2,
+      "nearCorpusExcluded": 0,
+      "selected": 56,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 4.666666666666667,
+      "meanOrdersAcrossAllClear": 8,
+      "inferenceP90Ms": 12.204799999999977,
+      "shortlistP90Ms": 31.85450000000037,
+      "quality": 80.81671638724637,
+      "flaggedRoomShare": 0.3191326530612244,
+      "privacyM": 6.873015135175011,
+      "livingKitchenM": 2.7948631069763192,
+      "familyBathroomM": 1.988590903909423,
+      "guestBathroomM": 1.530922715008154,
+      "glazingShare": 0.1618622448979592,
+      "glazingRatio": 0.0997088607069253,
+      "portalReach": 1,
+      "viewpoints": 0.985231782106782,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14285199317537653
+    },
+    "mlp": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 171,
+      "clearBeforeRepair": 162,
+      "recovered": 4,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 11.833333333333334,
+      "inferenceP90Ms": 21.897399999999834,
+      "shortlistP90Ms": 40.1863000000003,
+      "quality": 85.23232750018398,
+      "flaggedRoomShare": 0.08035714285714285,
+      "privacyM": 7.3065902147133155,
+      "livingKitchenM": 2.375183044177169,
+      "familyBathroomM": 1.9274916430240434,
+      "guestBathroomM": 1.517980103171243,
+      "glazingShare": 0.15869047619047627,
+      "glazingRatio": 0.0991839815626706,
+      "portalReach": 1,
+      "viewpoints": 0.9979166666666667,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14745359892197707
+    },
+    "gru": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 232,
+      "clearBeforeRepair": 213,
+      "recovered": 9,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.583333333333334,
+      "inferenceP90Ms": 49.441699999999855,
+      "shortlistP90Ms": 56.76859999999988,
+      "quality": 86.55508321230302,
+      "flaggedRoomShare": 0.017857142857142853,
+      "privacyM": 7.407836422444089,
+      "livingKitchenM": 2.2419163583079627,
+      "familyBathroomM": 1.9394242509789368,
+      "guestBathroomM": 1.2238187657090047,
+      "glazingShare": 0.15333333333333335,
+      "glazingRatio": 0.09976296476441661,
+      "portalReach": 1,
+      "viewpoints": 0.9948863636363635,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.1472713340289601
+    },
+    "gru-quality": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 231,
+      "clearBeforeRepair": 218,
+      "recovered": 7,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.166666666666666,
+      "inferenceP90Ms": 55.15050000000019,
+      "shortlistP90Ms": 48.61959999999999,
+      "quality": 86.78491882224199,
+      "flaggedRoomShare": 0.009523809523809523,
+      "privacyM": 7.373171579647058,
+      "livingKitchenM": 2.1184254736336614,
+      "familyBathroomM": 1.9992531360509416,
+      "guestBathroomM": 1.1774457136632137,
+      "glazingShare": 0.17547619047619048,
+      "glazingRatio": 0.09979702237495545,
+      "portalReach": 1,
+      "viewpoints": 0.9984848484848484,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.1475818972964863
+    },
+    "mlp-quality": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 181,
+      "clearBeforeRepair": 168,
+      "recovered": 8,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 11.916666666666666,
+      "inferenceP90Ms": 21.86100000000033,
+      "shortlistP90Ms": 44.072000000000116,
+      "quality": 86.50061970994692,
+      "flaggedRoomShare": 0.01607142857142857,
+      "privacyM": 7.372153520978572,
+      "livingKitchenM": 2.301324681562537,
+      "familyBathroomM": 1.958993404589595,
+      "guestBathroomM": 1.555933579469246,
+      "glazingShare": 0.16071428571428573,
+      "glazingRatio": 0.09947524775812111,
+      "portalReach": 1,
+      "viewpoints": 0.9964015151515151,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14864788152056724
+    },
+    "procedural": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 288,
+      "clearBeforeRepair": 274,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.666666666666666,
+      "inferenceP90Ms": 39.3753999999999,
+      "shortlistP90Ms": 64.9680999999996,
+      "quality": 86.27668119173339,
+      "flaggedRoomShare": 0.021428571428571425,
+      "privacyM": 6.965580823758259,
+      "livingKitchenM": 2.2835195380091533,
+      "familyBathroomM": 1.9284582360171718,
+      "guestBathroomM": 1.2460527600196962,
+      "glazingShare": 0.12619047619047621,
+      "glazingRatio": 0.09653023246352778,
+      "portalReach": 1,
+      "viewpoints": 0.9939393939393938,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14253161883917878
+    }
+  },
+  "unseenAreaBands": {
+    "pilot5-native": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 246,
+      "clearBeforeRepair": 246,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 5,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 13.916666666666666,
+      "inferenceP90Ms": 106.54029999999875,
+      "shortlistP90Ms": 51.77809999999954,
+      "quality": 84.1604092993159,
+      "flaggedRoomShare": 0.11000000000000004,
+      "privacyM": 6.271850468085875,
+      "livingKitchenM": 2.8995907653841417,
+      "familyBathroomM": 2.0249921481763673,
+      "guestBathroomM": 1.8696795840727702,
+      "glazingShare": 0.20722222222222217,
+      "glazingRatio": 0.1030562543497,
+      "portalReach": 1,
+      "viewpoints": 0.9857323232323232,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14865529933682273
+    },
+    "pilot5-common": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 210,
+      "clearBeforeRepair": 181,
+      "recovered": 13,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 10,
+      "distinctOrdersPerBrief": 4.833333333333333,
+      "meanOrdersAcrossAllClear": 10.583333333333334,
+      "inferenceP90Ms": 10.615999999999985,
+      "shortlistP90Ms": 34.75470000000132,
+      "quality": 84.01878267847832,
+      "flaggedRoomShare": 0.10750000000000003,
+      "privacyM": 6.470065349773351,
+      "livingKitchenM": 3.3037914216550672,
+      "familyBathroomM": 2.1826462137999707,
+      "guestBathroomM": 1.845726877483101,
+      "glazingShare": 0.24805555555555556,
+      "glazingRatio": 0.10441357436843554,
+      "portalReach": 1,
+      "viewpoints": 0.9850378787878786,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15679342433850801
+    },
+    "linear": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 183,
+      "clearBeforeRepair": 158,
+      "recovered": 5,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 10.083333333333334,
+      "inferenceP90Ms": 9.431099999999788,
+      "shortlistP90Ms": 33.46260000000075,
+      "quality": 82.6301178604414,
+      "flaggedRoomShare": 0.20333333333333325,
+      "privacyM": 6.198661883554838,
+      "livingKitchenM": 3.241483048085932,
+      "familyBathroomM": 1.9850457791967835,
+      "guestBathroomM": 1.810368990003019,
+      "glazingShare": 0.2044444444444444,
+      "glazingRatio": 0.10355744236139731,
+      "portalReach": 1,
+      "viewpoints": 0.9957070707070707,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15181385916035028
+    },
+    "mlp": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 229,
+      "clearBeforeRepair": 195,
+      "recovered": 18,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 12.416666666666666,
+      "inferenceP90Ms": 21.259900000000926,
+      "shortlistP90Ms": 38.850000000000364,
+      "quality": 85.0780942227977,
+      "flaggedRoomShare": 0.0461111111111111,
+      "privacyM": 6.375916625961285,
+      "livingKitchenM": 3.188614984594422,
+      "familyBathroomM": 2.146491625304246,
+      "guestBathroomM": 1.72040535354536,
+      "glazingShare": 0.2175,
+      "glazingRatio": 0.10304108223801677,
+      "portalReach": 1,
+      "viewpoints": 0.987121212121212,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15577091925207104
+    },
+    "gru": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 252,
+      "clearBeforeRepair": 230,
+      "recovered": 10,
+      "nearCorpusExcluded": 0,
+      "selected": 60,
+      "crossHall": 4,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.416666666666666,
+      "inferenceP90Ms": 38.11419999999998,
+      "shortlistP90Ms": 74.61919999999918,
+      "quality": 85.59770610215826,
+      "flaggedRoomShare": 0.04027777777777777,
+      "privacyM": 6.804335119742456,
+      "livingKitchenM": 2.852745996841021,
+      "familyBathroomM": 1.9759456737688765,
+      "guestBathroomM": 1.6404908690881022,
+      "glazingShare": 0.2333333333333333,
+      "glazingRatio": 0.10364220970644511,
+      "portalReach": 1,
+      "viewpoints": 0.984911616161616,
+      "widePortalShare": 0.9972222222222221,
+      "circulationAreaShare": 0.15630034647398167
+    },
+    "gru-quality": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 265,
+      "clearBeforeRepair": 240,
+      "recovered": 16,
+      "nearCorpusExcluded": 2,
+      "selected": 60,
+      "crossHall": 3,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.666666666666666,
+      "inferenceP90Ms": 33.52859999999964,
+      "shortlistP90Ms": 47.58640000000014,
+      "quality": 86.51734969745311,
+      "flaggedRoomShare": 0.010833333333333334,
+      "privacyM": 6.904946876701496,
+      "livingKitchenM": 2.3739643616450135,
+      "familyBathroomM": 1.9657919643331412,
+      "guestBathroomM": 1.3991311676182,
+      "glazingShare": 0.21472222222222218,
+      "glazingRatio": 0.1035755282465758,
+      "portalReach": 1,
+      "viewpoints": 0.9936237373737372,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.1559541610655541
+    },
+    "mlp-quality": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 242,
+      "clearBeforeRepair": 211,
+      "recovered": 13,
+      "nearCorpusExcluded": 1,
+      "selected": 60,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 4.916666666666667,
+      "meanOrdersAcrossAllClear": 12.5,
+      "inferenceP90Ms": 18.482200000000375,
+      "shortlistP90Ms": 39.51389999999992,
+      "quality": 85.73546714805624,
+      "flaggedRoomShare": 0.027500000000000004,
+      "privacyM": 6.8378170042181665,
+      "livingKitchenM": 2.784049372233481,
+      "familyBathroomM": 2.0749368750120007,
+      "guestBathroomM": 1.6360745606729032,
+      "glazingShare": 0.22111111111111112,
+      "glazingRatio": 0.1027113585416342,
+      "portalReach": 1,
+      "viewpoints": 0.9823863636363636,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15719377840874663
+    },
+    "procedural": {
+      "briefs": 12,
+      "complete": 12,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 288,
+      "validBeforeRepair": 288,
+      "clearBeforeRepair": 256,
+      "recovered": 0,
+      "nearCorpusExcluded": 12,
+      "selected": 60,
+      "crossHall": 3,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.333333333333334,
+      "inferenceP90Ms": 54.98739999999998,
+      "shortlistP90Ms": 49.14950000000135,
+      "quality": 85.26270810042466,
+      "flaggedRoomShare": 0.018055555555555554,
+      "privacyM": 6.159681858273504,
+      "livingKitchenM": 2.609485680685247,
+      "familyBathroomM": 1.9662727061422907,
+      "guestBathroomM": 1.3207542563713428,
+      "glazingShare": 0.18166666666666673,
+      "glazingRatio": 0.10002861635424969,
+      "portalReach": 1,
+      "viewpoints": 0.9614267676767676,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14875042080736048
+    }
+  },
+  "impossible": {
+    "pilot5-native": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 3.3685999999997875,
+      "shortlistP90Ms": 0.07619999999951688,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    },
+    "pilot5-common": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 3.3245999999999185,
+      "shortlistP90Ms": 0.033400000000256114,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    },
+    "linear": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 3.1149999999997817,
+      "shortlistP90Ms": 0.030400000001463923,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    },
+    "mlp": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 9.104499999999462,
+      "shortlistP90Ms": 0.028500000000349246,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    },
+    "gru": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 22.05739999999969,
+      "shortlistP90Ms": 0.03169999999954598,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    },
+    "gru-quality": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 22.20640000000094,
+      "shortlistP90Ms": 0.029099999999743886,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    },
+    "mlp-quality": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 10.310499999999593,
+      "shortlistP90Ms": 0.03539999999884458,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    },
+    "procedural": {
+      "briefs": 2,
+      "complete": 0,
+      "empty": 2,
+      "unfilledSlots": 10,
+      "attempted": 48,
+      "validBeforeRepair": 0,
+      "clearBeforeRepair": 0,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 0,
+      "crossHall": 0,
+      "distinctOrdersPerBrief": 0,
+      "meanOrdersAcrossAllClear": 0,
+      "inferenceP90Ms": 20.448099999999613,
+      "shortlistP90Ms": 0.031500000000960426,
+      "quality": null,
+      "flaggedRoomShare": null,
+      "privacyM": null,
+      "livingKitchenM": null,
+      "familyBathroomM": null,
+      "guestBathroomM": null,
+      "glazingShare": null,
+      "glazingRatio": null,
+      "portalReach": null,
+      "viewpoints": null,
+      "widePortalShare": null,
+      "circulationAreaShare": null
+    }
+  },
+  "allArmsComplete": {
+    "pilot5-native": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 486,
+      "clearBeforeRepair": 486,
+      "recovered": 0,
+      "nearCorpusExcluded": 0,
+      "selected": 110,
+      "crossHall": 5,
+      "distinctOrdersPerBrief": 4.636363636363637,
+      "meanOrdersAcrossAllClear": 12.545454545454545,
+      "inferenceP90Ms": 152.26470000000018,
+      "shortlistP90Ms": 73.43419999999969,
+      "quality": 83.41004375944463,
+      "flaggedRoomShare": 0.135064935064935,
+      "privacyM": 6.38876902157789,
+      "livingKitchenM": 3.0800663293652017,
+      "familyBathroomM": 2.0367358352905334,
+      "guestBathroomM": 1.727392292880921,
+      "glazingShare": 0.15900432900432895,
+      "glazingRatio": 0.10104410026071874,
+      "portalReach": 1,
+      "viewpoints": 0.9867653810835627,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14858894868039452
+    },
+    "pilot5-common": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 313,
+      "clearBeforeRepair": 277,
+      "recovered": 14,
+      "nearCorpusExcluded": 0,
+      "selected": 110,
+      "crossHall": 10,
+      "distinctOrdersPerBrief": 4.909090909090909,
+      "meanOrdersAcrossAllClear": 9.727272727272727,
+      "inferenceP90Ms": 12.428899999999885,
+      "shortlistP90Ms": 34.75470000000132,
+      "quality": 83.6445467979684,
+      "flaggedRoomShare": 0.1487662337662338,
+      "privacyM": 6.830432497047397,
+      "livingKitchenM": 2.880568956797478,
+      "familyBathroomM": 1.9771416821728693,
+      "guestBathroomM": 1.7432288130079951,
+      "glazingShare": 0.213030303030303,
+      "glazingRatio": 0.10241663222328688,
+      "portalReach": 1,
+      "viewpoints": 0.989175849403122,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.1528002750973959
+    },
+    "linear": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 275,
+      "clearBeforeRepair": 243,
+      "recovered": 7,
+      "nearCorpusExcluded": 0,
+      "selected": 110,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 9.272727272727273,
+      "inferenceP90Ms": 10.56420000000071,
+      "shortlistP90Ms": 33.46260000000075,
+      "quality": 81.68932724011493,
+      "flaggedRoomShare": 0.2636363636363636,
+      "privacyM": 6.494291461692586,
+      "livingKitchenM": 3.0055873683910805,
+      "familyBathroomM": 1.9720012710465555,
+      "guestBathroomM": 1.6658339242422096,
+      "glazingShare": 0.18482683982683984,
+      "glazingRatio": 0.10157181597728601,
+      "portalReach": 1,
+      "viewpoints": 0.9901400367309459,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.14732357906152352
+    },
+    "mlp": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 375,
+      "clearBeforeRepair": 333,
+      "recovered": 21,
+      "nearCorpusExcluded": 0,
+      "selected": 110,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 12.090909090909092,
+      "inferenceP90Ms": 21.259900000000926,
+      "shortlistP90Ms": 39.058100000000195,
+      "quality": 85.09466655629326,
+      "flaggedRoomShare": 0.06508658008658011,
+      "privacyM": 6.7931187620038385,
+      "livingKitchenM": 2.80043938957275,
+      "familyBathroomM": 2.0067327969710673,
+      "guestBathroomM": 1.6440349815760764,
+      "glazingShare": 0.19155844155844148,
+      "glazingRatio": 0.10118961459083145,
+      "portalReach": 1,
+      "viewpoints": 0.9918388429752065,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15217732199116768
+    },
+    "gru": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 442,
+      "clearBeforeRepair": 403,
+      "recovered": 19,
+      "nearCorpusExcluded": 0,
+      "selected": 110,
+      "crossHall": 4,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.454545454545455,
+      "inferenceP90Ms": 44.86629999999968,
+      "shortlistP90Ms": 70.6333999999988,
+      "quality": 86.05177229603902,
+      "flaggedRoomShare": 0.030411255411255403,
+      "privacyM": 7.071444724527863,
+      "livingKitchenM": 2.5499435935844215,
+      "familyBathroomM": 1.9504828727193864,
+      "guestBathroomM": 1.3965126371497512,
+      "glazingShare": 0.19207792207792201,
+      "glazingRatio": 0.10158300689173783,
+      "portalReach": 1,
+      "viewpoints": 0.9898071625344352,
+      "widePortalShare": 0.9984848484848484,
+      "circulationAreaShare": 0.15191142197205268
+    },
+    "gru-quality": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 460,
+      "clearBeforeRepair": 423,
+      "recovered": 23,
+      "nearCorpusExcluded": 2,
+      "selected": 110,
+      "crossHall": 3,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.409090909090908,
+      "inferenceP90Ms": 50.033100000000104,
+      "shortlistP90Ms": 48.61959999999999,
+      "quality": 86.63298843553638,
+      "flaggedRoomShare": 0.011103896103896102,
+      "privacyM": 7.077680949275347,
+      "livingKitchenM": 2.2619043006884363,
+      "familyBathroomM": 1.9741061149672308,
+      "guestBathroomM": 1.2736330517714667,
+      "glazingShare": 0.19400432900432898,
+      "glazingRatio": 0.10155946513479283,
+      "portalReach": 1,
+      "viewpoints": 0.996522038567493,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15139154607770236
+    },
+    "mlp-quality": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 394,
+      "clearBeforeRepair": 353,
+      "recovered": 19,
+      "nearCorpusExcluded": 1,
+      "selected": 110,
+      "crossHall": 8,
+      "distinctOrdersPerBrief": 4.954545454545454,
+      "meanOrdersAcrossAllClear": 12.227272727272727,
+      "inferenceP90Ms": 21.86100000000033,
+      "shortlistP90Ms": 43.095900000000256,
+      "quality": 86.0511182444741,
+      "flaggedRoomShare": 0.02376623376623376,
+      "privacyM": 7.037753831640975,
+      "livingKitchenM": 2.5715544163481026,
+      "familyBathroomM": 2.0060116029451422,
+      "guestBathroomM": 1.5463685220241012,
+      "glazingShare": 0.1943073593073593,
+      "glazingRatio": 0.10098565548149475,
+      "portalReach": 1,
+      "viewpoints": 0.9884297520661156,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.15258265791998615
+    },
+    "procedural": {
+      "briefs": 22,
+      "complete": 22,
+      "empty": 0,
+      "unfilledSlots": 0,
+      "attempted": 528,
+      "validBeforeRepair": 528,
+      "clearBeforeRepair": 487,
+      "recovered": 0,
+      "nearCorpusExcluded": 12,
+      "selected": 110,
+      "crossHall": 3,
+      "distinctOrdersPerBrief": 5,
+      "meanOrdersAcrossAllClear": 14.590909090909092,
+      "inferenceP90Ms": 51.51220000000103,
+      "shortlistP90Ms": 64.9680999999996,
+      "quality": 85.68755488895273,
+      "flaggedRoomShare": 0.02153679653679653,
+      "privacyM": 6.48169832939281,
+      "livingKitchenM": 2.4729505645593566,
+      "familyBathroomM": 1.9436255586157283,
+      "guestBathroomM": 1.2789689664201904,
+      "glazingShare": 0.1474675324675325,
+      "glazingRatio": 0.09804582546000751,
+      "portalReach": 1,
+      "viewpoints": 0.9773071625344353,
+      "widePortalShare": 1,
+      "circulationAreaShare": 0.1451581256115813
+    }
+  },
+  "contrasts": [
+    {
+      "left": "gru-quality",
+      "right": "pilot5-native",
+      "metrics": {
+        "quality": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 4.064707480781629,
+          "exploratoryClusterBootstrap95": [
+            1.4823000416357448,
+            8.107658957738675
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.15529761904761905,
+          "exploratoryClusterBootstrap95": [
+            -0.3104761904761905,
+            -0.05125000000000001
+          ]
+        },
+        "privacyM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.6686423538771776,
+          "exploratoryClusterBootstrap95": [
+            0.2994046387282614,
+            1.042611779872824
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.8919081830503988,
+          "exploratoryClusterBootstrap95": [
+            -1.5430819182161712,
+            -0.37579787101748535
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.056413937973163,
+          "exploratoryClusterBootstrap95": [
+            -0.30027523430892883,
+            0.18181473581598537
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.4922514442885825,
+          "exploratoryClusterBootstrap95": [
+            -0.8282808293605625,
+            -0.2127730869647559
+          ]
+        },
+        "glazingShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.001428571428571433,
+          "exploratoryClusterBootstrap95": [
+            -0.05279761904761906,
+            0.04083333333333334
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.00012075829099165818,
+          "exploratoryClusterBootstrap95": [
+            -0.0008373626277187896,
+            0.0005365030329615531
+          ]
+        },
+        "portalReach": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.014057239057239051,
+          "exploratoryClusterBootstrap95": [
+            0.006944444444444392,
+            0.023747895622895643
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.001347034067444777,
+          "exploratoryClusterBootstrap95": [
+            -0.004980274861661718,
+            0.010994183165522774
+          ]
+        }
+      }
+    },
+    {
+      "left": "gru-quality",
+      "right": "pilot5-common",
+      "metrics": {
+        "quality": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 3.456909966978171,
+          "exploratoryClusterBootstrap95": [
+            1.7957950041451496,
+            5.5224011065170515
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.16024844720496895,
+          "exploratoryClusterBootstrap95": [
+            -0.26428571428571423,
+            -0.07826086956521741
+          ]
+        },
+        "privacyM": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.2720897194776398,
+          "exploratoryClusterBootstrap95": [
+            -0.09156700942234952,
+            0.6383700445929759
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.5850503517439245,
+          "exploratoryClusterBootstrap95": [
+            -1.0762202691654073,
+            -0.1852160508608396
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 19,
+          "programBlocks": 5,
+          "difference": -0.005636263733620332,
+          "exploratoryClusterBootstrap95": [
+            -0.22982780110899056,
+            0.21828860673097986
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 19,
+          "programBlocks": 5,
+          "difference": -0.474025540554734,
+          "exploratoryClusterBootstrap95": [
+            -0.6661000282648116,
+            -0.26060944309909206
+          ]
+        },
+        "glazingShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.013229813664596272,
+          "exploratoryClusterBootstrap95": [
+            -0.0657142857142857,
+            0.03047619047619048
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.0002897584564464735,
+          "exploratoryClusterBootstrap95": [
+            -0.0033040804268860526,
+            0.0022960073653317827
+          ]
+        },
+        "portalReach": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.00623627580149317,
+          "exploratoryClusterBootstrap95": [
+            0.0017566974088713187,
+            0.011026936026935987
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.0007117768622845937,
+          "exploratoryClusterBootstrap95": [
+            -0.0069204896541558225,
+            0.004959435562448311
+          ]
+        }
+      }
+    },
+    {
+      "left": "gru-quality",
+      "right": "procedural",
+      "metrics": {
+        "quality": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.8814396137685941,
+          "exploratoryClusterBootstrap95": [
+            0.21051839141486953,
+            1.8520184177747272
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.009563492063492064,
+          "exploratoryClusterBootstrap95": [
+            -0.02380952380952381,
+            0.0044444444444444444
+          ]
+        },
+        "privacyM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.5764278871583945,
+          "exploratoryClusterBootstrap95": [
+            0.08164730534865683,
+            1.1953786773535198
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.20030769170786347,
+          "exploratoryClusterBootstrap95": [
+            -0.4259589234702599,
+            0.0044146498295266805
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": 0.04228464329660266,
+          "exploratoryClusterBootstrap95": [
+            -0.020424448603495526,
+            0.1440334413697298
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.009813463315147286,
+          "exploratoryClusterBootstrap95": [
+            -0.10919220568911667,
+            0.10986363012166164
+          ]
+        },
+        "glazingShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.04117063492063492,
+          "exploratoryClusterBootstrap95": [
+            0.005555555555555554,
+            0.07845238095238095
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.0034068509018768973,
+          "exploratoryClusterBootstrap95": [
+            0.0018610622439492405,
+            0.005396592910545668
+          ]
+        },
+        "portalReach": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.01837121212121211,
+          "exploratoryClusterBootstrap95": [
+            0.003598484848484851,
+            0.04204545454545452
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.006127009357750529,
+          "exploratoryClusterBootstrap95": [
+            0.0015402804160741454,
+            0.011932512231750665
+          ]
+        }
+      }
+    },
+    {
+      "left": "linear",
+      "right": "pilot5-common",
+      "metrics": {
+        "quality": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": -1.9552195578534628,
+          "exploratoryClusterBootstrap95": [
+            -3.0729806087576903,
+            -0.8622673158743833
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": 0.11487012987012989,
+          "exploratoryClusterBootstrap95": [
+            0.06499999999999999,
+            0.17034013605442178
+          ]
+        },
+        "privacyM": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": -0.3361410353548099,
+          "exploratoryClusterBootstrap95": [
+            -0.5920815834886545,
+            -0.08275019294595291
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": 0.12501841159360297,
+          "exploratoryClusterBootstrap95": [
+            -0.07698084262332534,
+            0.3462556900216674
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 18,
+          "programBlocks": 5,
+          "difference": -0.005140411126314692,
+          "exploratoryClusterBootstrap95": [
+            -0.17211244586143123,
+            0.1727380719249124
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 18,
+          "programBlocks": 5,
+          "difference": -0.07739488876578621,
+          "exploratoryClusterBootstrap95": [
+            -0.2716081610349702,
+            0.10503770393749347
+          ]
+        },
+        "glazingShare": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": -0.028203463203463206,
+          "exploratoryClusterBootstrap95": [
+            -0.0747845804988662,
+            0.014761904761904754
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": -0.0008448162460007906,
+          "exploratoryClusterBootstrap95": [
+            -0.003177353479587137,
+            0.0012508246357187947
+          ]
+        },
+        "portalReach": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": 0.0009641873278236825,
+          "exploratoryClusterBootstrap95": [
+            -0.014393939393939393,
+            0.010836627140974948
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 22,
+          "programBlocks": 6,
+          "difference": -0.005476696035872472,
+          "exploratoryClusterBootstrap95": [
+            -0.007816410460867507,
+            -0.0030598375893895217
+          ]
+        }
+      }
+    },
+    {
+      "left": "mlp",
+      "right": "linear",
+      "metrics": {
+        "quality": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 3.357906806549952,
+          "exploratoryClusterBootstrap95": [
+            1.441298294760219,
+            5.314614011443539
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.1942650103519669,
+          "exploratoryClusterBootstrap95": [
+            -0.2728157349896481,
+            -0.10916666666666669
+          ]
+        },
+        "privacyM": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.32654400490383895,
+          "exploratoryClusterBootstrap95": [
+            -0.3595302394012221,
+            0.9230584111594503
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.256402411129525,
+          "exploratoryClusterBootstrap95": [
+            -0.4798073577728352,
+            -0.019380739990185025
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 19,
+          "programBlocks": 5,
+          "difference": 0.017735302749569554,
+          "exploratoryClusterBootstrap95": [
+            -0.12275028487235154,
+            0.17516707723908356
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 19,
+          "programBlocks": 5,
+          "difference": -0.028795736147642585,
+          "exploratoryClusterBootstrap95": [
+            -0.20200006653338717,
+            0.15737380458597827
+          ]
+        },
+        "glazingShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.01078674948240166,
+          "exploratoryClusterBootstrap95": [
+            -0.013749999999999984,
+            0.03555555555555556
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.0003535749193816622,
+          "exploratoryClusterBootstrap95": [
+            -0.0024217283702444568,
+            0.001468455596097623
+          ]
+        },
+        "portalReach": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.001624945103205959,
+          "exploratoryClusterBootstrap95": [
+            -0.01170033670033672,
+            0.013762626262626249
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.004762542111078583,
+          "exploratoryClusterBootstrap95": [
+            0.0030026866920783387,
+            0.006315187630751717
+          ]
+        }
+      }
+    },
+    {
+      "left": "gru",
+      "right": "linear",
+      "metrics": {
+        "quality": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 4.271155440486245,
+          "exploratoryClusterBootstrap95": [
+            2.056250116038838,
+            6.687415794428872
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.22743271221532096,
+          "exploratoryClusterBootstrap95": [
+            -0.33948051948051955,
+            -0.1202777777777778
+          ]
+        },
+        "privacyM": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.6067383490772105,
+          "exploratoryClusterBootstrap95": [
+            0.30014341582287785,
+            0.9747545935262486
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.48533871204003154,
+          "exploratoryClusterBootstrap95": [
+            -0.7466672804126363,
+            -0.18120371351093648
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 19,
+          "programBlocks": 5,
+          "difference": -0.02396820208996121,
+          "exploratoryClusterBootstrap95": [
+            -0.12284547787338788,
+            0.07782769505983686
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 19,
+          "programBlocks": 5,
+          "difference": -0.2531399338940912,
+          "exploratoryClusterBootstrap95": [
+            -0.3284149003240637,
+            -0.1781686779422139
+          ]
+        },
+        "glazingShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.011283643892339545,
+          "exploratoryClusterBootstrap95": [
+            -0.024658385093167697,
+            0.0477777777777778
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.0000702301608729239,
+          "exploratoryClusterBootstrap95": [
+            -0.002243231661007979,
+            0.0019657744472679566
+          ]
+        },
+        "portalReach": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.00031840140535793516,
+          "exploratoryClusterBootstrap95": [
+            -0.01126482213438736,
+            0.011268939393939387
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": -0.0014492753623188452,
+          "exploratoryClusterBootstrap95": [
+            -0.004347826086956536,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 23,
+          "programBlocks": 6,
+          "difference": 0.004669567729659088,
+          "exploratoryClusterBootstrap95": [
+            0.0012007111178783034,
+            0.007558357256786537
+          ]
+        }
+      }
+    },
+    {
+      "left": "gru",
+      "right": "mlp",
+      "metrics": {
+        "quality": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.9211837957398258,
+          "exploratoryClusterBootstrap95": [
+            0.20833130760919025,
+            1.9223877095383386
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.03416666666666667,
+          "exploratoryClusterBootstrap95": [
+            -0.085,
+            0.00541666666666667
+          ]
+        },
+        "privacyM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.26483235075597217,
+          "exploratoryClusterBootstrap95": [
+            0.037758330588145296,
+            0.6309480994363451
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.2345678368113032,
+          "exploratoryClusterBootstrap95": [
+            -0.4730520886955884,
+            -0.04929176025116936
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.06105881584121172,
+          "exploratoryClusterBootstrap95": [
+            -0.16028836666947527,
+            0.0381707349870518
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.208462596260246,
+          "exploratoryClusterBootstrap95": [
+            -0.3859117549368138,
+            0.008719444715472213
+          ]
+        },
+        "glazingShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.0052380952380952335,
+          "exploratoryClusterBootstrap95": [
+            -0.021428571428571432,
+            0.028154761904761905
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.0005900553350871949,
+          "exploratoryClusterBootstrap95": [
+            -0.0005783233247676137,
+            0.0016204496633649
+          ]
+        },
+        "portalReach": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.0026199494949494897,
+          "exploratoryClusterBootstrap95": [
+            -0.006691919191919189,
+            0.0017361111111111188
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.0013888888888888933,
+          "exploratoryClusterBootstrap95": [
+            -0.00416666666666668,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.00017358116444680707,
+          "exploratoryClusterBootstrap95": [
+            -0.0023901068403011845,
+            0.00258593540755633
+          ]
+        }
+      }
+    },
+    {
+      "left": "gru-quality",
+      "right": "gru",
+      "metrics": {
+        "quality": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.5747396026169405,
+          "exploratoryClusterBootstrap95": [
+            0.184482902604449,
+            1.0239561679732159
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.01888888888888889,
+          "exploratoryClusterBootstrap95": [
+            -0.04583333333333334,
+            0.0033333333333333335
+          ]
+        },
+        "privacyM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.032973457081004486,
+          "exploratoryClusterBootstrap95": [
+            -0.10531876729593359,
+            0.17126568145794255
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.30113625993515497,
+          "exploratoryClusterBootstrap95": [
+            -0.5711771332762711,
+            -0.07248481063371516
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": 0.03183584726890888,
+          "exploratoryClusterBootstrap95": [
+            -0.028439671183209246,
+            0.0884367614475026
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.1243677118154356,
+          "exploratoryClusterBootstrap95": [
+            -0.22298889001625266,
+            -0.0417296623829219
+          ]
+        },
+        "glazingShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.001765873015873017,
+          "exploratoryClusterBootstrap95": [
+            -0.023194444444444448,
+            0.033214285714285724
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.000016311924665233606,
+          "exploratoryClusterBootstrap95": [
+            -0.0010143556090885884,
+            0.0008570987115568909
+          ]
+        },
+        "portalReach": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.006155303030303025,
+          "exploratoryClusterBootstrap95": [
+            0.001799242424242407,
+            0.01070075757575758
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.0013888888888888933,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0.00416666666666668
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.00001781107045068069,
+          "exploratoryClusterBootstrap95": [
+            -0.0016768421171354843,
+            0.001738684521712535
+          ]
+        }
+      }
+    },
+    {
+      "left": "mlp-quality",
+      "right": "mlp",
+      "metrics": {
+        "quality": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.9628325675107648,
+          "exploratoryClusterBootstrap95": [
+            0.3964269934562334,
+            1.802792326680402
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.04144841269841269,
+          "exploratoryClusterBootstrap95": [
+            -0.08351190476190475,
+            -0.01055555555555556
+          ]
+        },
+        "privacyM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.263731842261069,
+          "exploratoryClusterBootstrap95": [
+            0.03269958205543081,
+            0.6536330059909997
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.23921198748778646,
+          "exploratoryClusterBootstrap95": [
+            -0.4375986270794701,
+            -0.003673898423388685
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.009720843177567074,
+          "exploratoryClusterBootstrap95": [
+            -0.07064361501601765,
+            0.08740030865051004
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.01096023137018114,
+          "exploratoryClusterBootstrap95": [
+            -0.29769458483449623,
+            0.33790762141059644
+          ]
+        },
+        "glazingShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.0028174603174603127,
+          "exploratoryClusterBootstrap95": [
+            -0.027916666666666663,
+            0.031646825396825395
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.000019228750466006653,
+          "exploratoryClusterBootstrap95": [
+            -0.0010797743879459008,
+            0.0012316335227113464
+          ]
+        },
+        "portalReach": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.003124999999999984,
+          "exploratoryClusterBootstrap95": [
+            -0.012215909090909046,
+            0.003598484848484851
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.0013085708776329013,
+          "exploratoryClusterBootstrap95": [
+            -0.0003869133742639361,
+            0.0028217730674362286
+          ]
+        }
+      }
+    },
+    {
+      "left": "gru-quality",
+      "right": "mlp-quality",
+      "metrics": {
+        "quality": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.5330908308460014,
+          "exploratoryClusterBootstrap95": [
+            0.2465293542931537,
+            0.7882047958298332
+          ]
+        },
+        "flaggedRoomShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.011607142857142858,
+          "exploratoryClusterBootstrap95": [
+            -0.020833333333333332,
+            -0.0035714285714285713
+          ]
+        },
+        "privacyM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.03407396557590766,
+          "exploratoryClusterBootstrap95": [
+            -0.08573686798989817,
+            0.1576764905904714
+          ]
+        },
+        "livingKitchenM": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.2964921092586717,
+          "exploratoryClusterBootstrap95": [
+            -0.6091456817670554,
+            -0.015582277961410151
+          ]
+        },
+        "familyBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.01950212539473577,
+          "exploratoryClusterBootstrap95": [
+            -0.10379743484375226,
+            0.051583902620142306
+          ]
+        },
+        "guestBathroomM": {
+          "briefs": 20,
+          "programBlocks": 5,
+          "difference": -0.32187007670550044,
+          "exploratoryClusterBootstrap95": [
+            -0.6589722712463413,
+            -0.07590558107859342
+          ]
+        },
+        "glazingShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.004186507936507939,
+          "exploratoryClusterBootstrap95": [
+            -0.030833333333333327,
+            0.038809523809523815
+          ]
+        },
+        "glazingRatio": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.000592972160887968,
+          "exploratoryClusterBootstrap95": [
+            0.0000438290604768034,
+            0.0011772792177637108
+          ]
+        },
+        "portalReach": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "viewpoints": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0.006660353535353519,
+          "exploratoryClusterBootstrap95": [
+            0.0017992424242424254,
+            0.011805555555555522
+          ]
+        },
+        "widePortalShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": 0,
+          "exploratoryClusterBootstrap95": [
+            0,
+            0
+          ]
+        },
+        "circulationAreaShare": {
+          "briefs": 24,
+          "programBlocks": 6,
+          "difference": -0.0011528007836367749,
+          "exploratoryClusterBootstrap95": [
+            -0.00420102594328203,
+            0.0018123503817877307
+          ]
+        }
+      }
+    }
+  ]
+}

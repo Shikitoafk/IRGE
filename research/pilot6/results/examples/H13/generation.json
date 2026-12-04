@@ -1,0 +1,70 @@
+{
+  "generation": {
+    "kind": "learned",
+    "checkpoint": "gru-quality",
+    "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+    "seed": 647926,
+    "trial": 5,
+    "geometryHash": "3739690188c972c511b8f020f5ac8fe696b546976ed95fabc3f971f7b2b01ee1",
+    "decoding": "sample-validate-repair"
+  },
+  "actions": {
+    "family": "straight",
+    "sequence": [
+      "living",
+      "bed",
+      "/",
+      "kitchen",
+      "bath",
+      "bed"
+    ],
+    "bands": {
+      "left": [
+        "living",
+        "bed"
+      ],
+      "right": [
+        "kitchen",
+        "bath",
+        "bed"
+      ],
+      "rear": [],
+      "front": []
+    },
+    "values": {
+      "aspect": 0.036728505293528335,
+      "hall": 1.38064719395712,
+      "split": 0.49919183896854524,
+      "span:left:0": 0.594317890618695,
+      "span:left:1": 0.5204256158281351,
+      "span:right:0": 0.44697887225338484,
+      "span:right:1": 0.18976317356689834,
+      "span:right:2": 0.3165572619228624,
+      "entrance": 0.4781873474266225,
+      "door:left:0": 0.49784858928954534,
+      "door:left:1": 0.4736457419300374,
+      "door:right:0": 0.4939811534597538,
+      "door:right:1": 0.474632077323622,
+      "door:right:2": 0.4852316624494657
+    }
+  },
+  "quality": {
+    "score": 87.83689556782318,
+    "old": 5,
+    "originalRoutes": 6,
+    "portalRoutes": 6,
+    "rooms": 6,
+    "proportionsFlagged": 0,
+    "bedroomDoorSeparation": 6.643885071796109,
+    "livingKitchenDoorDistance": 1.421758584428947,
+    "familyBathDistance": null,
+    "guestDistance": null,
+    "circulationFraction": 0.14675407743013488,
+    "occupied": 4,
+    "glazed": 4,
+    "sufficientGlazing": 1,
+    "averageGlazingRatio": 0.10905586725514943,
+    "wideRoutes": 6
+  },
+  "proceduralHash": "2f16c12f1f832242c8bad1c7c7d797185b6ad216e81d4ba9192d98306f0dd3c8"
+}

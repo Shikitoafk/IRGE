@@ -1,0 +1,90 @@
+{
+  "generation": {
+    "kind": "learned",
+    "checkpoint": "gru-quality",
+    "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+    "seed": 651752,
+    "trial": 3,
+    "geometryHash": "5fc2f53abf2e7ece350308f12f8d213c55aee8cd72f76ee7da69217463091357",
+    "decoding": "sample-validate-repair"
+  },
+  "actions": {
+    "family": "straight",
+    "sequence": [
+      "living",
+      "bath",
+      "bed",
+      "bed",
+      "bath",
+      "/",
+      "bath",
+      "kitchen",
+      "utility",
+      "bed",
+      "bed"
+    ],
+    "bands": {
+      "left": [
+        "living",
+        "bath",
+        "bed",
+        "bed",
+        "bath"
+      ],
+      "right": [
+        "bath",
+        "kitchen",
+        "utility",
+        "bed",
+        "bed"
+      ],
+      "rear": [],
+      "front": []
+    },
+    "values": {
+      "aspect": -0.04230544354766608,
+      "hall": 1.5817479244371255,
+      "split": 0.505729182070354,
+      "span:left:0": 0.29626054250635203,
+      "span:left:1": 0.10123713392706123,
+      "span:left:2": 0.28659524781396617,
+      "span:left:3": 0.23880718174012144,
+      "span:left:4": 0.09683785215223907,
+      "span:right:0": 0.07758285899588373,
+      "span:right:1": 0.2523113508117967,
+      "span:right:2": 0.14948896320245694,
+      "span:right:3": 0.218800225755258,
+      "span:right:4": 0.20978025000658818,
+      "entrance": 0.5762718091505424,
+      "door:left:0": 0.4983281344738013,
+      "door:left:1": 0.5679503850561256,
+      "door:left:2": 0.5157079294634362,
+      "door:left:3": 0.4943259603780461,
+      "door:left:4": 0.5266743700796117,
+      "door:right:0": 0.41755810916268576,
+      "door:right:1": 0.5545183733745943,
+      "door:right:2": 0.5052189378048448,
+      "door:right:3": 0.49252456372099307,
+      "door:right:4": 0.4948317232134286
+    }
+  },
+  "quality": {
+    "score": 87.35579109557236,
+    "old": 11,
+    "originalRoutes": 11,
+    "portalRoutes": 11,
+    "rooms": 11,
+    "proportionsFlagged": 0,
+    "bedroomDoorSeparation": 7.280186888518571,
+    "livingKitchenDoorDistance": 2.235031890671368,
+    "familyBathDistance": 1.7904406694930988,
+    "guestDistance": 0.9116559336451485,
+    "circulationFraction": 0.12703229395885027,
+    "occupied": 6,
+    "glazed": 6,
+    "sufficientGlazing": 0,
+    "averageGlazingRatio": 0.09013361454835661,
+    "wideRoutes": 11
+  },
+  "proceduralHash": "c398145b472047f4187925b6c69b258d84092ad464e59d25c5bf1aebccfad5c6"
+}

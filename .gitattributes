@@ -2,3 +2,4 @@
 viewer/irge.html -text -diff
 viewer/irge-118.html -text -diff
 research/pilot5/weights.json text eol=lf
+research/pilot6/checkpoints/*.json text eol=lf
