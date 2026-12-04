@@ -30,6 +30,14 @@ function install(root) {
     ['function houseResponse(raw, offers, store){', 'function houseResponse(raw, offers, store, generation){'],
     [opts + '}={})', opts + ',generation}={})'],
     [" const profile=house.factoryProfile(houseSpec);", " if(generation)return [200,{...selection,...generation.resolve(houseSpec)}];\n const profile=house.factoryProfile(houseSpec);"],
+    [learned ? 'raw=>matchResponse(raw,archive,offers,offer.resolve,learned)' : 'raw=>matchResponse(raw,archive,offers)',
+      `raw=>{
+    const result=matchResponse(raw,archive,offers${learned ? ',offer.resolve,learned' : ''});
+    if(result[0]===200&&generation&&process.env.IRGE_AUTO_GENERATE_OFFERS==='1'){
+     return [200,{...result[1],houseJobs:generation.prepareOffer(result[1],houseAssets)}];
+    }
+    return result;
+   }`],
     ['raw=>houseResponse(raw,offers,houseAssets)', 'raw=>houseResponse(raw,offers,houseAssets,generation)']
   ]);
 
@@ -40,6 +48,10 @@ function install(root) {
     ["const database = path.join(data, 'offers.sqlite');", `const database = path.join(data, 'offers.sqlite');
 const { createGeneration } = require('./release/backend/generation.cjs');
 const factoryDirectory = process.env.IRGE_FACTORY_DIR;
+if (process.env.IRGE_AUTO_GENERATE_OFFERS === '1' &&
+    (!['127.0.0.1', '::1', 'localhost'].includes(host) || process.env.RAILWAY_ENVIRONMENT_ID)) {
+  throw Error('Automatic whole-offer generation currently requires a local loopback server');
+}
 const generation = createGeneration(factoryDirectory && path.resolve(factoryDirectory));`],
     [learnedWrapper ? 'houseAssetsDir: preferred, learned }' : 'houseAssetsDir: preferred }',
       learnedWrapper ? 'houseAssetsDir: preferred, learned, generation }' : 'houseAssetsDir: preferred, generation }'],

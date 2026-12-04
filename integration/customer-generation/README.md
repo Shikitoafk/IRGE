@@ -11,6 +11,7 @@ node integration/customer-generation/package.cjs <extracted-graphics-zip> <new-p
 Set-Location <new-payload-directory>
 $env:IRGE_DATA_DIR='C:/path/to/offers'
 $env:IRGE_FACTORY_DIR='C:/path/to/customer-factory'
+$env:IRGE_AUTO_GENERATE_OFFERS='1'
 node server.cjs
 # In a second terminal, from the same payload
 $env:IRGE_FACTORY_DIR='C:/path/to/customer-factory'
@@ -21,6 +22,16 @@ node generation-worker.cjs
 ```
 
 Open `http://127.0.0.1:18789`. The optional `IRGE_FACTORY_THREADS`, `IRGE_FACTORY_SAMPLES` and `IRGE_FACTORY_TIMEOUT_MS` default to four threads, 256 bake samples and 15 minutes. The worker always requests full materials, embedded WebP, furniture and a 2048 px PNG lightmap. Limits and release suitability depend on the measured hardware. Run the packaged `smoke.cjs` with the worker off to check the three existing house profiles and the offline response.
+
+`IRGE_AUTO_GENERATE_OFFERS=1` prepares each compatible row in a normal questionnaire offer. It is restricted to loopback. The match response adds `houseJobs`, an array in offer order containing `planId`, `geometryHash`, `status` and, where applicable, `job`, `reason` or `assetProfile`. Prepared rows report `asset`. Missing rows queue only with a live worker. This prepares up to five independently bound plans while keeping the catalogue-first offer itself unchanged. An empty offer returns an empty `houseJobs` array. Open a ready row using the usual resolve call. With this setting unset, resolution queues only the selected row.
+
+Run the five-house check against the combined Frontend package with fresh offer and Factory directories and a live local worker.
+
+```powershell
+node integration/customer-generation/verify-five.cjs http://127.0.0.1:18789 <playwright-core-dir> <chrome.exe> <evidence.json>
+```
+
+It submits a synthetic 60 m² questionnaire once, checks that five distinct jobs start from that offer, then verifies all five bundles and opens them through the browser. It records actual worker stages, exact plans, 15 asset checksums, conditional cache hits, walking, flight and reopening. A complete five-house run takes several sequential Blender renders.
 
 For the existing loopback learned overlay, build it in its own folder with its own data and apply `require('./integration/customer-generation/package.cjs').install('/path/to/disposable-overlay-package')` from this checkout. This exercises procedural and learned selected rows through the same resolver and renderer. The learner remains local and opt-in. The worker never trains a model.
 
