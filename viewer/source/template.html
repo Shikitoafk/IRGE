@@ -1,5 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IRGE · Живой 3D</title>
 <style>
+@font-face{font-family:Inter;src:url("../assets/ui/inter.woff") format("woff");font-style:normal;font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;font:15px/1.4 system-ui,sans-serif;color:#fff6e6;background:#202822;--ink:#fff6e6;--sub:#c7cabc;--accent:#e7c089;--line:#47544b}
 *{box-sizing:border-box}body{margin:0;min-width:280px}button,a{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #d8ad6f;outline-offset:3px}
 .bar{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:9px clamp(12px,3vw,36px);border-bottom:1px solid #38463d}
@@ -26,33 +27,60 @@ footer{font-size:12px;color:var(--sub);padding:12px clamp(12px,3vw,36px)}
 [hidden]{display:none!important}
 @media(max-width:740px){main{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side h2,.side p,.side hr{grid-column:1/-1}#lock{display:none}#stage{height:clamp(315px,63dvh,595px)}}
 @media(pointer:coarse),(max-width:740px){body:is([data-mode=walk],[data-mode=fly]) #walkpad{display:grid}body[data-mode=fly] #flightHeight{display:flex}}
+.embedded{
+ color-scheme:light;
+ font:14px/1.4 Inter,system-ui,sans-serif;
+ --ink:#202433;--sub:#555e73;--line:#dde2ef;
+ --viewer-surface:#f5f6fa;--viewer-panel:rgba(251,252,255,.90);
+ --viewer-accent:#4859da;--viewer-hover:#3948bf;--viewer-selected:#edf0ff;
+ --viewer-radius:12px;--viewer-control:44px;
+ --viewer-shadow:0 12px 36px #20274a21;
+ color:var(--ink);background:var(--viewer-surface)
+}
 .embedded body{min-width:0;overflow:hidden}
 .embedded :is(.bar,footer,.badge small){display:none}
-.embedded main{display:block;position:relative}
-.embedded #stage{height:100dvh}
-.embedded .badge{display:none;inset:12px auto auto 12px;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#222520ee;border:1px solid #f3ead63a;border-radius:9px}
+.embedded main{display:block;position:relative;background:var(--viewer-surface)}
+.embedded #stage{height:100dvh;background:var(--viewer-surface)}
+.embedded :is(button,summary):focus-visible{outline:2px solid var(--viewer-accent);outline-offset:2px}
+.embedded #screen:focus-visible{outline:2px solid var(--viewer-accent);outline-offset:-3px}
+.embedded :is(.badge,#rooms-picker,#reset,#loading,#walkpad button,#flightHeight button){
+ background:var(--viewer-panel);color:var(--ink);border:1px solid var(--line);
+ border-radius:var(--panel-radius,var(--viewer-radius));box-shadow:var(--viewer-shadow)
+}
+.embedded :is(#rooms-picker,#loading){--panel-radius:18px;backdrop-filter:blur(16px)}
+.embedded .badge{display:none;inset:12px auto auto 12px;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .embedded body:is([data-mode=walk],[data-mode=fly]) .badge{display:block}
-.embedded .badge #place{font-size:13px;font-weight:650}
+.embedded .badge #place{font-size:13px;font-weight:600}
 .embedded .side{position:absolute;inset:0;display:block;background:none;padding:0;pointer-events:none}
 .embedded .side>:not(#reset):not(#rooms-picker):not(#go){display:none}
-.embedded :is(#go,#rooms-picker,#reset){position:absolute;right:12px;pointer-events:auto;border-radius:9px}
-.embedded #go{bottom:12px;background:#ecd3ac;color:#26241d}
-.embedded #reset{bottom:12px;padding-inline:12px;min-height:44px}
-.embedded #go:not([hidden])+#reset{bottom:62px}
-.embedded #rooms-picker{top:12px;max-width:calc(100vw - 24px)}
-.embedded #rooms-picker summary{min-height:44px;align-content:center;padding:0 12px;font-size:13px}
+.embedded :is(#go,#rooms-picker,#reset){position:absolute;right:12px;pointer-events:auto}
+.embedded :is(#go,#reset){bottom:76px;min-height:var(--viewer-control);padding-inline:14px;font-size:13px;font-weight:600}
+.embedded #go{background:var(--viewer-accent);color:#fff;border:1px solid var(--viewer-accent);border-radius:var(--viewer-radius);box-shadow:var(--viewer-shadow)}
+.embedded #go:hover{background:var(--viewer-hover);border-color:var(--viewer-hover)}
+.embedded #go:not([hidden])+#reset{bottom:126px}
+.embedded #rooms-picker{left:12px;right:auto;top:58px;max-width:calc(100vw - 24px)}
+.embedded #rooms-picker summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:var(--viewer-control);padding:0 13px;font-size:13px;font-weight:600;border-radius:inherit;list-style:none}
+.embedded #rooms-picker summary::-webkit-details-marker{display:none}
+.embedded #rooms-picker summary::after{content:"";width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border:solid var(--sub);border-width:0 1.5px 1.5px 0}
+.embedded #rooms-picker[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .embedded #rooms-picker[open]{width:min(216px,calc(100vw - 24px))}
-.embedded #map{display:grid;gap:2px;max-height:min(72dvh,342px);overflow:auto;margin:0;padding:2px 6px 6px;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#ae9e85 transparent}
-.embedded #map button{position:static;width:100%;min-height:44px;justify-items:start;padding:7px 10px;border:0;border-radius:6px;background:transparent;text-align:left;color:#fff6e6;font-size:13px}
-.embedded #map button:is(:hover,:focus-visible){background:#f5ebd222;outline-offset:-2px}
-.embedded #map button.current{color:#f9deb4;background:#f4d7a231;outline:0}
+.embedded #map{display:grid;gap:2px;max-height:min(72dvh,342px);overflow:auto;margin:0;padding:5px 6px 6px;border-top:1px solid var(--line);overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.embedded #map button{position:static;width:100%;min-height:var(--viewer-control);justify-items:start;padding:7px 10px;border:0;border-radius:8px;background:transparent;text-align:left;color:var(--ink);font-size:13px}
+.embedded #map button:is(:hover,:focus-visible){background:var(--viewer-surface);outline-offset:-2px}
+.embedded #map button.current{color:var(--viewer-accent);background:var(--viewer-selected);font-weight:600}
+.embedded :is(#walkpad,#flightHeight) button[data-held=true]{color:#fff;background:var(--viewer-accent);border-color:var(--viewer-accent)}
 .embedded #map button:disabled{opacity:.5}
 .embedded body:not([data-mode=walk]) #reset{display:none}
-.embedded :is(#rooms-picker,#reset){background:#222520f5;border:1px solid #f3ead65e}
+/* Leave room for the host's mode dock at the bottom of the scene. */
+.embedded :is(#walkpad,#flightHeight){transform:translateY(-64px)}
 @media(max-width:540px){
-  .embedded body:is([data-mode=walk],[data-mode=fly]) #rooms-picker[open]{top:112px}
+  .embedded #rooms-picker[open]{top:112px}
   .embedded body:is([data-mode=walk],[data-mode=fly]) #map{max-height:clamp(92px,calc(100dvh - 196px),342px)}
   .embedded body:has(#rooms-picker[open]) :is(#walkpad,#flightHeight,#reset,#go){visibility:hidden}
+}
+@media(max-width:360px){
+  .embedded #go{bottom:176px}
+  .embedded #go:not([hidden])+#reset{bottom:226px}
 }
 #flightHeight{display:none;position:absolute;left:12px;bottom:111px;gap:5px}
 #flightHeight button{width:44px;height:44px;background:#20312bf5;border:1px solid #d6dcca;color:white;border-radius:6px;touch-action:none}
