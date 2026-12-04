@@ -1,0 +1,85 @@
+{
+  "geometryHash": "d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+  "specSha256": "a0bf412aefc41cad4a5b18d93b0846f566c23ba96e735c34a968733f988d81e3",
+  "reports": [
+    {
+      "samples": 4,
+      "device": "OPTIX",
+      "atlas": 2048,
+      "textureProfile": "full",
+      "bakeMs": 9631,
+      "totalMs": 54204,
+      "lightmapMean": 0.5843859910964966,
+      "geometry": {
+        "baked.glb": "8fe9600a7add00d2c474c5d15ab807c6748f3b144f105569b9ea12577e73e5a6",
+        "roof.glb": "6e5128bd3f162c022bf4d089b7f1dc17562d94662c66485b07471f14aa366029"
+      },
+      "files": {
+        "baked.glb": "0b101af5aacb41c2cd77e46b49cd2c6072c7fd38b3b0648adaa60065dee5d97e",
+        "roof.glb": "b59f7e3784450b76ae628a43cad2b6619c3f569f5f6be3e77d92dbcbbbd06fc2",
+        "illumination.png": "d0a27cc72de1bdfc0e4c424c7cbc19e74063f1ccc1d13dfd4ba8b894c111b726"
+      },
+      "assetVersion": "7f8ed782b87d4bb14b6775a8f018dafa3548b012a59cd0f1c65b51338183ada6",
+      "previewFiles": {
+        "exterior": {
+          "file": "exterior-4.webp",
+          "sha256": "7dc4f2f231c11c72959c88df07fc87dcb277967ca132d951862edfb2cb0281d1"
+        },
+        "interior": {
+          "file": "interior-4.webp",
+          "sha256": "02cb0da3f85fa1150c9e2948d034ef6aabd7cc2a933a15c4d6f73765dc7f7fe3"
+        }
+      }
+    },
+    {
+      "samples": 256,
+      "directory": "256-recovered",
+      "device": "OPTIX",
+      "atlas": 2048,
+      "textureProfile": "full",
+      "bakeMs": 63295,
+      "exportRecovery": "Preserved the GPU-baked atlas; used identical control GLB geometry and updated only lightmap scale metadata.",
+      "lightmapScale": 3.7107087888106647,
+      "geometry": {
+        "baked.glb": "8fe9600a7add00d2c474c5d15ab807c6748f3b144f105569b9ea12577e73e5a6",
+        "roof.glb": "6e5128bd3f162c022bf4d089b7f1dc17562d94662c66485b07471f14aa366029"
+      },
+      "files": {
+        "baked.glb": "3d1f2ed47e91c3ebf1b12277a86fc6ee82b89a033d40da78e710538c18effed4",
+        "roof.glb": "2518491a7d1fbbe607d5d58e4a1ad68b87bf8ca3678ace9b5ddb4f82e47202e4",
+        "illumination.png": "eebc46cabe3f2a6967e24d6b97145d8b80daa11e6e1e2fc29a9ac2118198e94a"
+      },
+      "assetVersion": "a998db16bac5500c006ea9f59715c88790e1097fe6b6b457eb8f904b07efa80f",
+      "previewFiles": {
+        "exterior": {
+          "file": "exterior-256.webp",
+          "sha256": "d9b30cad9f41457b798095aeba5569b4457065a695642d7bcfec7e94dde88ad4"
+        },
+        "interior": {
+          "file": "interior-256.webp",
+          "sha256": "f68a5b1a8c8b2cbaeb80644d5a69ec85e567220861e7b306d5899427c110feae"
+        }
+      }
+    }
+  ],
+  "cameras": {
+    "interior": {
+      "camera": [
+        3.4000000000000012,
+        1.6,
+        -1.42
+      ],
+      "room": 1,
+      "mode": "walk"
+    },
+    "exterior": {
+      "camera": [
+        8.688916977580625,
+        4.5904000000000025,
+        5.024331583860494
+      ],
+      "room": -1,
+      "mode": "aerial"
+    }
+  }
+}
