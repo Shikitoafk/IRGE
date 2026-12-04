@@ -4,10 +4,10 @@
 
 ## Запуск одной командой
 
-Распакуйте архив полностью. Подготовьте Node.js 22.22.3 или 24, Blender 4.3.2, установленный Google Chrome с WebGL2 и папку `textures/cc0-sources` из утверждённого пакета Graphics Lab. В папке текстур должен быть файл `garden.exr`. Запустите из распакованного каталога, подставив абсолютные пути:
+Распакуйте архив полностью. Подготовьте Node.js 22.22.3 или 24, Blender 4.3.2 и установленный Google Chrome с WebGL2. Проверенные 185 ресурсов Graphics Lab и лицензии уже находятся в архиве. Запустите из распакованного каталога, подставив абсолютные пути:
 
 ```powershell
-node start-local.cjs 'C:/IRGE/Blender/blender.exe' 'C:/IRGE/textures/cc0-sources' 'C:/IRGE/competition-data'
+node start-local.cjs 'C:/IRGE/Blender/blender.exe' 'C:/IRGE/competition-data'
 ```
 
 Откройте `http://127.0.0.1:18789`. Команда запускает API, локальный Blender и процесс захвата кадров. Для повтора используйте тот же каталог данных. Он содержит предложения, модели и изображения. Для новой генерации используйте новый каталог. Дождитесь строки `worker online` перед отправкой первой анкеты. Ctrl+C останавливает процессы. Порт можно задать переменной `PORT`.
@@ -20,11 +20,11 @@ node start-local.cjs 'C:/IRGE/Blender/blender.exe' 'C:/IRGE/textures/cc0-sources
 
 ## Сборка из исходников
 
-Используйте распакованный Graphics RC `2249a38`, распакованный Graphics Offline, каталог проверенных пар `previews/` из Premium Gallery и PBR-экспортёр `5f136af`. Сборка использует текущий checkout для Frontend и для объединённого Backend. `npm ci` ставит зафиксированные зависимости захвата и компиляции. Пакет содержит готовый `viewer/site-montage.js`, а также исходник сборки и зависимости, установленные для платформы упаковки.
+Используйте распакованный Graphics RC `2249a38`, распакованный Graphics Offline, каталог проверенных пар `previews/` из Premium Gallery, PBR-экспортёр `5f136af` и пакет Graphics Lab `0ee3320` с оригинальным `SHA256SUMS`. Сборка использует текущий checkout для Frontend и для объединённого Backend. `npm ci` ставит зафиксированные зависимости захвата и компиляции. Пакет содержит готовый `viewer/site-montage.js`, а также исходник сборки и зависимости, установленные для платформы упаковки.
 
 ```powershell
 npm ci --prefix viewer/source
-node integration/package-customer-rc.cjs <graphics-rc> . <new-release> <pbr-exporter> <prepared-previews> <graphics-offline>
+node integration/package-customer-rc.cjs <graphics-rc> . <new-release> <pbr-exporter> <prepared-previews> <graphics-offline> <graphics-lab-package>
 ```
 
 Если требуется пересборка фотомонтажа внутри распакованной Windows-сборки:

@@ -4,9 +4,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {spawn}=require('node:child_process');
 
-const [blender,assets,data]=process.argv.slice(2);
+const [blender,second,third]=process.argv.slice(2);
+const data=third??second;
+const assets=third?second:path.join(__dirname,'textures','cc0-sources');
 if(!blender||!assets||!data) {
-  console.error('Usage: node start-local.cjs <Blender executable> <CC0 assets directory> <local data directory>');
+  console.error('Usage: node start-local.cjs <Blender executable> [CC0 assets directory] <local data directory>');
   process.exitCode=1;
 } else {
   const location=path.resolve(data);

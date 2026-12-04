@@ -4,10 +4,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
 
-const [graphicsArg,backendArg,outputArg,exporterArg,previewsArg,offlineArg]=process.argv.slice(2);
+const [graphicsArg,backendArg,outputArg,exporterArg,previewsArg,offlineArg,artArg]=process.argv.slice(2);
 assert(graphicsArg&&backendArg&&outputArg&&exporterArg,
-  'Usage: node integration/package-customer-rc.cjs <extracted Graphics RC> <customer Backend checkout> <new output directory> <PBR exporter checkout> [prepared previews] [offline fallback]');
+  'Usage: node integration/package-customer-rc.cjs <extracted Graphics RC> <customer Backend checkout> <new output directory> <PBR exporter checkout> [prepared previews] [offline fallback] [Graphics Lab CC0 package]');
 const source=path.resolve(graphicsArg),output=path.resolve(outputArg);
 const baseline=JSON.parse(fs.readFileSync(path.join(source,'RELEASE.json'),'utf8'));
 const graphics='2249a380b828dc6e5401482748d8ad4c8bb73e4d';
@@ -60,6 +61,24 @@ if(offlineArg){
   assert(fs.statSync(path.join(offlineArg,'index.html')).isFile(),'Use the extracted competition fallback');
   fs.cpSync(path.resolve(offlineArg),path.join(output,'offline'),{recursive:true});
 }
+if(artArg){
+  const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const sums=fs.readFileSync(path.join(artArg,'SHA256SUMS'));
+  assert.equal(digest(sums),'cf8835b06a3d52bc07294a3fd05c90f34bf5ebf86836cc98c14a07fff7c1373e','Unexpected Graphics Lab manifest');
+  const list=sums.toString('utf8').split(/\r?\n/).flatMap(line=>{
+    const match=/^([a-f0-9]{64})  (textures\/(?:cc0-sources\/.+|LICENSES\.json))$/.exec(line);
+    return match?[match.slice(1)]:[];
+  });
+  assert.equal(list.length,186,'Expected 185 CC0 sources and their licenses');
+  for(const [expected,file] of list){
+    const bytes=fs.readFileSync(path.join(artArg,file));
+    assert.equal(digest(bytes),expected,'Graphics Lab file changed: '+file);
+    const target=path.join(output,file);
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    fs.writeFileSync(target,bytes);
+  }
+  fs.writeFileSync(path.join(output,'textures','SHA256SUMS'),list.map(([hash,file])=>`${hash}  ${file}`).join('\n')+'\n');
+}
 for(const name of ['app.js','assistant.js','onboarding.js','onboarding.css','budget.js','budget-ui.js','offer-gallery.js','site-photo.js']) {
   fs.copyFileSync(path.join(frontend,name),path.join(site,name));
 }
@@ -83,6 +102,6 @@ const sourceRevision=execFileSync('git',['-c','safe.directory='+frontend.replace
   {encoding:'utf8'}).trim();
 const metadata={...baseline,source:sourceRevision,graphicsBaseline:graphics,customerGeneration:'customer-pbr-v1',exporter:exporterRevision,
   galleryBaseline:'d0913a1cb965bf8fba1948472dbe00c857fc5efc',photomontage:'3c534944617f69a27441f772cce44bb4c188d72d',previewBackend,
-  offlineFallback:Boolean(offlineArg)};
+  offlineFallback:Boolean(offlineArg),graphicsSources:Boolean(artArg)};
 fs.writeFileSync(path.join(output,'RELEASE.json'),JSON.stringify(metadata,null,2)+'\n');
 console.log(output);
