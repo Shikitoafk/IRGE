@@ -3,16 +3,23 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const {execFileSync}=require('node:child_process');
 
-const [graphicsArg,backendArg,outputArg,frontendArg]=process.argv.slice(2);
-assert(graphicsArg&&backendArg&&outputArg,
-  'Usage: node integration/package-customer-rc.cjs <extracted Graphics RC> <customer Backend checkout> <new output directory> [Frontend checkout]');
+const [graphicsArg,backendArg,outputArg,exporterArg]=process.argv.slice(2);
+assert(graphicsArg&&backendArg&&outputArg&&exporterArg,
+  'Usage: node integration/package-customer-rc.cjs <extracted Graphics RC> <customer Backend checkout> <new output directory> <PBR exporter checkout>');
 const source=path.resolve(graphicsArg),output=path.resolve(outputArg);
 const baseline=JSON.parse(fs.readFileSync(path.join(source,'RELEASE.json'),'utf8'));
 const graphics='2249a380b828dc6e5401482748d8ad4c8bb73e4d';
 assert.equal(baseline.source,graphics);
 assert.equal(baseline.backend,'87304ccfe31e599b21ed7fe450e45cae627de535');
 assert(!fs.existsSync(output),'Use a new dedicated output directory');
+const exporter=path.resolve(exporterArg);
+const exporterRevision='4c9b1aae7621f2658ac009fc8fff5d9b8754c24c';
+const exporterFiles=['export_pbr.py','furnish.py','library.py'];
+const exporterGit=(...args)=>execFileSync('git',['-c','safe.directory='+exporter.replaceAll('\\','/'),'-C',exporter,...args],{encoding:'utf8'}).trim();
+assert.equal(exporterGit('rev-parse','HEAD'),exporterRevision);
+exporterGit('diff','--exit-code',exporterRevision,'--',...exporterFiles);
 
 const packager=path.resolve(backendArg,'integration/customer-generation/package.cjs');
 const {install}=require(packager);
@@ -20,9 +27,12 @@ fs.mkdirSync(output,{recursive:true});
 for(const entry of ['release','server.cjs','smoke.cjs','Dockerfile','railway.toml','.dockerignore']){
   fs.cpSync(path.join(source,entry),path.join(output,entry),{recursive:true});
 }
+fs.mkdirSync(path.join(output,'exporter'));
+for(const file of exporterFiles) fs.copyFileSync(path.join(exporter,file),path.join(output,'exporter',file));
+fs.copyFileSync(path.join(__dirname,'start-local.cjs'),path.join(output,'start-local.cjs'));
 
 const site=path.join(output,'release/site');
-const frontend=frontendArg?path.resolve(frontendArg):path.resolve(__dirname,'..');
+const frontend=path.resolve(__dirname,'..');
 for(const name of ['app.js','onboarding.css']) {
   fs.copyFileSync(path.join(frontend,name),path.join(site,name));
 }
@@ -40,6 +50,8 @@ assert(smokeSource.includes(oldNotice),'Unexpected Graphics RC smoke source');
 fs.writeFileSync(smoke,smokeSource.replace(oldNotice,"  assert.match(index, /Попробовать демо/);"));
 const readme=path.join(__dirname,'CUSTOMER_GENERATION.md');
 if(fs.existsSync(readme)) fs.copyFileSync(readme,path.join(output,'README.md'));
-const metadata={...baseline,graphicsBaseline:graphics,customerGeneration:'customer-pbr-v1'};
+const sourceRevision=execFileSync('git',['-c','safe.directory='+frontend.replaceAll('\\','/'),'-C',frontend,'rev-parse','HEAD'],
+  {encoding:'utf8'}).trim();
+const metadata={...baseline,source:sourceRevision,graphicsBaseline:graphics,customerGeneration:'customer-pbr-v1',exporter:exporterRevision};
 fs.writeFileSync(path.join(output,'RELEASE.json'),JSON.stringify(metadata,null,2)+'\n');
 console.log(output);

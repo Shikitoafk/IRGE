@@ -4,13 +4,19 @@ The app starts from Graphics RC 2249a38. The API derives the exact HouseSpec fro
 
 ## Build and run
 
-Obtain the extracted Graphics RC 2249a38 archive, SHA-256 75339745536fb9b5e89c4a9d546a4198e392737a473beacac656eb989d0837f4. Keep the existing release archive and its deployment as rollback. Obtain the Blender 4.3.2 executable, the PBR exporter from codex/irge-customer-pbr and the licensed textures/cc0-sources directory from the verified Graphics Lab 0ee3320 asset package. The PBR renderer consumes the canonical HouseSpec read-only, builds the exact shell and roof, and adds the furnishings, lighting and exterior around it.
+The prepared customer-generation ZIP includes the pinned PBR exporter and the three prepared house bundles. It needs the installed Blender 4.3.2 executable and the textures/cc0-sources directory from the verified Graphics Lab 0ee3320 package. The PBR renderer consumes the canonical HouseSpec read-only, builds the exact shell and roof, and adds the furnishings, lighting and exterior around it.
 
-From the integrated checkout:
+To rebuild the package, extract the Graphics RC 2249a38 archive (SHA-256 75339745536fb9b5e89c4a9d546a4198e392737a473beacac656eb989d0837f4) and check out codex/irge-customer-pbr at 4c9b1aa. Keep the existing release archive and its deployment as rollback.
 
-    node integration/package-customer-rc.cjs <extracted-graphics-rc> . dist/Customer-Generation-P0
+    node integration/package-customer-rc.cjs <extracted-graphics-rc> . dist/Customer-Generation-P0 <pbr-exporter-checkout>
 
-Use Node 22.22.3 or Node 24. Set IRGE_FACTORY_DIR to one shared dedicated local directory for both processes. It owns the Factory SQLite queue and render cache. Keep it separate from both legacy Factory data and IRGE_DATA_DIR, where the offer SQLite file lives.
+From the extracted customer-generation package, use Node 22.22.3 or Node 24:
+
+    node start-local.cjs "<Blender executable>" "<textures/cc0-sources>" "<dedicated local data directory>"
+
+Open http://127.0.0.1:18789. The local launcher starts the UI/API and Blender worker together. One normal questionnaire schedules every valid distinct alternative in the offer, up to five. Each card shows its real job status. The selected plan alone starts downloading files when the user opens 3D. Stop with Ctrl+C. Reuse the same data directory to retain offers, job status and completed PBR bundles.
+
+For separate process control, set IRGE_FACTORY_DIR to one shared dedicated local directory for both processes. It owns the Factory SQLite queue and render cache. Keep it separate from both legacy Factory data and IRGE_DATA_DIR, where the offer SQLite file lives. Set IRGE_AUTO_GENERATE_OFFERS=1 on the loopback API to prepare the whole offer.
 
 | Process | Environment | Command from the packaged directory |
 | --- | --- | --- |
@@ -40,4 +46,4 @@ The browser harness verifies exact plan binding, duplicate-job identity, real pr
 
 ## Hosted acceptance
 
-This release is local until a host is approved. Use a single worker and shared persistent storage with supported SQLite locking for the API and worker. Stage with a fresh controlled queue, then verify the 60 m² intake, a second layout, restart/reopen, queue health, free storage and same-origin asset checks before using an existing staging database. Customer assets are tens of megabytes per plan. Set storage and intake limits based on measured render size and time. Keep the approved Graphics RC 2249a38 deployed until a worker host and its resource budget are accepted. The existing Railway plan and production are outside this handoff.
+This release is local. Backend measured about 1.9 GiB peak local Blender memory. Railway Trial provides up to 1 GB RAM, shared CPU and 0.5 GB of volume storage, so the current full-quality workload exceeds its RAM limit. The existing staging remains on 2249a38. Any later approved hosted worker needs measured headroom, intake and storage limits, and durable storage with supported SQLite locking for both API and worker processes. [Railway plan limits](https://docs.railway.com/pricing/plans)
