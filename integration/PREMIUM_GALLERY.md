@@ -4,7 +4,7 @@ The accepted customer release `78a9395` is the rollback point. The gallery uses 
 
 ## Local integration
 
-Use Node 22.22.3 or 24, Chrome with WebGL, Blender 4.3.2 and the approved CC0 assets. Assemble a new local payload with `integration/package-customer-rc.cjs` using the extracted Graphics RC `2249a38`, the Backend worktree that implements `irge.house-preview/1`, and the exporter at `5f136af`. Keep the accepted runtime and its data separate during QA.
+Use Node 22.22.3 or 24, Chrome with WebGL, Blender 4.3.2 and the approved CC0 assets. Assemble a new local payload with `integration/package-customer-rc.cjs` using the extracted Graphics RC `2249a38`, [Backend `4f35c33`](https://github.com/Shikitoafk/IRGE/commit/4f35c33) or its successor on `codex/irge-gallery-preview-backend`, and the exporter at `5f136af`. Keep the accepted runtime and its data separate during QA.
 
 ```powershell
 npm ci --prefix viewer/source
@@ -42,4 +42,4 @@ $env:IRGE_GALLERY_WIDTH='390'
 node integration/verify-premium-gallery.cjs http://127.0.0.1:18789 dist/gallery-mobile dist/gallery-desktop/gallery.json
 ```
 
-Use an empty Factory and offers store for the fresh browser run. The replay parameter keeps the same offer without generating duplicates. Use `IRGE_GALLERY_BROWSER=webkit` with an installed Playwright WebKit and its matching package to validate the mobile layout. The optional `IRGE_GALLERY_BAD_PREVIEW=1` replay corrupts a returned image in the test browser and asserts that the card keeps its exact plan. The capture process writes `capture-timings.json` with bundle checking, renderer load, both shots, WebP sizes and total wall time.
+Use an empty Factory and offers store for the fresh browser run. The replay parameter keeps the same offer without generating duplicates. Use `IRGE_GALLERY_BROWSER=webkit` with an installed Playwright WebKit and its matching package to validate the mobile layout. On replay, `IRGE_GALLERY_BAD_PREVIEW=1` alters the image bytes and `IRGE_GALLERY_BAD_PREVIEW=version` changes the advertised version. Both checks require the exact floor plan to remain visible. The capture process writes `capture-timings.json` with bundle checking, renderer load, both shots, WebP sizes and total wall time.

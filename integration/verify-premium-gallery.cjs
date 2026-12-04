@@ -10,7 +10,8 @@ const width=Number(process.env.IRGE_GALLERY_WIDTH||1440),mobile=width<600;
 const safari=process.env.IRGE_GALLERY_BROWSER==='webkit';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const short={timeout:60000},long={timeout:15*60*1000};
-const expectBad=process.env.IRGE_GALLERY_BAD_PREVIEW==='1';
+const invalidPreview=process.env.IRGE_GALLERY_BAD_PREVIEW;
+const expectBad=invalidPreview==='1'||invalidPreview==='version';
 
 async function main(){
  assert(origin&&out&&new URL(origin).hostname==='127.0.0.1','Use a loopback server URL and an evidence directory');
@@ -36,12 +37,16 @@ async function main(){
   if(!new URL(response.url()).pathname.startsWith('/api/house-jobs/'))return;
   response.json().then(({job})=>{if(job)transitions.push({id:job.id,hash:job.geometryHash,stage:job.stage,preview:job.preview?.status});}).catch(()=>{});
  });
- if(replay)await page.route(origin+'/api/plans/match',request=>{
+ if(replay)await page.route(origin+'/api/plans/match',async request=>{
   const body=request.request().postDataJSON();
-  return request.continue({postData:JSON.stringify({...body,requestId:replay.requestId})});
+  const postData=JSON.stringify({...body,requestId:replay.requestId});
+  if(invalidPreview!=='version')return request.continue({postData});
+  const response=await request.fetch({postData}),result=await response.json();
+  result.houseJobs[0].assetVersion='a'.repeat(64);
+  return request.fulfill({response,json:result});
  });
  const targetHash=replay?.houses?.[0]?.geometryHash??replay?.expected?.[0];
- if(expectBad){
+ if(invalidPreview==='1'){
   assert(targetHash,'The corruption check requires a recorded offer');
   await page.route('**/api/house-previews/**',async request=>{
   if(!targetHash||!request.request().url().includes(targetHash))return request.continue();
@@ -79,9 +84,10 @@ async function main(){
    await page.locator('[data-offer-index="0"] .offer-media-caption').filter({hasText:'кадр недоступен'}).waitFor(short);
    assert(await page.locator('[data-offer-index="0"] .offer-plan').isVisible());
    assert.deepEqual(assets,[]);
-   await capture('02-invalid-digest-fallback');
-   assert.deepEqual(errors,[]);data.corruptImageRejected=true;await write();
-   console.log(`PASS ${width}px: corrupted bytes rejected; the exact plan stays visible and no scene is downloaded`);
+   if(invalidPreview==='version')assert(images.every(url=>!url.includes(targetHash)));
+   await capture('02-invalid-preview-fallback');
+   assert.deepEqual(errors,[]);data.invalidPreviewRejected=invalidPreview==='1'?'byte digest':'asset version';await write();
+   console.log(`PASS ${width}px: invalid ${data.invalidPreviewRejected} rejected; the exact plan stays visible and no scene is downloaded`);
    return;
   }
   await capture('02-exteriors');
