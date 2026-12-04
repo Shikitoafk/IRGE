@@ -358,11 +358,17 @@ function setupResultViews(){
   lighting:'Подготавливаем освещение',
   final:'Ваш дом почти готов'
  };
- const technicalStates=new Set(['technical','pending','unsupported','missing','error','failed']);
+ const generationStages={
+  starting:'Подготавливаем сцену',modeling:'Собираем архитектурную модель',furnishing:'Расставляем мебель',
+  baking:'Рассчитываем освещение',exporting:'Экспортируем файлы модели',verifying:'Проверяем готовую модель'
+ };
+ const generationStates=new Set(['queued','running']);
+ const technicalStates=new Set(['technical','pending','unsupported','unavailable','missing','error','failed','generation-failed','generation-error']);
  const coarse=window.matchMedia('(pointer: coarse)').matches;
  const walkHelp=coarse?'Потяните для обзора. Удерживайте стрелки для движения.':'Перетаскивание: обзор. WASD или стрелки: движение.';
  const flyHelp=coarse?'Стрелки: движение. + и −: высота.':'WASD: движение. Пробел и C: высота. Колесо: скорость.';
  let plan,offerKey,planId,binding,frame,viewer,viewerHost,lookup,load,timeout,view='exterior',state='technical',sentMode;
+ let job,pollTimer,hasReference=false;
  let epoch=0,previousFocus,referenceMode=false,progress={phase:'prepare'},waitHint,technicalAccepted=false;
  const exploring=()=>shell.matches(':modal');
  function showLoading(visible){
@@ -372,17 +378,30 @@ function setupResultViews(){
   }else if(!visible)clearTimeout(waitHint);
   loadingScreen.hidden=!visible;
   if(!visible)return;
-  const text=loadingPhases[progress.phase]??loadingPhases.prepare;
+  const generating=generationStates.has(state);
+  const text=generating?generationMessage():loadingPhases[progress.phase]??loadingPhases.prepare;
   if(loadingMessage.textContent!==text)loadingMessage.textContent=text;
-  loadingScreen.dataset.phase=progress.phase;
-  if(progress.phase==='model'&&Number.isFinite(progress.total)&&progress.total>0&&
+  loadingScreen.dataset.phase=generating?state:progress.phase;
+  loadingHint.textContent=generating?'Можно вернуться к плану. Подготовка модели продолжится.':'На медленном соединении это может занять чуть больше времени.';
+  progressBar.setAttribute('aria-label',generating?'Подготовка 3D-модели':'Загрузка файлов 3D-сцены');
+  if(!generating&&progress.phase==='model'&&Number.isFinite(progress.total)&&progress.total>0&&
      Number.isFinite(progress.loaded)&&progress.loaded>=0&&progress.loaded<=progress.total){
    progressBar.max=progress.total;progressBar.value=progress.loaded;
   }else progressBar.removeAttribute('value');
  }
+ function generationMessage(){
+  if(!job?.workerOnline)return 'Сервис генерации временно недоступен';
+  if(state==='queued')return 'Ваш дом в очереди на подготовку';
+  return Object.hasOwn(generationStages,job.stage)?generationStages[job.stage]:'Создаём детальную 3D-модель';
+ }
+ function stopLookup(){
+  clearTimeout(pollTimer);pollTimer=null;
+  lookup?.abort();lookup=null;
+ }
  function cancelPending(){
   if(state==='loading'){clearFrame();state='available';}
-  else if(state==='checking'&&lookup){++epoch;lookup.abort();lookup=null;state='idle';}
+  else if(state==='checking'){++epoch;stopLookup();state='idle';}
+  else if(lookup||pollTimer){++epoch;stopLookup();}
   progress={phase:'prepare'};
  }
  function enterExplorer(){
@@ -432,22 +451,23 @@ function setupResultViews(){
   }
   const inExplorer=exploring();
   const live=state==='ready'&&selectedView!=='plan'&&$('viewReal').hidden;
-  const canExplore=['available','loading','ready'].includes(state);
+  const canExplore=Boolean(offerKey)||['available','loading','ready'].includes(state);
   controls.exterior.textContent=inExplorer?'Снаружи':canExplore?'Открыть 3D':'Технический 3D';
   controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
   entry.setAttribute('aria-label',canExplore?'Открыть интерактивную 3D-модель':state==='checking'?'Открыть 3D':'Открыть техническую 3D-модель');
-  if(plan)$('exploreTitle').textContent='Дом '+fmt(plan.area)+' м²';
+  if(plan)$('exploreTitle').textContent=(matchRows[selected]?.source==='film'?'Демо-дом ':'Дом ')+fmt(plan.area)+' м²';
   planTools.hidden=selectedView!=='plan'||(!inExplorer&&!document.documentElement.dataset.workspaceTools);
   $('planZoomOut').disabled=planZoom<=1;
-  const busy=inExplorer&&selectedView!=='plan'&&['available','loading','checking','idle'].includes(state);
-  const blocked=inExplorer&&selectedView!=='plan'&&state==='failed'&&assetVariants&&!referenceMode&&!technicalAccepted;
+  const busy=inExplorer&&selectedView!=='plan'&&(['available','loading','checking','idle'].includes(state)||generationStates.has(state));
+  const blocked=inExplorer&&selectedView!=='plan'&&technicalStates.has(state)&&
+   (Boolean(offerKey)||state==='failed'&&assetVariants)&&!technicalAccepted;
   showLoading(busy);
   shell.dataset.assetState=state;
   shell.dataset.sceneLoading=String(busy);
   shell.dataset.sceneBlocked=String(blocked);
   $('exploreType').textContent=selectedView==='plan'?'Планировка':live?(referenceMode?'Базовая 3D-модель':'Интерактивная 3D-модель'):busy||blocked?'':'Техническая модель';
-  const canChooseProfile=assetVariants&&(binding?.response||((offerKey||plan&&matchRows[selected]?.source==='film')&&state==='failed'));
-  quality.hidden=!canChooseProfile||!inExplorer||selectedView==='plan'||(!live&&!busy&&state!=='failed');
+  const canChooseProfile=assetVariants&&(hasReference||referenceMode);
+  quality.hidden=!canChooseProfile||!inExplorer||selectedView==='plan'||(!live&&state!=='loading'&&state!=='failed');
   quality.textContent=referenceMode?'Детальная 3D':'Базовая 3D';
   if(busy)quality.setAttribute('aria-label',referenceMode?'Переключиться на детальную 3D':'Переключиться на лёгкую базовую 3D');
   else quality.removeAttribute('aria-label');
@@ -458,20 +478,27 @@ function setupResultViews(){
   fallback.hidden=blocked||!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
   fallback.textContent=selectedView==='fly'?'Технический полёт':'Техническая прогулка';
   const canRetry=offerKey||assetVariants&&matchRows[selected]?.source==='film';
-  retry.hidden=inExplorer&&selectedView==='plan'||!canRetry||!['pending','missing','error','failed'].includes(state);
+  retry.hidden=inExplorer&&selectedView==='plan'||!canRetry||!['pending','unavailable','missing','error','failed','generation-failed','generation-error'].includes(state)||
+   state==='generation-failed'&&job?.workerOnline&&!job.canRetry;
+  retry.textContent=state==='generation-failed'&&job?.canRetry&&job.workerOnline?'Повторить генерацию':
+   state==='failed'?'Повторить загрузку':state==='generation-error'||state==='generation-failed'?'Проверить состояние':'Проверить снова';
   const messages={
    checking:'Проверяем 3D-модель.',
    technical:'Доступна техническая модель.',
-   pending:'Нужна подготовка детальной сцены. Доступна техническая модель.',
-   unsupported:'Для этой планировки доступна техническая 3D-модель.',
-   missing:'Детальная модель для выбранного эскиза не найдена. Доступен технический вид.',
-   error:'Не удалось проверить наличие детальной сцены. Доступен технический вид.',
+   pending:'Подготовка 3D для этого варианта ещё не запущена.',
+   unsupported:'Для этой планировки детальный 3D пока недоступен.',
+   unavailable:'Генерация 3D временно недоступна. Попробуйте ещё раз позже.',
+   missing:'Файлы детальной модели этого дома недоступны.',
+   error:'Не удалось проверить наличие детальной модели.',
    available:'',
    loading:'Загружаем детальную 3D-модель.',
    ready:selectedView==='walk'?walkHelp:selectedView==='fly'?flyHelp:'',
-   failed:'Детальная сцена не открылась. Доступна техническая 3D-модель этого эскиза.'
+   failed:'Не удалось открыть детальную 3D-модель.',
+   'generation-failed':job?.workerOnline?'Не удалось создать детальную 3D-модель.':'Не удалось создать модель. Сервис генерации временно недоступен.',
+   'generation-error':'Не удалось получить состояние генерации.'
   };
-  const message=blocked?'Детальная модель не открылась. Повторите загрузку или выберите другой режим.':busy||inExplorer&&selectedView==='plan'?'':messages[state]??'';
+  const jobStatus=lookup||pollTimer?generationMessage()+'.':'Откройте 3D, чтобы проверить состояние модели.';
+  const message=busy||inExplorer&&selectedView==='plan'?'':generationStates.has(state)?jobStatus:messages[state]??'';
   if(status.textContent!==message)status.textContent=message;
   $('sceneAvailability').hidden=!message&&fallback.hidden&&retry.hidden&&technicalView.hidden;
   if(matchRows[selected]?.source==='film'&&$('planOrigin').textContent!=='Эскиз демонстрационного дома.'){
@@ -485,8 +512,6 @@ function setupResultViews(){
   $('reset').hidden=selectedView==='plan'||live||!$('viewReal').hidden;
  }
  function fail(){
-  // Keep automatic recovery for an already-open scene. An initial failure offers the lighter profile.
-  if(state==='ready'&&assetVariants&&binding?.response&&!referenceMode){check(true);return;}
   clearFrame();
   state='failed';
   show();
@@ -570,33 +595,70 @@ function setupResultViews(){
   if(result.planId!==id||result.geometryVersion!==IRGEPanoramaPlan.version||
      result.geometryHash!==hash||spec?.schema!=='irge.house-spec/1'||spec.hash!==hash||
      await IRGEPanoramaPlan.hash(spec.p)!==hash)return {state:'failed'};
+  if(['generation_queued','generation_running','generation_failed'].includes(result.status)){
+   if(preset||useReference||result.status!=='generation_'+result.job?.status)return {state:'failed'};
+   return jobResult(result.job,hash);
+  }
+  if(result.status==='generation_unavailable'){
+   if(preset)return {state:'failed'};
+   return result.job?jobResult(result.job,hash):{state:'unavailable'};
+  }
   if(result.status==='generation_required')return preset?(useReference?localDemo:{state:'failed'}):{state:'pending'};
   if(result.status==='generation_unsupported')return preset?(useReference?localDemo:{state:'failed'}):{state:'unsupported'};
-  if(result.status!=='asset'||result.asset?.schema!=='irge.house-assets/1')return {state:'failed'};
-  return {state:'available',binding:{hash,response:result}};
+  if(result.status!=='asset'||result.asset?.schema!=='irge.house-assets/1'||
+     (useReference?result.assetProfile==='pbr':result.assetProfile==='reference'))return {state:'failed'};
+  return {state:'available',binding:{hash,response:result},hasReference:result.assetProfile!=='pbr'};
  }
- async function check(useReference=false){
-  referenceMode=useReference;
-  technicalAccepted=false;
+ function jobResult(next,hash,id){
+  if(!next||!(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/).test(next.id)||
+     next.geometryHash!==hash||id&&next.id!==id||typeof next.workerOnline!=='boolean'||typeof next.canRetry!=='boolean'||
+     !['queued','running','failed','ready'].includes(next.status))return {state:'generation-error'};
+  const state=next.status==='ready'?'generated':next.status==='failed'?'generation-failed':next.status;
+  return {state,job:next};
+ }
+ async function readJob(activeJob,retryJob,signal){
+  const url='/api/house-jobs/'+activeJob.id+(retryJob?'/retry':'');
+  const response=await fetch(url,{method:retryJob?'POST':'GET',cache:'no-store',signal});
+  if(!response.ok&&!(retryJob&&response.status===409))return {state:'generation-error'};
+  return jobResult((await response.json()).job,activeJob.geometryHash,activeJob.id);
+ }
+ async function check(useReference=false,action='resolve'){
+  const activeJob=job,current=plan,key=offerKey,id=planId;
+  if(action!=='resolve'&&!activeJob)return;
   const serial=++epoch;
-  lookup?.abort();
-  clearFrame();
+  stopLookup();
   const request=new AbortController();
-  progress={phase:'prepare'};
-  lookup=request;binding=null;state='checking';
-  show();
+  lookup=request;
+  if(action!=='poll'){
+   clearFrame();
+   referenceMode=useReference;technicalAccepted=false;
+   binding=null;state='checking';progress={phase:'prepare'};
+   if(action==='resolve')job=null;
+   show();
+  }
   const lookupTimer=setTimeout(()=>request.abort(),10000);
+  let result;
   try{
-   const result=await findAsset(plan,offerKey,planId,request.signal,useReference);
-   if(serial!==epoch)return;
-   binding=result.binding;state=result.state;
+   result=action==='resolve'?await findAsset(current,key,id,request.signal,useReference):
+    await readJob(activeJob,action==='retry',request.signal);
+   if(result.state==='generated'&&serial===epoch){
+    result=await findAsset(current,key,id,request.signal,false);
+    if(result.state!=='available'||result.binding.response?.assetProfile!=='pbr')result={state:'missing'};
+   }
   }catch{
-   if(serial!==epoch)return;
-   state='error';
+   result={state:action==='resolve'?'error':'generation-error'};
   }finally{
    clearTimeout(lookupTimer);
   }
+  if(serial!==epoch)return;
   lookup=null;
+  binding=result.binding;state=result.state;
+  job=result.job??(state==='generation-error'?activeJob:null);
+  if(result.hasReference!==undefined)hasReference=result.hasReference;
+  if(generationStates.has(state)){
+   const delay=Number.isSafeInteger(job.pollAfterMs)?Math.max(750,Math.min(job.pollAfterMs,30000)):2000;
+   pollTimer=setTimeout(()=>{pollTimer=null;check(false,'poll');},delay);
+  }
   show();
   if(binding&&exploring()&&mode==='3d')start();
   else if(exploring()&&mode==='3d'&&['walk','fly'].includes(view)&&technicalStates.has(state)&&shell.dataset.sceneBlocked!=='true')technicalNavigation();
@@ -608,6 +670,7 @@ function setupResultViews(){
   if(next&&(next!==plan||key!==offerKey||id!==planId)){
    if(next!==plan)zoomPlan(1);
    plan=next;offerKey=key;planId=id;view='exterior';
+   hasReference=matchRows[selected]?.source==='film';
    setRoof(true);elevation=.67;
    if(!canvas.hidden)draw(next);
    check();
@@ -621,6 +684,7 @@ function setupResultViews(){
   selectMode('3d');
   if(['walk','fly'].includes(next)&&technicalStates.has(state)&&shell.dataset.sceneBlocked!=='true')technicalNavigation();
   else if(state==='idle')check(referenceMode);
+  else if(generationStates.has(state)&&!pollTimer&&!lookup)check(false,'poll');
   else start();
  }
  document.documentElement.dataset.resultViews='true';
@@ -639,7 +703,11 @@ function setupResultViews(){
   if(['walk','fly'].includes(view))technicalNavigation();
   else canvas.focus({preventScroll:true});
  };
- retry.onclick=()=>check();
+ retry.onclick=()=>{
+  if(state==='generation-failed'&&job?.canRetry&&job.workerOnline)check(false,'retry');
+  else if(job)check(false,'poll');
+  else check();
+ };
  quality.onclick=()=>check(!referenceMode);
  document.addEventListener('irge:plan-rendered',update);
  update();

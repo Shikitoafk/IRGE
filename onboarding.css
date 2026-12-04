@@ -1031,7 +1031,7 @@ html[data-workspace-tools] .brief-modal .answer-option[aria-pressed=true]::befor
 .project-feature figcaption div{gap:1px}
 .project-feature figcaption div span{color:#d0d9cd;font-size:12px}
 .project-feature figcaption a{
- color:#fffaf0;display:flex;align-items:center;gap:6px;text-decoration-thickness:1px;font-size:14px
+ color:#fffaf0;display:flex;align-items:center;gap:6px;min-height:44px;text-decoration-thickness:1px;font-size:14px
 }
 .project-feature figcaption a span{color:inherit}
 .project-feature figcaption a:focus-visible{outline-color:#e3e8cc;outline-offset:2px}
