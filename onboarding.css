@@ -1824,3 +1824,11 @@ html[data-workspace-tools] #costEstimate[open]>summary::after{content:'−'}
  .result-viewer[data-workspace-scene] .explorer-surface{height:clamp(340px,calc(100dvh - 290px),650px)}
  #workspaceLandPanel #siteDialog,html[data-workspace-tools] #costEstimate{padding:12px}
 }
+
+.rehearsal-note{
+ padding:10px 13px;border-inline-start:2px solid var(--project-accent);
+ background:var(--project-selected);color:var(--project-ink);
+ font:500 13px/1.45 var(--sans)
+}
+.brief-modal #rehearsalNote{margin:0 0 12px}
+.customer-offer #offerRehearsalNote{margin:0 0 12px}

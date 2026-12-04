@@ -16,7 +16,7 @@
   </figure>
  </section>
 </main>
-<dialog id="welcome" class="brief-modal" aria-labelledby="introQuestion" aria-describedby="introHint">
+<dialog id="welcome" class="brief-modal" aria-labelledby="introQuestion" aria-describedby="introHint rehearsalNote">
  <figure class="consultation-visual" aria-hidden="true"><figcaption>Демо-проект · 118 м²</figcaption></figure>
  <div class="modal-inner">
   <header class="modal-top"><span class="modal-kicker"><svg aria-hidden="true"><use href="#brandMark"/></svg> Консультация IRGE</span><button type="button" id="introClose" class="modal-close" aria-label="Закрыть опрос">×</button></header>
@@ -26,6 +26,7 @@
    <h1 tabindex="-1" id="introQuestion">Сколько этажей в вашем доме?</h1>
    <p id="introHint" class="intro-hint">Для одноэтажного дома доступны планировки и прогулка внутри.</p>
   </div>
+  <p id="rehearsalNote" class="rehearsal-note" hidden></p>
   <div class="progress-row sr"><progress id="introProgress" max="6" value="1" aria-label="Прогресс опроса"></progress><span id="introCount">1 / 6</span></div>
   <form id="wizardForm"><div id="introChoices" class="intro-choices" aria-label="Варианты ответа"></div>
    <label id="introDetailWrap" class="intro-detail" hidden><span id="introDetailLabel">Уточнить</span><input type="number" id="introDetail" step="1"></label>
@@ -66,6 +67,7 @@
   <div><h1 id="offerTitle" tabindex="-1">Подбираем дома</h1><p id="offerBrief"></p></div>
   <button id="offerEdit" type="button" class="plain">Изменить запрос</button>
  </header>
+ <p id="offerRehearsalNote" class="rehearsal-note" hidden>Конкурсная репетиция. Дома и кадры подготовлены заранее по этой анкете и открыты из сохранённого подбора.</p>
  <section id="offerPreparation" class="offer-preparation" aria-label="Готовность моделей">
   <div class="offer-prep-head">
    <svg class="offer-prep-drawing" viewBox="0 0 160 88" fill="none" aria-hidden="true"><path d="m12 57 69 23 67-25-68-21zm0 0v5l69 23 67-25v-5M27 60V31l54 18 53-19v29M81 49v31M21 31l60-23 60 22-60 23zM42 50v-8l17 6v8zm56 0 17-6v10l-17 6zm25-9 7-3v17l-7 3z"/></svg>

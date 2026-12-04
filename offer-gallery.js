@@ -120,6 +120,7 @@ window.IRGEOfferGallery=(()=>{
   $('offerBrief').textContent=`${fmt(project.area)} м² · спален ${project.bed} · санузлов ${project.bath}`;
   preparation.hidden=false;stages.hidden=false;gallery.hidden=true;retry.hidden=true;browse.hidden=true;$('offerPreviewCount').hidden=true;
   progress.hidden=false;progress.removeAttribute('value');announce('Подбираем планировки по параметрам вашего дома.');
+  $('offerRehearsalNote').hidden=true;
   page.dataset.phase='matching';title.focus({preventScroll:true});window.scrollTo(0,0);
  }
  function error(text,retryAction){
@@ -203,6 +204,8 @@ window.IRGEOfferGallery=(()=>{
  }
  function present(match,project,immediate=false){
   loading(project);offer=match;
+  const demo=window.IRGECompetitionBrief;
+  $('offerRehearsalNote').hidden=!(demo&&match.reused===true&&match.requestId===demo.requestId);
   const rows=match.rows;
   cards.replaceChildren(...rows.map((row,index)=>renderCard({...row,plan:match.plans[index]},index)));
   document.dispatchEvent(new CustomEvent('irge:offer-budget',{detail:project.rate??null}));

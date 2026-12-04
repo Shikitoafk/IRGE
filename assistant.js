@@ -1,14 +1,27 @@
 'use strict';
 (()=>{
- const e=id=>document.getElementById(id), form=e('chatForm'),input=e('chatInput'),log=e('messages'),chips=e('choices'),home=e('welcome'),studio=e('workspace'),result=e('drawing'),storage='shanyraq-brief-v1';
+ const e=id=>document.getElementById(id), form=e('chatForm'),input=e('chatInput'),log=e('messages'),chips=e('choices'),home=e('welcome'),studio=e('workspace'),result=e('drawing');
  const entry=e('frontDoor'),recovery=e('planRecovery'),empty=e('emptyPlan');
  let project={},history=[],acceptedRows=[],active=false,preview=false,cataloguePreview=false,revising=false;
  let awaitingChoice=false,acceptedMatch=null,stagedPhoto=null;
- const customerJourney=/^https?:$/.test(location.protocol)&&new URLSearchParams(location.search).get('pitch')!=='1'&&document.body.dataset.pitchStart!=='true';
- const draftKey='irge-offer-draft-v1',visitKey='irge-customer-visited-v1';
+ const params=new URLSearchParams(location.search);
+ const customerJourney=/^https?:$/.test(location.protocol)&&params.get('pitch')!=='1'&&document.body.dataset.pitchStart!=='true';
+ const competition=customerJourney?window.IRGECompetitionBrief:null;
+ const rehearsal=Boolean(competition&&params.get('competition')==='rehearsal');
+ const preparedGallery=Boolean(competition&&params.get('competition')==='1');
+ const demoSession=rehearsal||preparedGallery;
+ if(demoSession)document.documentElement.dataset.competitionSession='true';
+ const storage=demoSession?'shanyraq-brief-v1-competition':'shanyraq-brief-v1';
+ const isLegacyDemo=brief=>!demoSession&&Boolean(competition?.requestId)&&brief?.requestId===competition.requestId;
+ function rehearsalRequest(brief){
+  if(!rehearsal)return undefined;
+  const fields=['area','bed','bath','utility','width','depth'];
+  if(fields.every(key=>brief[key]===competition[key])&&Boolean(brief.allowRotation)===Boolean(competition.allowRotation))return competition.requestId;
+ }
+ const draftKey=demoSession?'irge-offer-draft-v1-competition':'irge-offer-draft-v1',visitKey='irge-customer-visited-v1';
  function stored(key){try{return localStorage.getItem(key);}catch{return null;}}
  function store(key,value){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch{}}
- const safe={read(){try{return JSON.parse(localStorage.getItem(storage)||'null')}catch{return null}},write(o){try{localStorage.setItem(storage,JSON.stringify(o))}catch{}},clear(){try{localStorage.removeItem(storage)}catch{}}};
+ const safe={read(){try{const brief=JSON.parse(localStorage.getItem(storage)||'null');return isLegacyDemo(brief)?null:brief;}catch{return null}},write(o){try{localStorage.setItem(storage,JSON.stringify(o))}catch{}},clear(){try{localStorage.removeItem(storage)}catch{}}};
  function bubble(who,txt){history.push({who,txt});const p=document.createElement('p');p.className='bubble '+who;p.textContent=txt;log.append(p);log.scrollTop=log.scrollHeight;}
  function setStudy(show){entry.hidden=true;studio.hidden=false;delete studio.dataset.filmHouse;e('filmOpen').hidden=true;active=show;
   e('backToOffer').hidden=!(show&&project.customerFlow);
@@ -29,6 +42,11 @@
  }
  function openIntake(reset=false){
   if(reset)document.dispatchEvent(new Event('shanyraq:reset'));
+  if(rehearsal){
+   const note=e('rehearsalNote');
+   note.textContent=`Конкурсная репетиция. Готовый подбор доступен для примера: ${fmt(competition.area)} м², ${competition.bed} спальни, ${competition.bath} санузел, ${competition.utility?'с котельной':'без котельной'}, габариты до ${fmt(competition.width)} × ${fmt(competition.depth)} м${competition.allowRotation?'':' без поворота'}. При совпадении ответов откроем ранее подготовленные дома.`;
+   note.hidden=false;
+  }
   const hasPlan=!studio.hidden&&(active||studio.dataset.filmHouse==='true');
   e('introSkip').textContent=hasPlan?'Вернуться к плану':customerJourney?'На главную':'Посмотреть пример';
   e('introClose').setAttribute('aria-label',hasPlan?'Закрыть опрос и вернуться к плану':'Закрыть опрос');
@@ -116,6 +134,9 @@
    const savedIndex=q.planId?rows.findIndex(row=>row.id===q.planId):-1;
    if(customerJourney&&q.customerFlow&&q.planId&&savedIndex<0&&match.plans?.length){awaitingChoice=true;studio.hidden=true;}
    if(awaitingChoice){
+    if((rehearsal||preparedGallery)&&q.requestId===competition.requestId&&match.reused!==true){
+     IRGEOfferGallery.error('Сохранённый конкурсный подбор недоступен. Можно изменить запрос или открыть обычную анкету.');return;
+    }
     if(!match.plans?.length){IRGEOfferGallery.error('Подходящих домов пока нет. Измените параметры участка или дома.');return;}
     acceptedRows=rows;acceptedMatch=match;
     IRGEOfferGallery.present(match,q);
@@ -269,7 +290,11 @@
   brief.workspaceId=fresh?requestToken():project.workspaceId;
   if(!fresh){brief.transcript=history.slice(-15);brief.customerFlow=project.customerFlow;}
   revising=false;
-  if(customerJourney&&(fresh||brief.customerFlow)){stagedPhoto=photo??(awaitingChoice?stagedPhoto:null);openBrief(brief,true,true,true);return;}
+  if(customerJourney&&(fresh||brief.customerFlow)){
+   const demoRequest=rehearsalRequest(brief);
+   if(demoRequest)brief.requestId=demoRequest;
+   stagedPhoto=photo??(awaitingChoice?stagedPhoto:null);openBrief(brief,true,true,true);return;
+  }
   if(!openBrief(brief,true))return;
   if(fresh)document.dispatchEvent?.(new Event('irge:project-created'));
   if(photo&&typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('irge:site-photo',{detail:photo}));
@@ -351,7 +376,6 @@
  });
  e('filmClose').onclick=()=>info.close();
  e('filmHouse').onclick=()=>{filmChosen=true;info.close();showFilmHouse();};
- const params=new URLSearchParams(location.search);
  if(params.get('demo')===IRGECinema.id||document.body.dataset.pitchStart==='true'){
   showFilmHouse();
   if(params.get('view')==='film')openFilm(e('filmOpen'));
@@ -362,11 +386,11 @@
   }
  }else if(customerJourney){
   document.addEventListener('DOMContentLoaded',()=>{
-   const demo=window.IRGECompetitionBrief;
-   if(params.get('competition')==='1'&&demo&&openBrief(demo,false,true,true))return;
+   if(preparedGallery&&openBrief(competition,false,true,true))return;
+   if(rehearsal){showEntry();openIntake(true);return;}
    const saved=safe.read();
    let draft;try{draft=JSON.parse(stored(draftKey)||'null');}catch{}
-   if(draft&&openBrief(draft,false,true,true))return;
+   if(draft&&!isLegacyDemo(draft)&&openBrief(draft,false,true,true))return;
    if(openBrief(saved,false,true,Boolean(saved&&!saved.planId&&!saved.catalogueId)))return;
    showEntry();
    if(!stored(visitKey)){store(visitKey,'1');openIntake(true);}
