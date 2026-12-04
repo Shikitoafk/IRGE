@@ -1,7 +1,7 @@
 """Room-relative furnishing for export_pbr.py.
 
-Every placement is derived from the HouseSpec rooms, openings, windows and fixtures, so the same rules dress
-the 96, 118 and 160 m2 houses. Imported CC0 models (Poly Haven, real-world scale) are only rotated about Z
+Every placement is derived from the HouseSpec rooms, openings, windows and fixtures. Imported CC0 models
+(Poly Haven, real-world scale) are only rotated about Z
 and translated, never stretched. A placement is skipped if it would block a door zone, a navigation spawn
 pose, a fixture or another piece, so walkable floor stays as navigation.cjs expects. Footprints of standing
 furniture go to COLLIDERS (exported as irgeCollider boxes).
@@ -23,12 +23,13 @@ MAX_TEX = 1024   # material map cap of the texture profile, set by export_pbr.py
 FACE = {'-y': 0.0, '+x': math.pi / 2, '+y': math.pi, '-x': -math.pi / 2}
 
 
-def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng):
+def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng, *, customer=False):
     p = spec['p']
     W, D, H = p['width'], p['depth'], p['height']
     rooms = p['rooms']
     windows = [g for g in spec['walls'] if g['name'] == 'window-glass']
     placed = []   # occupied plan rects (x0, y0, x1, y1)
+    furnished_rooms = []
 
     F = {
         # Fabric scans lend relief only; their printed colours (plaid boucle, dark linen) would fight the palette.
@@ -75,19 +76,22 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
     for o in p['openings']:   # door swing and passage zone, both sides
         a, b, f = o['from'] - .12, o['to'] + .12, o['fixed']
         keep.append((a, f - .95, b, f + .95) if o['axis'] == 'x' else (f - .95, a, f + .95, b))
+    view_keep = []
     for i in range(len(rooms)):
         x, y = pose(i)
-        keep.append((x - .3, y - .3, x + .3, y + .3))
+        view_keep.append((x - .3, y - .3, x + .3, y + .3))
     solid = [(f['x'], f['y'], f['x'] + f['w'], f['y'] + f['d']) for f in spec['fixtures']]
 
     def overlaps(a, b, pad=0.0):
         return a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad
 
-    def free(rect, room, tall=False):
+    def free(rect, room, tall=False, keep_view=True):
         ix0, iy0, ix1, iy1 = inner(room)
         if rect[0] < ix0 - 1e-3 or rect[1] < iy0 - 1e-3 or rect[2] > ix1 + 1e-3 or rect[3] > iy1 + 1e-3:
             return False
         if any(overlaps(rect, k) for k in keep) or any(overlaps(rect, s, .02) for s in solid + placed):
+            return False
+        if keep_view and any(overlaps(rect, k) for k in view_keep):
             return False
         for g in windows if tall else ():   # tall pieces never stand in front of glazing
             gr = (g['x'] - .1, g['y'] - .6, g['x'] + g['w'] + .1, g['y'] + g['d'] + .6) if g['w'] >= g['d'] else \
@@ -121,6 +125,8 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
             return _cache[key]
         path = os.path.join(ASSETS, asset, f'{asset}_1k.gltf')
         if not os.path.exists(path):
+            if customer:
+                raise FileNotFoundError(f'Missing customer furniture source: {asset}')
             print('[furnish] missing asset', asset, flush=True)
             _cache[key] = None
             return None
@@ -329,7 +335,39 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
             if free(rect, r):
                 sofa(sx0, sy0, length)
                 claim(rect)
-            box('Rug', ix0 + 1.0, yc - 1.35, .0, min(2.4, rw - 1.3), 2.7, .012, F['rug'], PROPS)
+                furnished_rooms.append({'index': i, 'type': t, 'piece': 'sofa'})
+            elif customer:
+                for size in (2.0, 1.65, 1.45):
+                    depth = .82
+                    edge = .12
+                    options = (
+                        (ix0 + edge, iy0 + edge, 0), (ix0 + edge, iy1 - edge - size, 0),
+                        (ix1 - edge - depth, iy1 - edge, math.pi), (ix1 - edge - depth, iy0 + size + edge, math.pi),
+                        (ix0 + size + edge, iy0 + edge, math.pi / 2), (ix1 - edge, iy0 + edge, math.pi / 2),
+                        (ix1 - size - edge, iy1 - edge, -math.pi / 2), (ix0 + edge, iy1 - edge, -math.pi / 2),
+                    )
+                    for x, y, turn in options:
+                        c, s = round(math.cos(turn)), round(math.sin(turn))
+                        corners = [(x + a*c - b*s, y + a*s + b*c) for a in (0, depth) for b in (0, size)]
+                        rect = (min(q[0] for q in corners), min(q[1] for q in corners),
+                                max(q[0] for q in corners), max(q[1] for q in corners))
+                        if not free(rect, r):
+                            continue
+                        n = len(PROPS)
+                        sofa(x, y, size, depth)
+                        pivot = Matrix.Translation((x, y, 0))
+                        transform = pivot @ Matrix.Rotation(turn, 4, 'Z') @ pivot.inverted()
+                        for o in PROPS[n:]:
+                            o.matrix_world = transform @ o.matrix_world
+                        claim(rect)
+                        furnished_rooms.append({'index': i, 'type': t, 'piece': 'sofa'})
+                        break
+                    else:
+                        continue
+                    break
+            rug_depth = min(2.7, rd - .18)
+            box('Rug', ix0 + 1.0, min(yc - rug_depth / 2, iy1 - rug_depth), .0,
+                min(2.4, rw - 1.3), rug_depth, .012, F['rug'], PROPS)
             model('modern_coffee_table_01', ix0 + 1.88, yc, room=r)
             model('modern_arm_chair_01', ix0 + rw * .62, iy0 + .9, rot=FACE['-x'] - .7, room=r)
             cab = model('modern_wooden_cabinet', ix0 + rw * .5 + .18, iy1 - .27, rot=FACE['-y'], room=r)
@@ -347,9 +385,11 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
             model('modern_ceiling_lamp_01', ix0 + 1.88, yc, H - .012, group=DECOR, tex=512, anchor='top', check=False)
 
         elif t == 'kitchen':
-            run = [f for f in spec['fixtures'] if f['name'] == 'kitchen-worktop']
+            run = [f for f in spec['fixtures'] if f['name'] == 'kitchen-worktop' and
+                   r['x'] <= f['x'] <= r['x'] + r['w'] and r['y'] <= f['y'] <= r['y'] + r['d']]
             front = iy0
             if run:
+                furnished_rooms.append({'index': i, 'type': t, 'piece': 'worktop'})
                 k = run[0]
                 front = k['y'] + k['d']
                 # Freestanding fridge column at the open end of the run, clear of the window reveal.
@@ -387,8 +427,8 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
             span = lambda s: (iy0, iy1) if s in ('-x', '+x') else (ix0, ix1)
             widths = lambda s: (1.6, 1.4) if span(s)[1] - span(s)[0] > 3.6 else (1.4,)
 
-            def spot(s, a, w):   # plan rect of the bed plus a 40 mm margin
-                m = w / 2 + .04
+            def spot(s, a, w, length):   # plan rect of the bed plus a 40 mm margin
+                m = w / 2 + (.10 if customer else .04)
                 return {'-x': (ix0, a - m, ix0 + length, a + m), '+x': (ix1 - length, a - m, ix1, a + m),
                         '-y': (a - m, iy0, a + m, iy0 + length), '+y': (a - m, iy1 - length, a + m, iy1)}[s]
 
@@ -398,9 +438,21 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
                       for fr in (.5, .42, .58, .34, .66) for s in sides for w in widths(s)]
             cands += [(s, a, w) for s in sides for w in widths(s)
                       for a in (span(s)[1] - w / 2 - .04, span(s)[0] + w / 2 + .04)]
-            choice = next((c for c in cands if free(spot(*c), r)), None)
+            choice = next((c for c in ((*item, length) for item in cands) if free(spot(*c), r)), None)
+            if not choice and customer:
+                # The viewer frames furnished rooms from the remaining clear floor. Compact bedrooms
+                # can use the geometric centre as long as the doorway and its approach remain clear.
+                for narrow in (1.2, .98, .9):
+                    candidates = []
+                    for s in sides:
+                        lo, hi = span(s)
+                        inset = narrow / 2 + .10
+                        candidates.extend((s, a, narrow, 2.04) for a in (lo + inset, hi - inset, (lo + hi) / 2))
+                    choice = next((c for c in candidates if free(spot(*c), r, keep_view=False)), None)
+                    if choice:
+                        break
             if choice:
-                side, along, width = choice
+                side, along, width, length = choice
                 rect = spot(*choice)
                 rot = {'-x': 0.0, '+y': -math.pi / 2, '+x': math.pi, '-y': math.pi / 2}[side]
                 hx, hy = head_at[side](along)
@@ -434,6 +486,7 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
                     elif got:
                         model('potted_plant_04', nx, ny, .551, group=DECOR, tex=512, check=False)
                 claim(rect)   # after the nightstands: their offsets already clear the bed
+                furnished_rooms.append({'index': i, 'type': t, 'piece': 'bed'})
                 if not glazed:
                     face = {'-x': ('+x', ix0), '+x': ('-x', ix1), '-y': ('+y', iy0), '+y': ('-y', iy1)}[side]
                     on_wall('hanging_picture_frame_02', face, along, 1.95, group=DECOR, tex=512)
@@ -456,21 +509,24 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
                             box('Wardrobe joint', xs - .002, gy, .04, .004, .002, 2.17, M['frame'], PROPS)
                         claim(rect)
                         break
-                else:   # narrow door wall: stand it along a side wall, front facing into the room
-                    ys = [iy0 + 1.1 + k * .3 for k in range(max(0, int((rd - 2.3) / .3)) + 1)]
-                    got = next(((x, y) for y in ys for x in (ix0, ix1 - .6) if free((x, y, x + .6, y + 1.2), r, tall=True)), None)
-                    if got:
-                        x, y = got
-                        soft('Wardrobe', x, y, .0, .6, 1.2, 2.25, F['oak'], .006)
-                        for j in (1, 2):
-                            box('Wardrobe joint', x + .6 if x == ix0 else x - .002, y + .4 * j - .002, .04, .002, .004, 2.17,
-                                M['frame'], PROPS)
-                        claim((x, y, x + .6, y + 1.2))
-                    else:
-                        print(f'[furnish] room {i} wardrobe: no clear wall', flush=True)
+                else:
+                    door = None
+            if not door:   # side-wall or narrow door span
+                ys = [iy0 + 1.1 + k * .3 for k in range(max(0, int((rd - 2.3) / .3)) + 1)]
+                got = next(((x, y) for y in ys for x in (ix0, ix1 - .6) if free((x, y, x + .6, y + 1.2), r, tall=True)), None)
+                if got:
+                    x, y = got
+                    soft('Wardrobe', x, y, .0, .6, 1.2, 2.25, F['oak'], .006)
+                    for j in (1, 2):
+                        box('Wardrobe joint', x + .6 if x == ix0 else x - .002, y + .4 * j - .002, .04, .002, .004, 2.17,
+                            M['frame'], PROPS)
+                    claim((x, y, x + .6, y + 1.2))
 
         elif t == 'bath':
             wall_tiles(r)
+            if any(f['name'] == 'toilet-cistern' and r['x'] <= f['x'] <= r['x'] + r['w'] and
+                   r['y'] <= f['y'] <= r['y'] + r['d'] for f in spec['fixtures']):
+                furnished_rooms.append({'index': i, 'type': t, 'piece': 'toilet'})
             for f in spec['fixtures']:
                 if f['name'] == 'bath-vanity' and r['x'] <= f['x'] <= r['x'] + r['w'] and r['y'] <= f['y'] <= r['y'] + r['d']:
                     mirror_over(f, r)
@@ -494,3 +550,4 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
         if got:
             r = got[1]
             COLLIDERS.append((r[0], r[1], r[2] - r[0], r[3] - r[1]))
+    return furnished_rooms

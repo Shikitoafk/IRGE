@@ -15,7 +15,8 @@ T0 = time.time()
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ASSETS = os.environ.get('IRGE_RENDER_ASSETS', os.path.join(HERE, 'downloads'))
-spec = json.load(open(os.environ['IRGE_SPEC'], encoding='utf-8'))
+with open(os.environ['IRGE_SPEC'], encoding='utf-8') as source:
+    spec = json.load(source)
 OUT = os.path.abspath(os.environ.get('IRGE_OUT', os.path.join(HERE, 'build', 'pbr-out')))
 os.makedirs(OUT, exist_ok=True)
 p = spec['p']
@@ -23,6 +24,7 @@ W, D, H = p['width'], p['depth'], p['height']
 ATLAS = int(os.getenv('IRGE_ATLAS', '2048'))
 SAMPLES = int(os.getenv('IRGE_BAKE_SAMPLES', '256'))
 FURNISH = os.getenv('IRGE_FURNISH', '1') == '1'
+CUSTOMER = os.getenv('IRGE_CUSTOMER_RENDER', '0') == '1'
 GROUND = -0.27            # finished grade, as in the legacy viewer site
 rng = random.Random(int(spec['hash'][:8], 16))
 
@@ -31,6 +33,11 @@ def log(*a):
     print(f'[pbr {time.time()-T0:6.1f}s]', *a, flush=True)
 
 
+def stage(name):
+    print(f'IRGE_STAGE {name}', flush=True)
+
+
+stage('modeling')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
@@ -65,6 +72,11 @@ MATS = {}
 PROFILE = os.getenv('IRGE_TEXTURE_PROFILE', 'full')
 assert PROFILE in ('full', 'light'), PROFILE
 MAX_TEX = int(os.getenv('IRGE_MAX_TEXTURE', '512' if PROFILE == 'light' else '1024'))
+if CUSTOMER:
+    if not FURNISH or PROFILE != 'full' or MAX_TEX < 1024 or ATLAS < 2048:
+        raise ValueError('Customer export requires furnishings, full textures and a 2048-pixel lightmap')
+    if not os.path.isfile(os.path.join(ASSETS, 'garden.exr')):
+        raise FileNotFoundError('Customer export requires the Graphics Lab daylight HDRI')
 
 
 def _image(path, non_color):
@@ -260,7 +272,7 @@ for b in spec['walls']:
         box(n, *args, M['tile_floor'] if n in ('floor-bath', 'floor-utility') else M['oak'])
     elif n == 'foundation':
         box(n, *args, M['plinth'])
-    elif n in ('outer-wall', 'window-sill', 'lintel'):
+    elif n in ('outer-wall', 'window-sill', 'lintel', 'front-wall', 'back-wall', 'outer-side', 'entry-lintel', 'window-header'):
         box(n, *args, M['paint'], faces=wall_face)
     else:
         box(n, *args, M['paint'])
@@ -434,11 +446,14 @@ for o in SITE:
 
 # ---------------------------------------------------------------- furniture (room-relative, real CC0 assets)
 if FURNISH:
+    stage('furnishing')
     import furnish
     furnish.PLOT = PLOT
     furnish.MAX_TEX = MAX_TEX
-    furnish.dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng)
+    furnished_rooms = furnish.dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng, customer=CUSTOMER)
     DECOR += furnish.DECOR
+else:
+    furnished_rooms = []
 
 # ---------------------------------------------------------------- lighting: CC0 HDRI sky + late-afternoon sun
 world = bpy.data.worlds.new('Orchard daylight')
@@ -716,6 +731,7 @@ bpy.ops.object.select_all(action='DESELECT')
 for o in targets:
     o.select_set(True)
 bpy.context.view_layer.objects.active = targets[0]
+stage('baking')
 log('baking', ATLAS, SAMPLES, DEVICE)
 tb = time.time()
 bpy.ops.object.bake(type='DIFFUSE')
@@ -884,6 +900,7 @@ def downlight_lenses():
     return lenses
 
 
+stage('exporting')
 lenses = downlight_lenses()
 rgb_images()
 sky = sky_carrier()
@@ -893,6 +910,10 @@ report = {'device': DEVICE, 'atlas': ATLAS, 'samples': SAMPLES, 'textureProfile'
           'lightmapScale': SCALE * EXPOSURE, 'lighting': {'exposureStops': math.log2(EXPOSURE), 'sun': sun.energy, 'sunAngle': round(math.degrees(sun.angle), 2), 'sky': bg.inputs['Strength'].default_value, 'skyCap': SKY_CAP, 'skyDisplay': SKY_DISPLAY,
                                                'downlight': DOWNLIGHT},
           'faces': {k: len(o.data.polygons) for k, o in groups.items()},
-          'colliders': len(COLLIDERS), 'hash': spec['hash']}
-json.dump(report, open(os.path.join(OUT, 'build-report.json'), 'w'), indent=1)
+          'colliders': len(COLLIDERS), 'hash': spec['hash'], 'customer': CUSTOMER,
+          'furnishedRooms': furnished_rooms,
+          'doors': len(p['openings']), 'windows': sum(b['name'] == 'window-glass' for b in spec['walls']),
+          'lightmapMean': float(valid.mean()), 'materials': len(MATS)}
+with open(os.path.join(OUT, 'build-report.json'), 'w', encoding='utf-8') as result:
+    json.dump(report, result, indent=1)
 log('done', json.dumps(report))
