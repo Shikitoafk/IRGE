@@ -7,16 +7,19 @@
  const architect=$('projectAssistant'),architectHome=architect.parentElement,drawer=$('assistantDrawer'),architectContext=$('architectContext');
  const historyDialog=$('projectHistoryDialog'),historyList=$('projectHistoryList');
  const historyKey='irge-project-versions-v1',dateFmt=new Intl.DateTimeFormat('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
- let activeProject=null,versions=[];
+ let activeProject=null,confirmedProject=false,initialView=false,versions=[];
  try{
   const saved=JSON.parse(localStorage.getItem(historyKey)||'[]');
   if(Array.isArray(saved))versions=saved.filter(v=>v?.brief?.workspaceId&&v.brief.requestId&&Number.isFinite(v.at));
  }catch{}
- const tools={plan:$('workspacePlan'),land:$('siteOpen'),budget:$('workspaceBudget'),project:$('workspaceProject')};
+ const tools={plan:$('workspacePlan'),explore:$('workspaceExplore'),land:$('siteOpen'),budget:$('workspaceBudget'),project:$('workspaceProject')};
  function show(tool){
+  const wasExploring=viewer.dataset.workspaceScene==='true';
   for(const [key,button] of Object.entries(tools))button.setAttribute('aria-pressed',String(key===tool));
   drawing.dataset.tool=tool;
-  viewer.hidden=tool!=='plan';
+  viewer.hidden=tool!=='plan'&&tool!=='explore';
+  if(tool==='explore')viewer.dataset.workspaceScene='true';
+  else if(wasExploring){delete viewer.dataset.workspaceScene;$('to2d').click();}
   if(tool!=='land'&&plot.open)plot.close();
   land.hidden=tool!=='land';
   utilities.hidden=tool!=='budget'&&tool!=='project';
@@ -38,13 +41,29 @@
  land.append(plot);
  $('siteClose').textContent='К плану';
  $('conceptCheck').hidden=false;
- $('workspacePlan').onclick=()=>{show('plan');$('to2d').click();};
- $('workspaceExplore').onclick=()=>{show('plan');$('to3d').click();};
+ tools.plan.onclick=()=>{show('plan');if($('plan').hidden)$('to2d').click();};
+ tools.explore.onclick=()=>{
+  if(confirmedProject&&!$('workspace').hasAttribute('data-film-house')){
+   if(viewer.dataset.workspaceScene==='true')return;
+   show('explore');
+  }else show('plan');
+  $('to3d').click();
+ };
+ for(const id of ['backToOffer','brandHome'])$(id).addEventListener('click',()=>{
+  if(viewer.dataset.workspaceScene==='true')show('plan');
+ },{capture:true});
  $('workspaceBudget').onclick=()=>show('budget');
  $('workspaceProject').onclick=()=>show('project');
  document.addEventListener('irge:workspace-land',()=>show('land'));
  document.addEventListener('irge:workspace-plan',()=>show('plan'));
- document.addEventListener('irge:project-context',e=>{activeProject=e.detail.workspaceId;show('plan');updateHistoryLinks();});
+ document.addEventListener('irge:project-context',e=>{
+  activeProject=e.detail.workspaceId;
+  confirmedProject=e.detail.customerFlow===true;
+  initialView=confirmedProject;
+  if(confirmedProject)tools.explore.removeAttribute('aria-haspopup');
+  else tools.explore.setAttribute('aria-haspopup','dialog');
+  show('plan');updateHistoryLinks();
+ });
  document.addEventListener('irge:plan-rendered',()=>{
   showArchitectContext();
   if(drawing.dataset.tool==='project')inspectPlan();
@@ -56,6 +75,10 @@
  document.addEventListener('irge:project-version',e=>{
   const brief=e.detail;
   if(!brief.workspaceId||!brief.requestId)return;
+  if(initialView&&brief.customerFlow&&brief.planId&&!drawing.hidden&&!drawing.inert){
+   initialView=false;
+   document.dispatchEvent(new CustomEvent('irge:workspace-default-view',{detail:brief.planId}));
+  }
   const index=versions.findIndex(v=>v.brief.workspaceId===brief.workspaceId&&v.brief.requestId===brief.requestId);
   if(index<0)versions.unshift({at:Date.now(),brief});
   else versions[index]={...versions[index],brief};

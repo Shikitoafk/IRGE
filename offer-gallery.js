@@ -110,6 +110,7 @@ window.IRGEOfferGallery=(()=>{
  }
  function place(){
   page.hidden=false;document.documentElement.dataset.offerPreview='true';
+  if(viewer.dataset.workspaceScene==='true')document.dispatchEvent(new Event('irge:workspace-plan'));
   if(viewer.parentElement!==$('offerViewerMount'))$('offerViewerMount').append(viewer);
   viewer.hidden=false;$('closeScene').textContent='К вариантам';
  }
