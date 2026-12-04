@@ -54,6 +54,7 @@ button:disabled { cursor: default; }
   border: 1px solid var(--project-line); border-radius: 10px; background: #fff; font-size: 13px;
 }
 .welcome-shell .head-actions :is(a,button):hover { color: var(--project-accent); background: var(--project-selected); }
+body:has(#frontDoor:not([hidden])) .welcome-shell #walkDemoOpen { display: inline-flex; }
 
 #frontDoor { padding: clamp(14px, 2.25vw, 34px) 0 30px; }
 #frontDoor .project-intro.wrap {
@@ -336,7 +337,9 @@ html[data-workspace-tools] #costEstimate .cost-inputs :is(input,select) { backgr
   :is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .explorer-head strong { font-size: 13px; }
   :is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .explorer-actions button { padding: 3px 6px; font-size: 11px; }
   :is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .toolbar { margin-bottom: 7px; max-width: calc(100% - 10px); }
-  :is(.result-viewer:modal,.result-viewer[data-workspace-scene]) #sceneModes button { padding-inline: 5px; font-size: 11.5px; }
+  :is(.result-viewer:modal,.result-viewer[data-workspace-scene]) #sceneModes button {
+    flex: 0 0 auto; padding-inline: 6px; font-size: 11px;
+  }
   #workspaceLandPanel #siteResult { grid-template-columns: minmax(0,1fr); }
 }
 
