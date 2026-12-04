@@ -121,7 +121,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   const [a,b]=indices.map(i=>options[i]);
   const maxW=Math.max(a.width,b.width),maxD=Math.max(a.depth,b.depth);
   const media=$('pairPlans');
-  $('pairViewHint').textContent=pairMode==='plan'?'Планы в одном масштабе':pairMode==='exterior'?'Фасады выбранных домов':'Гостиные выбранных домов';
+  $('pairViewHint').textContent=pairMode==='plan'?'Планы в одном масштабе':pairMode==='exterior'?'Фасады выбранных домов':'Внутреннее пространство выбранных домов';
   if(pairMode==='plan'||pairModes.hidden){
    media.innerHTML=planThumbnail(a,maxW,maxD,160,146,true)+planThumbnail(b,maxW,maxD,160,146,true);return;
   }
@@ -593,7 +593,8 @@ function setupResultViews(){
  document.addEventListener('fullscreenchange',()=>{
   const fullscreen=document.fullscreenElement===surface;
   full.setAttribute('aria-pressed',String(fullscreen));
-  full.textContent=fullscreen?'Свернуть':'Полный экран';
+  full.title=fullscreen?'Выйти из полноэкранного режима':'Полный экран';
+  full.setAttribute('aria-label',full.title);
  });
  function clearFrame(){
   clearTimeout(timeout);
@@ -616,7 +617,15 @@ function setupResultViews(){
   controls.exterior.textContent=inExplorer?'Снаружи':canExplore?'Открыть 3D':'Технический 3D';
   controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
   entry.setAttribute('aria-label',canExplore?'Открыть интерактивную 3D-модель':state==='checking'?'Открыть 3D':'Открыть техническую 3D-модель');
-  if(plan)$('exploreTitle').textContent=(matchRows[selected]?.source==='film'?'Демо-дом ':'Дом ')+fmt(plan.area)+' м²';
+  if(plan){
+   const isDemo=matchRows[selected]?.source==='film';
+   $('exploreTitle').textContent=(isDemo?'Демо-дом ':'Дом ')+fmt(plan.area)+' м²';
+   $('exploreVariant').hidden=isDemo||!matchRows.length;
+   $('exploreVariant').textContent=variantName(selected);
+   $('exploreDimensions').textContent=fmt(plan.width)+' × '+fmt(plan.depth)+' м';
+   $('exploreBedrooms').textContent=plan.rooms.filter(room=>room.t==='bed').length;
+   $('exploreBathrooms').textContent=plan.rooms.filter(room=>room.t==='bath').length;
+  }
   planTools.hidden=selectedView!=='plan'||(!inExplorer&&!document.documentElement.dataset.workspaceTools);
   $('planZoomOut').disabled=planZoom<=1;
   const busy=inExplorer&&selectedView!=='plan'&&(['available','loading','checking','idle'].includes(state)||generationStates.has(state));

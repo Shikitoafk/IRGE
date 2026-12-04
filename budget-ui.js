@@ -2,6 +2,7 @@
 (()=>{
  const id=x=>document.getElementById(x),form=id('budgetForm'),panel=id('costEstimate'),error=id('budgetError'),status=id('budgetStatus'),report=id('budgetReport');
  if(!form||!panel||!report)return;
+ const inputs=id('budgetInputs');
  let storage;try{storage=localStorage;}catch{}
  const B=IRGEBudget,keys=Object.keys(B.blank()),rateKeys=B.rateKeys;
  let projectId=null,p=options[selected]||null,dirty=false,projectRate=null;
@@ -22,17 +23,18 @@
  const draw=()=>{
   const e=B.estimate(data,p),q=e.q;
   const intakeEstimate=B.areaEstimate(projectRate,p),intake=id('budgetIntakeEstimate');
-  intake.hidden=intakeEstimate===null;
-  if(!intake.hidden)intake.textContent='По вашей ставке из анкеты: около '+fmt(intakeEstimate)+'.';
+  const quote=e.status==='quoted'&&!dirty;
+  intake.hidden=quote||intakeEstimate===null;
+  if(!intake.hidden)set('budgetIntakeTotal','≈ '+fmt(intakeEstimate));
   id('budgetGeometry').hidden=!q;
   if(q){set('budgetFootprint',number.format(q.footprint)+' м²');set('budgetPerimeter',number.format(q.perimeter)+' м');
    set('budgetFacade',number.format(q.grossFacade)+' м² · высота '+heightNumber.format(q.height)+' м, без вычета проёмов');}
-  const quote=e.status==='quoted'&&!dirty;report.hidden=!quote;
+  report.hidden=!quote;
   id('budgetReference').hidden=dirty||!B.astanaReference(data);
-  if(dirty){status.textContent='Есть несохранённые изменения. Нажмите «Рассчитать». Данные прошлого расчёта скрыты.';return;}
+  if(dirty){status.textContent='Ставки изменились. Нажмите «Рассчитать», чтобы обновить оценку.';return;}
   if(e.status==='no-plan'){status.textContent='Сначала выберите план.';return;}
-  if(!quote){status.textContent=(data.ceiling===null?'':'Лимит '+fmt(data.ceiling)+'. ')+'Нет данных для оценки. Укажите город, состав работ, тип стен и все четыре ставки из предложения подрядчика. План всё равно доступен.';return;}
-  status.textContent='По вашим ставкам: '+data.city+' · '+B.labels[data.scope]+' · '+B.labels[data.material]+'. Не рыночная оценка и не смета.';
+  if(!quote){status.textContent=(data.ceiling===null?'':'Лимит '+fmt(data.ceiling)+'. ')+'Добавьте ставки подрядчика, чтобы увидеть диапазон по материалам и работам.';return;}
+  status.textContent=[data.city,B.labels[data.scope],B.labels[data.material],'Предварительная оценка по вашим ставкам'].join(' · ');
   set('budgetMaterialsTotal',range(e.materials));set('budgetLaborTotal',range(e.labor));set('budgetGrandTotal',range(e.total));
   const caps={within:'Диапазон укладывается в лимит по введённым статьям.',over:'Даже нижняя оценка выше лимита.',overlap:'Лимит внутри диапазона. Итог может оказаться выше.', 'no-ceiling':'Лимит не задан.'};
   set('budgetCeilingResult',(e.ceiling===null?'':'Лимит '+fmt(e.ceiling)+'. ')+caps[e.within]);
@@ -47,7 +49,9 @@
  form.addEventListener('submit',ev=>{
   ev.preventDefault();error.textContent='';
   try{const raw=Object.fromEntries(keys.map(k=>[k,form.elements.namedItem(k).value]));data=B.normalize(raw);const persisted=B.save(store,data);
-   dirty=false;delete form.dataset.contextEdited;fill();draw();publish();if(!persisted)error.textContent='Расчёт доступен, но браузер не разрешил его сохранить.';}
+   dirty=false;delete form.dataset.contextEdited;fill();draw();publish();
+   if(!persisted)error.textContent='Расчёт доступен до закрытия страницы. Браузер не сохранил ставки.';
+   else if(inputs&&!report.hidden){inputs.open=false;id('budgetGrandTotal').focus();}}
   catch(e){dirty=true;draw();publish();error.textContent=e.message;}
  });
  id('budgetClear').addEventListener('click',()=>{data=B.blank();const cleared=projectId?B.save(store,data):B.clear(store);dirty=false;delete form.dataset.contextEdited;fill();draw();publish();error.textContent=cleared?'':'Очистили форму, но браузер не подтвердил удаление сохранённой копии.';});

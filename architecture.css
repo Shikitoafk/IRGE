@@ -370,3 +370,138 @@ html[data-workspace-tools] #costEstimate .cost-inputs :is(input,select) { backgr
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .001ms !important; }
 }
+
+/* Final customer polish. Keep comparisons based on identical measurements. */
+.customer-offer[data-phase=gallery] { padding-top: clamp(20px, 2.6vw, 39px); }
+.customer-offer[data-phase=gallery] .offer-head { margin-bottom: 16px; }
+.customer-offer[data-phase=gallery] .offer-head h1 {
+  font-size: clamp(32px, 4.1vw, 60px); letter-spacing: -.059em;
+}
+.customer-offer[data-phase=gallery] .offer-head p { margin-top: 8px; }
+.customer-offer[data-phase=gallery] #offerCompetitionNote { padding: 7px 10px; font-size: 12px; }
+.offer-gallery-tools { padding-bottom: 12px; margin-bottom: 15px; }
+.offer-cards { row-gap: clamp(22px,3vw,42px); }
+.offer-card-media, .offer-card:nth-child(-n+2) .offer-card-media { aspect-ratio: 1.73; }
+.offer-card-title { font-size: clamp(21px,2.3vw,33px); }
+.offer-room-facts {
+  grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px;
+  margin: 4px 0; padding: 9px 0 3px; border-top: 1px solid var(--project-line);
+}
+.offer-room-facts > div { min-width: 0; }
+.offer-room-facts dt { color: var(--project-muted); font-size: 11px; line-height: 1.2; }
+.offer-room-facts dd { margin: 3px 0 0; color: var(--ink); font-size: 14px; font-weight: 660; font-variant-numeric: tabular-nums; }
+
+:is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .explorer-head {
+  align-items: flex-start; gap: 5px; padding: 4px; border-radius: 15px;
+}
+:is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .scene-project {
+  display: grid; gap: 0; min-width: 0;
+}
+#exploreSummary summary {
+  display: grid; grid-template-columns: auto 9px; gap: 2px 9px; min-height: 44px; align-content: center;
+  list-style: none; padding: 4px 11px; border-radius: 10px;
+}
+#exploreSummary summary::-webkit-details-marker { display: none; }
+#exploreSummary summary::after {
+  content: ""; grid-column: 2; grid-row: 1/span 2; align-self: center; height: 6px; width: 6px;
+  border-right: 1.5px solid var(--project-muted); border-bottom: 1.5px solid var(--project-muted); transform: rotate(45deg);
+}
+#exploreSummary[open] summary::after { transform: rotate(225deg); }
+#exploreSummary summary:hover { background: var(--project-selected); }
+#exploreVariant { grid-column: 1; color: var(--project-muted); font-size: 11px; line-height: 1.15; }
+.scene-project-facts { display: grid; gap: 5px; margin: 2px 9px 6px; padding-top: 7px; border-top: 1px solid var(--project-line); font-size: 12px; }
+.scene-project-facts div { display: flex; gap: 9px; justify-content: space-between; align-items: baseline; }
+.scene-project-facts dt { color: var(--project-muted); }
+.scene-project-facts dd { margin: 0; color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#exploreType:not(:empty) { padding: 2px 10px 5px; }
+:is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .explorer-actions button#fullScene {
+  display: grid; place-items: center; width: 44px; padding: 0;
+}
+#fullScene svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#fullScene[aria-pressed="true"] svg { transform: scale(.7); }
+#drawing[data-tool=explore] #workspaceDock { gap: 2px; }
+#drawing[data-tool=explore] #workspaceDock button { padding-inline: 9px; }
+#drawing[data-tool=explore] #workspaceDock #assistantOpen { border-inline-start: 1px solid var(--project-line); }
+
+html[data-workspace-tools] #costEstimate, #workspaceLandPanel #siteDialog {
+  padding: clamp(15px,2.2vw,29px);
+}
+html[data-workspace-tools] #costEstimate > summary, #workspaceLandPanel #siteDialog h2 {
+  font-size: clamp(28px,3.1vw,43px); margin: 0; padding-block: 0;
+}
+html[data-workspace-tools] #costEstimate > summary::after { content: none; }
+.budget-overview { margin: 15px 0 13px; }
+.cost-estimate #budgetReport { display: grid; gap: 8px; margin: 0; padding: 0; background: transparent; }
+.budget-total {
+  border: 1px solid #d9dfff; padding: clamp(13px,2.2vw,26px); border-radius: 16px; color: var(--ink); background: var(--project-selected);
+}
+.budget-total h3 { font-size: 14px; margin: 0; color: var(--project-muted); }
+.budget-total :is(#budgetGrandTotal,#budgetIntakeTotal) {
+  margin: 5px 0 2px; color: var(--ink); font-size: clamp(24px,3.2vw,43px);
+  font-weight: 680; line-height: 1.15; letter-spacing: -.045em; font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#budgetGrandTotal:focus-visible { outline: 2px solid var(--project-accent); outline-offset: 3px; border-radius: 4px; }
+.budget-total p:last-child, #budgetStatus { color: var(--project-muted); font-size: 13px; margin: 5px 0 1px; }
+#budgetStatus { margin-block-start: 9px; }
+.budget-breakdown {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; padding: 0; gap: 8px;
+}
+.budget-breakdown div { border: 1px solid var(--project-line); border-radius: 12px; padding: 11px 13px; }
+.budget-breakdown dt { font-size: 12px; color: var(--project-muted); }
+.budget-breakdown dd { margin: 4px 0 0; color: var(--ink); font-size: clamp(15px,1.6vw,21px); font-weight: 650; font-variant-numeric: tabular-nums; }
+.budget-input-panel {
+  margin-bottom: 10px; padding: 0 13px; border: 1px solid var(--project-line); border-radius: 12px; background: var(--project-paper);
+}
+.budget-input-panel > summary, #costEstimate .cost-checks > summary {
+  min-height: 44px; padding-block: 12px; color: var(--ink); font-size: 14px; font-weight: 650;
+}
+#budgetForm { margin: 0 0 13px; padding: 0; }
+#budgetForm .cost-rates { margin: 13px 0 11px; padding: 7px 9px 9px; background: white; }
+#budgetRateHint { font-size: 12px; color: var(--project-muted); }
+.budget-rate-grid { display: grid; gap: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#budgetForm .budget-rate-grid fieldset {
+  margin: 0; border: 1px solid var(--project-line); border-radius: 11px; min-width: 0;
+}
+#costEstimate .cost-checks { border-top: 1px solid var(--project-line); padding: 0 2px; color: var(--project-muted); }
+#workspaceUtilities #budgetGeometry .cost-rows { margin-top: 0; padding: 11px 12px; }
+
+#siteDialog .site-heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+#siteDialog .site-heading-actions .site-upload { margin: 0; }
+#siteDialog header #siteContext { margin: 5px 0 0; }
+#workspaceLandPanel #siteResult {
+  grid-template-columns: minmax(0,1fr) minmax(234px,290px); align-items: start; gap: clamp(10px,1.6vw,22px); margin-top: 12px;
+}
+#workspaceLandPanel .site-preview-column #siteScene { max-width: 100%; border-radius: 16px; margin-inline: auto; }
+#workspaceLandPanel .site-preview-column #sitePhoto { max-height: 70dvh; }
+#workspaceLandPanel .site-photo-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; margin: 5px 0; }
+#workspaceLandPanel .site-photo-note p { margin: 0; padding: 0; font-size: 12px; color: var(--project-muted); }
+#workspaceLandPanel .site-side { display: grid; gap: 9px; min-width: 0; }
+#workspaceLandPanel .site-preview-actions {
+  padding: 5px 9px; border: 1px solid var(--project-line); border-radius: 14px; background: var(--project-paper);
+}
+#workspaceLandPanel .site-preview-actions .site-actions { margin: 0; gap: 3px 5px; }
+#workspaceLandPanel .site-preview-actions .site-toggle { display: flex; min-height: 44px; align-items: center; font-size: 12px; }
+#workspaceLandPanel .site-preview-actions > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; }
+#workspaceLandPanel .site-adjust-column { padding: 3px 11px 8px; }
+#workspaceLandPanel .site-adjust summary { min-height: 44px; display: list-item; align-content: center; padding-block: 8px; }
+#workspaceLandPanel .site-adjust-column .site-controls { gap: 4px 8px; }
+#workspaceLandPanel .site-adjust-column .site-controls label { padding-bottom: 0; }
+#workspaceLandPanel #siteUse { display: none; }
+#workspaceLandPanel #siteDialog > .site-note { margin-bottom: 0; }
+#siteDialog .site-upload:focus-within label { outline-color: var(--project-accent); }
+
+@media (max-width: 850px) {
+  #workspaceLandPanel #siteResult { grid-template-columns: minmax(0,1fr); }
+  #workspaceLandPanel .site-preview-column #sitePhoto { max-height: 70svh; }
+  #workspaceLandPanel .site-preview-actions { padding: 2px 7px; }
+  #workspaceLandPanel .site-adjust-column { padding-inline: 11px; }
+  #drawing[data-tool=explore] #workspaceDock button { padding-inline: 1px; }
+}
+@media (max-width: 540px) {
+  .offer-card-media, .offer-card:nth-child(-n+2) .offer-card-media { aspect-ratio: 1.58; }
+  .budget-rate-grid { grid-template-columns: minmax(0,1fr); }
+  .budget-breakdown dd { font-size: 14px; }
+  #siteDialog header { display: grid; gap: 7px; }
+  #siteDialog .site-heading-actions { justify-content: flex-start; }
+}

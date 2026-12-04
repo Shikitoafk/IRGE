@@ -76,7 +76,7 @@
  </section>
  <section id="offerGallery" class="offer-gallery" aria-label="Сравнение вариантов" hidden>
   <p id="offerOutcome" class="offer-outcome" role="status" hidden></p>
-  <div class="offer-gallery-tools"><div id="offerViewModes" class="preview-modes" role="group" aria-label="Вид карточек"><button type="button" data-preview="exterior" aria-pressed="true">Фасады</button><button type="button" data-preview="interior" aria-pressed="false">Интерьеры</button><button type="button" data-preview="plan" aria-pressed="false">Планы</button></div><button id="offerCompare" class="plain" type="button">Сравнить два <span aria-hidden="true">↗</span></button></div>
+  <div class="offer-gallery-tools"><div id="offerViewModes" class="preview-modes" role="group" aria-label="Вид карточек"><button type="button" data-preview="exterior" aria-pressed="true">Фасады</button><button type="button" data-preview="interior" aria-pressed="false">Внутри</button><button type="button" data-preview="plan" aria-pressed="false">Планы</button></div><button id="offerCompare" class="plain" type="button">Сравнить два <span aria-hidden="true">↗</span></button></div>
   <div id="offerCards" class="offer-cards"></div>
  </section>
  <div id="offerViewerMount"></div>
@@ -98,7 +98,16 @@
 </header>
 <dialog id="resultViewer" class="result-viewer" aria-label="Просмотр выбранного проекта" open>
 <div id="explorerSurface" class="explorer-surface">
-<div id="explorerHeader" class="explorer-head" hidden><div><strong id="exploreTitle">Ваш дом</strong><span id="exploreType"></span></div><div class="explorer-actions"><button id="assetQuality" type="button" hidden>Облегчённая 3D</button><button id="fullScene" type="button" aria-label="Полный экран" title="Полный экран" aria-pressed="false"><span>Полный экран</span></button><button id="closeScene" type="button">К проекту</button></div></div>
+<div id="explorerHeader" class="explorer-head" hidden>
+ <div class="scene-project">
+  <details id="exploreSummary">
+   <summary><strong id="exploreTitle">Ваш дом</strong><small id="exploreVariant" hidden></small></summary>
+   <dl class="scene-project-facts"><div><dt>Габариты</dt><dd id="exploreDimensions"></dd></div><div><dt>Спальни</dt><dd id="exploreBedrooms"></dd></div><div><dt>Санузлы</dt><dd id="exploreBathrooms"></dd></div></dl>
+  </details>
+  <span id="exploreType"></span>
+ </div>
+ <div class="explorer-actions"><button id="assetQuality" type="button" hidden>Облегчённая 3D</button><button id="fullScene" type="button" aria-label="Полный экран" title="Полный экран" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/></svg></button><button id="closeScene" type="button">К проекту</button></div>
+</div>
 <div class="toolbar"><span id="drawingKind" class="kind">Эскиз дома</span><div class="tools"><div id="sceneModes" role="group" aria-label="Вид выбранного дома"><button id="to2d" type="button" aria-pressed="false">2D-план</button><button id="to3d" type="button" aria-pressed="true">Открыть 3D</button><button id="toDollhouse" type="button" aria-pressed="false" hidden>Без крыши</button><button id="toWalk" type="button" aria-pressed="false" hidden>Прогулка</button><button id="toFlight" type="button" aria-pressed="false" hidden>Полёт</button></div><button id="legacySiteOpen" type="button" aria-haspopup="dialog">На участке</button></div></div>
 <div id="sceneAvailability" class="scene-availability" hidden><p id="assetStatus" role="status"></p><button id="assetRetry" type="button" hidden>Проверить снова</button><button id="technicalView" type="button" hidden>Технический вид</button><button id="technicalWalk" type="button" hidden>Открыть техническую прогулку</button></div>
 <div id="sceneLoading" class="scene-loading" hidden>
@@ -122,10 +131,16 @@
 
 <section id="workspaceLandPanel" aria-label="Примерка дома на участке" hidden></section>
 <div class="project-tools" id="workspaceUtilities"><section id="workspaceProjectPanel" aria-label="Документы проекта"><div id="conceptCheck" hidden><h3>Проверка эскиза</h3><p id="conceptStatus"></p><p>Параметры строительства, фундамент и привязку к участку уточняет инженер.</p></div><div class="result-actions"><button id="engineerPreview" type="button" aria-haspopup="dialog">Пакет инженеру</button><button id="projectHistoryOpen" type="button" aria-haspopup="dialog" hidden>История проекта</button><button id="tourOpen" type="button">Войти в 3D-тур</button><button id="catalogueKeep" type="button" hidden>Сохранить как мой эскиз</button></div><div class="exports"><div class="actions"><button id="roof" aria-pressed="false">Показать крышу</button><button id="reset">Сбросить вид</button></div><details class="file-options"><summary>Отдельные файлы и визуализация</summary><div class="actions"><button id="renderBriefOpen">Подготовить материалы для рендера</button><button id="svg">Скачать SVG</button><button id="obj">Скачать OBJ</button><button id="roomSchedule">Ведомость комнат CSV</button></div></details></div></section>
-<details id="costEstimate" class="cost-estimate"><summary>Бюджет и материалы <span>необязательно</span></summary>
- <p class="budget-lead">Рассчитайте стоимость по ставкам вашего подрядчика. Размеры подставлены из выбранного проекта.</p>
- <p id="budgetIntakeEstimate" hidden></p>
- <div id="budgetGeometry" hidden><dl class="cost-rows"><dt>Площадь по контуру</dt><dd id="budgetFootprint"></dd><dt>Периметр</dt><dd id="budgetPerimeter"></dd><dt>Наружные стены, грубо</dt><dd id="budgetFacade"></dd></dl></div>
+<details id="costEstimate" class="cost-estimate"><summary>Бюджет строительства</summary>
+ <div class="budget-overview">
+  <section id="budgetReport" aria-labelledby="budgetReportTitle" hidden>
+   <div class="budget-total"><h3 id="budgetReportTitle">Итого по вашим ставкам</h3><p id="budgetGrandTotal" tabindex="-1"></p><p id="budgetCeilingResult"></p></div>
+   <dl class="budget-breakdown"><div><dt>Материалы</dt><dd id="budgetMaterialsTotal"></dd></div><div><dt>Работы</dt><dd id="budgetLaborTotal"></dd></div></dl>
+  </section>
+  <div id="budgetIntakeEstimate" class="budget-total" hidden><h3>Ориентир из анкеты</h3><p id="budgetIntakeTotal"></p><p>Площадь дома × указанная ставка</p></div>
+  <p id="budgetStatus" role="status"></p>
+ </div>
+ <details id="budgetInputs" class="budget-input-panel"><summary>Параметры и ставки подрядчика</summary>
  <form id="budgetForm" autocomplete="off">
   <div class="cost-inputs">
    <label>Лимит, ₸<input name="ceiling" type="number" inputmode="numeric" min="1" max="100000000000" step="1" placeholder="Не задан"></label>
@@ -134,14 +149,16 @@
    <label>Тип наружных стен<select name="material"><option value="">Не выбран</option><option value="brick">Кирпич</option><option value="gasblock">Газоблок</option><option value="block">Другие блоки</option><option value="frame">Каркас</option><option value="other">Другой или смешанный</option></select></label>
   </div>
   <fieldset class="cost-rates" aria-describedby="budgetRateHint"><legend>Ваши ставки, ₸ за м² площади по контуру</legend>
-   <p id="budgetRateHint">Все четыре числа должны относиться к одному городу, материалу и составу работ. Если предложение дано за м² полезной площади, здесь его нельзя использовать напрямую.</p>
-   <div class="cost-inputs"><label>Материалы, от<input name="materialsLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Материалы, до<input name="materialsHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Работы, от<input name="laborLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Работы, до<input name="laborHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label></div>
+   <p id="budgetRateHint">Используйте ставки из одного предложения за м² площади по контуру дома.</p>
+   <div class="budget-rate-grid">
+    <fieldset><legend>Материалы</legend><div class="cost-inputs"><label>От<input name="materialsLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>До<input name="materialsHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label></div></fieldset>
+    <fieldset><legend>Работы</legend><div class="cost-inputs"><label>От<input name="laborLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>До<input name="laborHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label></div></fieldset>
+   </div>
   </fieldset>
   <div class="cost-actions"><button type="submit">Рассчитать</button><button type="button" class="plain" id="budgetClear">Очистить бюджет</button></div>
   <p id="budgetError" role="alert"></p>
- </form>
- <p id="budgetStatus" role="status"></p>
- <section id="budgetReport" aria-label="Оценка бюджета" hidden><dl class="cost-rows"><dt>Материалы</dt><dd id="budgetMaterialsTotal"></dd><dt>Работы</dt><dd id="budgetLaborTotal"></dd><dt><strong>Всего</strong></dt><dd id="budgetGrandTotal"></dd></dl><p id="budgetCeilingResult"></p></section>
+ </form></details>
+ <details id="budgetGeometry" class="cost-checks" hidden><summary>Геометрия для расчёта</summary><dl class="cost-rows"><dt>Площадь по контуру</dt><dd id="budgetFootprint"></dd><dt>Периметр</dt><dd id="budgetPerimeter"></dd><dt>Наружные стены</dt><dd id="budgetFacade"></dd></dl></details>
  <details id="budgetReference" class="cost-checks" hidden><summary>Справочно: Астана · тёплый контур</summary><p><a href="https://sadi.kz/rascenki/stroitelstvo-domov/astana" target="_blank" rel="noopener noreferrer">SADI, строка SADI-DOM-02</a>, прайс 2026, проверено 2 декабря 2026. Работы и материалы вместе: <strong>от 172 400 ₸/м²</strong> у бригады и <strong>202 800 ₸/м²</strong> по АИСЦ (ТОО).</p><p>В позиции указаны железобетонный фундамент, газоблок или кирпич, кровля и ПВХ-окна. Это две ставки одного источника, не границы рыночного диапазона и не цена дома под ключ. Не пересчитываем их на ваш дом: база площади, состав работ, доставка и налоги должны совпадать с вашей сметой.</p></details>
  <details class="cost-checks"><summary>Что сверить с подрядчиком и инженером</summary><p>Проверьте состав и дату предложения, доставку, налоги и резерв. Участок, грунты и земляные работы, тип фундамента, наружные сети и подключения, проект и разрешения не добавляются автоматически. Уточните, какие из этих статей уже входят в ставку.</p><p>Высота и размеры условные. Площадь наружных стен рассчитана до вычета окон и дверей, без кровли; это не ведомость закупки. План не предназначен для строительства без проверки инженером.</p></details>
  <p class="cost-privacy">Расчёт сохраняется только в этом браузере, отдельно от эскиза. Город, бюджет и ставки не входят в пакет инженеру и не отправляются на сервер.</p>
@@ -194,7 +211,7 @@
 <dialog id="compareDialog" aria-labelledby="pairTitle">
 <header class="pair-head"><div><h2 id="pairTitle">Сравнение планировок</h2><p id="pairViewHint">Планы в одном масштабе</p></div><form method="dialog"><button type="submit" class="plain" aria-label="Закрыть сравнение">Закрыть</button></form></header>
 <div class="pair-controls"><label for="pairLeft"><span class="sr">Первый план</span><select id="pairLeft" autofocus></select></label><label for="pairRight"><span class="sr">Второй план</span><select id="pairRight"></select></label></div>
-<div id="pairViewModes" class="preview-modes" role="group" aria-label="Вид сравнения" hidden><button type="button" data-preview="exterior" aria-pressed="false">Фасады</button><button type="button" data-preview="interior" aria-pressed="false">Интерьеры</button><button type="button" data-preview="plan" aria-pressed="true">Планы</button></div>
+<div id="pairViewModes" class="preview-modes" role="group" aria-label="Вид сравнения" hidden><button type="button" data-preview="exterior" aria-pressed="false">Фасады</button><button type="button" data-preview="interior" aria-pressed="false">Внутри</button><button type="button" data-preview="plan" aria-pressed="true">Планы</button></div>
 <div id="pairPlans" class="pair-plans"></div>
 <div class="pair-actions"><button id="pairUseLeft" type="button"></button><button id="pairUseRight" type="button"></button></div>
 <section id="pairBudget" class="pair-budget" aria-labelledby="pairBudgetTitle" hidden><h3 id="pairBudgetTitle">Оценка строительства</h3><div id="pairBudgetSummary" class="pair-budget-summary"></div><div id="pairBudgetValues" class="pair-budget-values"></div><p id="pairBudgetCap"></p></section>
@@ -213,25 +230,29 @@
 <div class="tour-foot"><p id="tourHelp" aria-live="polite"></p><button id="pitchRetry" type="button" hidden>Повторить загрузку</button><div class="key-legend" id="tourKeys" hidden aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span><kbd>Пробел</kbd> выше</span><span><kbd>Shift</kbd> ниже</span></div></div><div id="tourRooms" aria-label="Комнаты" hidden></div>
 <section id="tourPoints" hidden aria-labelledby="tourPointsTitle"><div class="point-guide"><h3 id="tourPointsTitle">Точки на плане</h3><p id="tourCurrentPoint" role="status"></p><p id="tourPointHint">Перетаскивайте вид, чтобы осмотреться. На плане отмечены соседние комнаты.</p></div><div id="tourPointMap" role="group" aria-label="Точки обзора на плане выбранного дома"></div><div id="tourPointNext" role="group" aria-label="Соседние точки обзора"></div><button type="button" id="pitchPlan" hidden>Открыть 2D-план</button></section>
 </dialog>
-<dialog id="siteDialog" aria-labelledby="siteTitle"><header><div><h2 id="siteTitle">Дом на участке</h2></div><button id="siteClose" type="button" class="plain">Закрыть</button></header>
+<dialog id="siteDialog" aria-labelledby="siteTitle"><header><div><h2 id="siteTitle">Дом на участке</h2><p id="siteContext" class="site-note" hidden></p></div><div class="site-heading-actions"><div class="site-upload"><label for="siteFile" id="siteUploadLabel">Добавить фото</label><input id="siteFile" type="file" accept="image/jpeg,image/png,image/webp"></div><button id="siteClose" type="button" class="plain">Закрыть</button></div></header>
 <p id="siteIntro">Добавьте фото участка и примерьте на нём выбранный дом. Быстрый фотомонтаж создаётся в браузере.</p>
-<p id="siteContext" class="site-note" hidden></p>
-<div class="site-upload"><label for="siteFile" id="siteUploadLabel">Добавить фото</label><input id="siteFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <p id="siteStatus" role="status"></p>
 <div id="siteResult" hidden>
 <div class="site-preview-column">
-<p class="site-house-label">Фотомонтаж <span id="siteVariantInfo"></span></p>
-<div class="site-actions"><button id="siteSave" type="button" disabled>Скачать PNG</button><button id="siteRetry" type="button" class="plain" hidden>Проверить модель снова</button><label class="site-toggle"><input id="siteOriginal" type="checkbox"> Исходное фото</label><button id="siteRemove" type="button" class="plain">Убрать фото</button></div>
 <div id="siteScene"><img id="sitePhoto" alt="Загруженное фото участка"><canvas id="siteHouse" aria-hidden="true" hidden></canvas></div>
-<p class="site-arrange-note">Перетащите дом на нужное место, затем настройте горизонт и свет.</p>
+<div class="site-photo-note"><p class="site-arrange-note">Перетащите дом на фото, чтобы уточнить положение.</p><p class="site-house-label" id="siteVariantInfo"></p></div>
+</div>
+<div class="site-side">
+<div class="site-preview-actions">
+<div class="site-actions"><button id="siteSave" type="button" disabled>Скачать PNG</button><button id="siteRetry" type="button" class="plain" hidden>Проверить модель снова</button><label class="site-toggle"><input id="siteOriginal" type="checkbox"> Исходное фото</label><button id="siteRemove" type="button" class="plain">Убрать фото</button></div>
 </div>
 <div class="site-adjust-column">
-<details class="site-adjust" id="siteSetup" open><summary>Ракурс и положение</summary>
+<details class="site-adjust" id="siteSetup" open><summary>Положение дома</summary>
  <div class="site-controls">
   <label>Горизонталь<input id="siteX" type="range" min="5" max="95" value="51"></label>
   <label>Основание дома<input id="siteY" type="range" min="18" max="97" value="69"></label>
   <label>Масштаб в кадре<input id="siteScale" type="range" min="18" max="150" value="77"></label>
   <label>Поворот дома<input id="siteAngle" type="range" min="-180" max="180" value="-28"></label>
+ </div>
+</details>
+<details class="site-adjust"><summary>Камера и горизонт</summary>
+ <div class="site-controls">
   <label>Горизонт фото<input id="siteHorizon" type="range" min="10" max="85" value="47"></label>
   <label>Угол обзора<input id="siteLens" type="range" min="24" max="95" value="55"></label>
   <label>Крен камеры<input id="siteRoll" type="range" min="-18" max="18" step=".5" value="0"></label>
@@ -256,6 +277,7 @@
  <div class="site-actions"><button id="siteMaskUndo" type="button" class="plain" disabled>Отменить мазок</button><button id="siteMaskClear" type="button" class="plain" disabled>Очистить маску</button></div>
 </details>
 <div class="site-actions"><button id="siteUse" type="button" class="plain">К плану</button><button id="siteReset" type="button" class="plain">Сбросить настройки</button></div>
+</div>
 </div>
 </div>
 <p class="site-note">Визуальная оценка по одному фото. Посадка и масштаб не заменяют обмеры и геодезию.</p></dialog>

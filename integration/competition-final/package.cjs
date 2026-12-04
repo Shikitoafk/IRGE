@@ -129,6 +129,7 @@ async function main(args) {
     args.map(file => path.resolve(file));
   packagePilot6(accepted, pilot4, target);
   installSite(target);
+  copy(path.join(source, 'integration/capture-house-previews.cjs'), path.join(target, 'integration/capture-house-previews.cjs'));
   copy(hostedViewer, path.join(target, 'release/site/viewer/irge.html'));
   copy(path.join(__dirname, 'start-local.cjs'), path.join(target, 'start-local.cjs'));
   const rendererSha256 = installMontage(target, graphics);

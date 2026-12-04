@@ -30,19 +30,21 @@ A(!doc.some(x=>/dont-export-city|18000000|62000/.test(x[1])));
 function surface(initial=plan){
  const fields=Object.fromEntries(Object.keys(B.blank()).map(k=>[k,{name:k,value:''}]));
  const records=new Map(),docEvents={},published=[];
- function get(key){if(!records.has(key))records.set(key,{textContent:'',hidden:false,dataset:{},events:{},addEventListener(t,fn){this.events[t]=fn;}});return records.get(key);}
+ function get(key){if(!records.has(key))records.set(key,{textContent:'',hidden:false,dataset:{},events:{},focus(){this.focused=true;},addEventListener(t,fn){this.events[t]=fn;}});return records.get(key);}
  get('budgetForm').elements={namedItem:k=>fields[k]};
  const ctx=vm.createContext({Intl,CustomEvent,localStorage:stash,options:[initial],selected:0,document:{getElementById:get,addEventListener:(t,fn)=>docEvents[t]=fn,dispatchEvent:e=>published.push(e)}});
  for(const f of ['budget.js','budget-ui.js'])vm.runInContext(fs.readFileSync(require.resolve('./'+f),'utf8'),ctx);
  return {fields,get,published,update:detail=>docEvents['irge:plan-rendered']({detail}),submit:()=>get('budgetForm').events.submit({preventDefault(){}}),edit(k,v){fields[k].value=v;get('budgetForm').events.input({target:fields[k]});}};
 }
-const x=surface();A(x.get('budgetStatus').textContent.includes('Нет данных'));
+const x=surface();A(x.get('budgetStatus').textContent.includes('Добавьте ставки'));
+x.get('budgetInputs').open=true;
 for(const [k,v] of Object.entries(quoted))x.edit(k,String(v));x.submit();A(!x.get('budgetReport').hidden);
+A.equal(x.get('budgetInputs').open,false);A(x.get('budgetGrandTotal').focused);
 A.equal(x.published.at(-1).type,'irge:budget-change');A.equal(x.published.at(-1).detail.ceiling,18_000_000);
 A(x.get('budgetGrandTotal').textContent.replace(/\D/g,'').includes('20160000'));A(!x.get('budgetReference').hidden);
 const reload=surface();A(!reload.get('budgetReport').hidden);A.equal(reload.fields.city.value,'Астана');
 reload.update({area:100,width:10,depth:10,height:2.72});A(reload.get('budgetGrandTotal').textContent.replace(/\D/g,'').includes('16800000'));
 reload.edit('city','Алматы');A(reload.get('budgetReport').hidden);A.equal(reload.fields.materialsLow.value,'');A.equal(reload.published.at(-1).detail,null);reload.submit();
-A(reload.get('budgetReference').hidden);A(reload.get('budgetStatus').textContent.includes('Нет данных'));
+A(reload.get('budgetReference').hidden);A(reload.get('budgetStatus').textContent.includes('Добавьте ставки'));
 reload.get('budgetClear').events.click();A.deepEqual(B.load(stash),B.blank());
 console.log('Budget: split quote arithmetic, ceiling edges, no-rate fallback, locally stored/reloaded, plan switching, outdated quote reset, engineer export privacy.');

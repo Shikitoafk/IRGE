@@ -108,8 +108,6 @@ window.IRGEOfferGallery=(()=>{
    node.photo.alt=`${roles[mode]} · ${node.label}`;
    node.photo.dataset.version=node.manifest.version;
   }else{node.photo.removeAttribute('src');delete node.photo.dataset.version;}
-  node.caption.hidden=mode==='plan'||node.photo.hidden;
-  node.caption.textContent=roles[mode]??'';
  }
  function place(){
   page.hidden=false;document.documentElement.dataset.offerPreview='true';
@@ -135,16 +133,26 @@ window.IRGEOfferGallery=(()=>{
   if(!offer?.plans[index])return;
   choose(index);$('to3d').click();
  }
+ function roomFacts(plan){
+  const facts=make('dl','offer-room-facts');
+  for(const [label,type] of [['Гостиная','living'],['Кухня','kitchen'],['Меньшая спальня','bed']]){
+   const rooms=plan.rooms.filter(room=>room.t===type);
+   if(!rooms.length)continue;
+   const fact=make('div');
+   fact.append(make('dt',null,label),make('dd',null,fmt(Math.min(...rooms.map(room=>room.area)))+' м²'));
+   facts.append(fact);
+  }
+  return facts;
+ }
  function renderCard(row,index){
   const plan=row.plan, label='Вариант '+(index+1), card=make('article','offer-card');
   card.dataset.offerIndex=String(index);
   const heading=make('h2','offer-card-title',label);heading.tabIndex=-1;
-  const caption=make('span','offer-media-caption');
   const media=make('div','offer-card-media');
   const photo=make('img','offer-photo');photo.hidden=true;photo.alt='';photo.decoding='async';
   const drawing=make('div','offer-plan');drawing.hidden=true;drawing.innerHTML=svg(plan,false,true);
   const placeholder=make('p','offer-image-placeholder','Загружаем изображение');
-  media.append(drawing,photo,placeholder,caption);
+  media.append(drawing,photo,placeholder);
   const status=make('span','offer-card-status');
   status.textContent='Проверяем готовность';
   const body=make('div','offer-card-body');
@@ -156,17 +164,17 @@ window.IRGEOfferGallery=(()=>{
   const explore=button('offer-explore','Открыть 3D',()=>choosePreview(index),`Открыть 3D · ${label}`);
   const approve=button('offer-approve','Выбрать этот дом',()=>document.dispatchEvent(new CustomEvent('irge:offer-confirm',{detail:index})),`Выбрать этот дом · ${label}`);
   actions.append(explore,approve);body.append(heading,status);
-  body.append(facts,costLabel,actions);card.append(media,body);
+  body.append(facts,roomFacts(plan),costLabel,actions);card.append(media,body);
   const item=make('li','offer-stage');
   const stepName=make('strong',null,label),stepState=make('span',null,'Проверяем готовность');
   item.append(stepName,stepState);stages.append(item);
-  nodes.set(row.id,{status,caption,photo,drawing,placeholder,item,stepState,heading,label,explore,images:{}});
+  nodes.set(row.id,{status,photo,drawing,placeholder,item,stepState,heading,label,explore,images:{}});
   return card;
  }
  function openGallery(focus){
   if(!offer||!gallery.hidden)return;
   gallery.hidden=false;preparation.hidden=true;page.dataset.phase='gallery';
-  title.textContent='Ваши варианты дома';
+  title.textContent='Варианты для вашего дома';
   nodes.forEach(showMedia);
   if(focus||document.activeElement===document.body)title.focus({preventScroll:true});
  }

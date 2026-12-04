@@ -41,7 +41,7 @@ function harness(bundle){
  return Buffer.from(`<!doctype html><meta charset="utf-8"><title>IRGE preview capture</title>
  <style>html,body,#capture,iframe{width:100%;height:100%;margin:0;border:0;display:block;overflow:hidden}</style>
  <main id="capture"></main><script src="/viewer/irge-host.js"></script><script>
- window.IRGEViewerHost.mount(document.getElementById('capture'),${selection},{expectedHash:'${bundle.hash}'});
+ window.previewScene=window.IRGEViewerHost.mount(document.getElementById('capture'),${selection},{expectedHash:'${bundle.hash}'});
  </script>`);
 }
 
@@ -91,20 +91,27 @@ async function render(browser,bundle,viewerFiles){
    assert(encoded.startsWith('data:image/webp;base64,'));
    const bytes=Buffer.from(encoded.split(',')[1],'base64');
    assert(bytes.length>1024&&bytes.length<=2*1024*1024);
-   metrics[role]={ms:Math.round(performance.now()-shot),byteLength:bytes.length,camera:pose.camera,room:pose.room,mode:pose.mode};
+   metrics[role]={ms:Math.round(performance.now()-shot),byteLength:bytes.length,camera:pose.camera,mode:pose.mode,roofVisible:pose.roofVisible};
    return bytes;
   };
   const exterior=await take('exterior');
-  const living=bundle.selection.houseSpec.p.rooms.findIndex(room=>room.t==='living');
-  assert(living>=0,'The representative furnished room must exist');
-  const name=bundle.selection.houseSpec.p.rooms[living].n;
+  // A cutaway makes the placement of rooms and furniture comparable across homes.
   const previous=await view.evaluate(()=>window.__irgeView().frames);
-  const landmark=frame.locator('#map').getByRole('button',{name,exact:true,includeHidden:true});
-  assert.equal(await landmark.count(),1);
-  await landmark.evaluate(button=>button.click());
-  await view.waitForFunction(({living,previous})=>{
-   const v=window.__irgeView();return v.ready&&v.frames>previous&&v.mode==='walk'&&v.room===living&&(!v.probeRooms||v.probes>0);
-  },{living,previous},timeout);
+  await page.evaluate(()=>window.previewScene.mode('dollhouse'));
+  await view.waitForFunction(previous=>{
+   const v=window.__irgeView();return v.ready&&v.frames>previous&&v.mode==='aerial'&&!v.roofVisible;
+  },previous,timeout);
+  const before=await view.evaluate(()=>window.__irgeView());
+  const box=await frame.locator('#screen').boundingBox();
+  // Tilt the existing orbit camera to reveal furnishing behind the interior walls.
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y+box.height*.085,{steps:5});
+  await page.mouse.up();
+  await view.waitForFunction(before=>{
+   const v=window.__irgeView();return !v.roofVisible&&v.frames>before.frames&&v.camera[1]>before.camera[1]+.5;
+  },before,timeout);
   const interior=await take('interior');
   assert.notEqual(digest(exterior),digest(interior));
   assert.deepEqual(errors,[]);assert.deepEqual(foreign,[]);

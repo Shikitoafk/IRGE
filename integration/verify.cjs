@@ -179,9 +179,10 @@ async function customerTools(page,hash) {
   const png=await fs.readFile(await plot.path());
   assert.equal(png.readUInt32BE(0),0x89504e47);
   await capture(page,'118-land');
-  await page.locator('#siteUse').click();
+  await page.locator('#siteClose').click();
   assert.equal(await page.evaluate(()=>IRGEPanoramaPlan.hash(options[selected])),hash);
   await page.locator('#workspaceBudget').click();
+  await page.locator('#budgetInputs summary').click();
   for(const [field,value] of Object.entries({ceiling:23000000,materialsLow:60000,materialsHigh:65000,laborLow:30000,laborHigh:35000})) {
     await page.locator(`[name=${field}]`).fill(String(value));
   }
