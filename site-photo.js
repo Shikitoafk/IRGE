@@ -31,6 +31,7 @@
   rendered=null;
   active=null;
   delete dlg.dataset.geometryHash;
+  delete dlg.dataset.assetVersion;
   state('idle','');
  }
  function resetMask(){
@@ -99,6 +100,8 @@
     return;
    }
    if(selection.assetProfile==='reference')throw Error('Detailed PBR scene required');
+   const knownVersion=activePbrVersions.has(pbrVersionKey(key,planId,hash));
+   if((knownVersion||selection.assetVersion!==undefined)&&!await confirmPbrVersion(key,planId,hash,selection))throw Error('Wrong verified asset version');
    const engine=await getEngine();
    signal.throwIfAborted();
    const instance=await engine.mountMontage({selection,hash,signal,onTransfer:(loaded,total)=>{
@@ -114,6 +117,7 @@
    if(instance.hash!==hash){instance.dispose();throw Error('Wrong verified model');}
    montage=instance;
    dlg.dataset.geometryHash=hash;
+   if(selection.assetVersion)dlg.dataset.assetVersion=selection.assetVersion;
    state('ready','');
    drawSoon();
   }catch(error){

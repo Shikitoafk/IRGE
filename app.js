@@ -3,6 +3,18 @@ const $=x=>document.getElementById(x), canvas=$('view'), ctx=canvas.getContext('
 let matchRows=[],matchHouseJobs=[],matchOfferKey=null,matchRequestId=null,preferLive=false;
 let options=[],selected=0,mode='3d',roof=false,yaw=-2.38,elevation=.67,zoom=1,active=null;
 const fmt=(v)=>new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(v);
+const activePbrVersions=new Map();
+const pbrVersionKey=(key,id,hash)=>JSON.stringify([key,id,hash]);
+async function confirmPbrVersion(key,id,hash,result,expected){
+ const parts=['model','roof','illumination'].map(role=>result.asset?.[role]?.sha256);
+ if(!parts.every(value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)))return false;
+ const input=new TextEncoder().encode(JSON.stringify(['irge.pbr-bundle/1',hash,...parts]));
+ const computed=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input)),byte=>byte.toString(16).padStart(2,'0')).join('');
+ const token=pbrVersionKey(key,id,hash),prior=activePbrVersions.get(token);
+ if(result.assetVersion!==computed||(expected&&computed!==expected)||(prior&&computed!==prior))return false;
+ activePbrVersions.set(token,computed);
+ return true;
+}
 function brief(){return {area:Number($('area').value),bed:Number($('bed').value),bath:Number($('bath').value),utility:$('utility').checked};}
 function choose(v){
  selected=v;preferLive=Boolean(document.documentElement.dataset.resultViews);
@@ -741,13 +753,10 @@ function setupResultViews(){
   if(result.status==='generation_unsupported')return preset?(useReference?localDemo:{state:'failed'}):{state:'unsupported'};
   if(result.status!=='asset'||result.asset?.schema!=='irge.house-assets/1'||
      (useReference?result.assetProfile==='pbr':result.assetProfile==='reference'))return {state:'failed'};
-  if(result.assetVersion!==undefined&&!useReference){
-   const encoder=new TextEncoder();
-   const parts=['model','roof','illumination'].map(role=>result.asset[role]?.sha256);
-   if(!parts.every(digest=>typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest)))return {state:'failed'};
-   const bytes=encoder.encode(JSON.stringify(['irge.pbr-bundle/1',hash,...parts]));
-   const version=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),byte=>byte.toString(16).padStart(2,'0')).join('');
-   if(result.assetVersion!==version)return {state:'failed'};
+  if(!useReference){
+   const expected=offerProgress?.key===key?offerProgress.entries.get(id)?.assetVersion:null;
+   const known=expected||activePbrVersions.has(pbrVersionKey(key,id,hash));
+   if((known||result.assetVersion!==undefined)&&!await confirmPbrVersion(key,id,hash,result,expected))return {state:'failed'};
   }
   return {state:'available',binding:{hash,response:result},hasReference:result.assetProfile!=='pbr'};
  }
