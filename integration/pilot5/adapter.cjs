@@ -16,12 +16,12 @@ function validates(plan,intent){
   } catch { return false; }
 }
 
-function propose(intent,requestId){
+function proposeWith(intent,requestId,{filename,expectedCheckpointSha256}){
   const {brief,maxWidth,maxDepth,allowRotation}=intent;
   if(maxWidth!==null&&maxDepth!==null&&maxWidth*maxDepth<brief.area)return [];
   const seed=parseInt(House.sha256(intent.key+'|'+requestId).slice(0,8),16);
   const input={brief:{...brief,width:maxWidth,depth:maxDepth,allowRotation},seed};
-  const child=spawnSync(process.execPath,['--max-old-space-size=112',path.join(__dirname,'inference.cjs')],{
+  const child=spawnSync(process.execPath,['--max-old-space-size=112',filename],{
     input:JSON.stringify(input),encoding:'utf8',timeout:workerTimeoutMs,maxBuffer:4*1024*1024,
     windowsHide:true,env:{...process.env,CUDA_VISIBLE_DEVICES:'-1',NODE_OPTIONS:''},
   });
@@ -29,11 +29,19 @@ function propose(intent,requestId){
   try {
     return JSON.parse(child.stdout).candidates.flatMap(({houseSpec,generation})=>{
       House.validate(houseSpec);
-      if(generation?.kind!=='learned'||generation.checkpointSha256!==checkpointSha256||
+      if(generation?.kind!=='learned'||generation.checkpointSha256!==expectedCheckpointSha256||
         generation.geometryHash!==houseSpec.hash||generation.seed!==seed||!validates(houseSpec.p,intent))return [];
       return [{plan:houseSpec.p,generation,id:houseSpec.hash}];
     });
   } catch { return []; }
 }
 
-module.exports={propose,validates,likeGeometry};
+function createAdapter({filename,expectedCheckpointSha256}){
+  return {propose:(intent,requestId)=>proposeWith(intent,requestId,{filename,expectedCheckpointSha256}),
+    validates,likeGeometry};
+}
+
+module.exports={
+  ...createAdapter({filename:path.join(__dirname,'inference.cjs'),expectedCheckpointSha256:checkpointSha256}),
+  createAdapter,
+};

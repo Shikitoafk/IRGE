@@ -1,0 +1,75 @@
+{
+  "brief": {
+    "bed": 4,
+    "bath": 3,
+    "utility": true,
+    "area": 168.73
+  },
+  "seed": 651752,
+  "pilot6": {
+    "generation": {
+      "kind": "learned",
+      "checkpoint": "gru-quality",
+      "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+      "seed": 651752,
+      "trial": 3,
+      "geometryHash": "5fc2f53abf2e7ece350308f12f8d213c55aee8cd72f76ee7da69217463091357",
+      "decoding": "sample-validate-repair"
+    },
+    "footprint": [
+      12.451541849267898,
+      13.550932249400155
+    ],
+    "quality": {
+      "score": 87.35579109557236,
+      "old": 11,
+      "originalRoutes": 11,
+      "portalRoutes": 11,
+      "rooms": 11,
+      "proportionsFlagged": 0,
+      "bedroomDoorSeparation": 7.280186888518571,
+      "livingKitchenDoorDistance": 2.235031890671368,
+      "familyBathDistance": 1.7904406694930988,
+      "guestDistance": 0.9116559336451485,
+      "circulationFraction": 0.12703229395885027,
+      "occupied": 6,
+      "glazed": 6,
+      "sufficientGlazing": 0,
+      "averageGlazingRatio": 0.09013361454835661
+    }
+  },
+  "pilot5": {
+    "generation": {
+      "kind": "learned",
+      "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+      "checkpoint": "pilot-4-a16051a",
+      "seed": 651752,
+      "trial": 13,
+      "geometryHash": "788d529a02d9ca092817f32f87116697a257d69f314f428aaa58278faf76c278",
+      "decoding": "sample-validate-repair",
+      "geometry": "deterministic",
+      "rehearsal": false
+    },
+    "footprint": [
+      11.66761468998302,
+      14.461396307923975
+    ],
+    "quality": {
+      "score": 87.3333783164757,
+      "old": 11,
+      "originalRoutes": 11,
+      "portalRoutes": 11,
+      "rooms": 11,
+      "proportionsFlagged": 0,
+      "bedroomDoorSeparation": 8.006686056657681,
+      "livingKitchenDoorDistance": 1.8658292042506948,
+      "familyBathDistance": 2.0196678944840056,
+      "guestDistance": 1.2600247626614325,
+      "circulationFraction": 0.1370325631794539,
+      "occupied": 6,
+      "glazed": 6,
+      "sufficientGlazing": 0,
+      "averageGlazingRatio": 0.09465677173605114
+    }
+  }
+}

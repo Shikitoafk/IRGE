@@ -95,4 +95,4 @@ const learned=learn?require('./release/backend/learned/adapter.cjs'):null;`],
   fs.writeFileSync(path.join(out,'RELEASE.json'),JSON.stringify({...meta,pilot5:'local-opt-in'},null,2)+'\n');
 }
 if(require.main===module)main(...process.argv.slice(2));
-module.exports={allowInterruptedRetry};
+module.exports={allowInterruptedRetry,packagePilot5:main};

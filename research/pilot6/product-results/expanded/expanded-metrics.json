@@ -1,0 +1,1052 @@
+{
+  "suiteSeed": 279113,
+  "pointsPerGroup": 16,
+  "newShapesSearched": 12330,
+  "sourceWeights": [
+    {
+      "seed": 19427,
+      "sha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+      "parameters": 20904
+    },
+    {
+      "seed": 31817,
+      "sha256": "0536e96308c5237bee3082fbf0dde223f5e92f0f07c00b827171eb7dcfec0bac",
+      "parameters": 20904
+    },
+    {
+      "seed": 73139,
+      "sha256": "7365f097ce80b674e10942023d15dc821736c529c12319ef7642ae4140582ebb",
+      "parameters": 20904
+    }
+  ],
+  "positive": {
+    "pilot5-native": {
+      "briefs": 96,
+      "five": 95,
+      "tried": 2304,
+      "rawValid": 2117,
+      "rawClear": 2117,
+      "repaired": 0,
+      "nearExcluded": 2,
+      "selected": 479,
+      "unfilled": 1,
+      "crossHall": 27,
+      "meanOrders": 12.625,
+      "p90Ms": 130.77890000000116,
+      "quality": 83.09676209909449,
+      "proportionFlags": 0.14865791828213584,
+      "privacyMeters": 6.782186085386614,
+      "livingKitchenMeters": 3.0211790884513188,
+      "glazingShare": 0.19118202604632675,
+      "viewpoints": 0.984582252588516
+    },
+    "pilot5-common": {
+      "briefs": 96,
+      "five": 93,
+      "tried": 2304,
+      "rawValid": 1289,
+      "rawClear": 1173,
+      "repaired": 47,
+      "nearExcluded": 2,
+      "selected": 476,
+      "unfilled": 4,
+      "crossHall": 29,
+      "meanOrders": 9.760416666666666,
+      "p90Ms": 8.739599999999882,
+      "quality": 83.6593897577943,
+      "proportionFlags": 0.1462785114045621,
+      "privacyMeters": 6.823312410127454,
+      "livingKitchenMeters": 2.805177749723685,
+      "glazingShare": 0.17320928371348548,
+      "viewpoints": 0.9874373992021057
+    },
+    "procedural": {
+      "briefs": 96,
+      "five": 96,
+      "tried": 2304,
+      "rawValid": 2304,
+      "rawClear": 2093,
+      "repaired": 0,
+      "nearExcluded": 21,
+      "selected": 480,
+      "unfilled": 0,
+      "crossHall": 9,
+      "meanOrders": 14.135416666666666,
+      "p90Ms": 55.627300000000105,
+      "quality": 85.79870855574258,
+      "proportionFlags": 0.02086805555555555,
+      "privacyMeters": 6.668614259541385,
+      "livingKitchenMeters": 2.433615586459363,
+      "glazingShare": 0.14498511904761902,
+      "viewpoints": 0.9775357744107739
+    },
+    "gru-19427": {
+      "briefs": 96,
+      "five": 96,
+      "tried": 2304,
+      "rawValid": 2008,
+      "rawClear": 1893,
+      "repaired": 66,
+      "nearExcluded": 2,
+      "selected": 480,
+      "unfilled": 0,
+      "crossHall": 10,
+      "meanOrders": 14.145833333333334,
+      "p90Ms": 65.0023000000001,
+      "quality": 86.64405710007667,
+      "proportionFlags": 0.01134920634920635,
+      "privacyMeters": 7.241604446236121,
+      "livingKitchenMeters": 2.343588351210884,
+      "glazingShare": 0.16046626984127008,
+      "viewpoints": 0.9958491161616164
+    },
+    "gru-31817": {
+      "briefs": 96,
+      "five": 96,
+      "tried": 2304,
+      "rawValid": 2011,
+      "rawClear": 1892,
+      "repaired": 63,
+      "nearExcluded": 5,
+      "selected": 480,
+      "unfilled": 0,
+      "crossHall": 16,
+      "meanOrders": 14.239583333333334,
+      "p90Ms": 64.7361000000019,
+      "quality": 86.59113034043308,
+      "proportionFlags": 0.01285218253968254,
+      "privacyMeters": 7.19411788319606,
+      "livingKitchenMeters": 2.3419923012025268,
+      "glazingShare": 0.16399801587301607,
+      "viewpoints": 0.9948074494949495
+    },
+    "gru-73139": {
+      "briefs": 96,
+      "five": 96,
+      "tried": 2304,
+      "rawValid": 1962,
+      "rawClear": 1836,
+      "repaired": 76,
+      "nearExcluded": 4,
+      "selected": 480,
+      "unfilled": 0,
+      "crossHall": 11,
+      "meanOrders": 14.041666666666666,
+      "p90Ms": 64.20089999999982,
+      "quality": 86.65473144353714,
+      "proportionFlags": 0.010877976190476191,
+      "privacyMeters": 7.160981271380409,
+      "livingKitchenMeters": 2.2884305830757614,
+      "glazingShare": 0.15949900793650817,
+      "viewpoints": 0.9967487373737373
+    }
+  },
+  "unseenPrograms": {
+    "pilot5-native": {
+      "briefs": 48,
+      "five": 47,
+      "tried": 1152,
+      "rawValid": 1152,
+      "rawClear": 1152,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 239,
+      "unfilled": 1,
+      "crossHall": 0,
+      "meanOrders": 11.895833333333334,
+      "p90Ms": 136.79429999999775,
+      "quality": 81.3612498739439,
+      "proportionFlags": 0.21613867304243875,
+      "privacyMeters": 6.918584306879166,
+      "livingKitchenMeters": 3.2738359345951342,
+      "glazingShare": 0.18490735206216363,
+      "viewpoints": 0.9842198131947083
+    },
+    "pilot5-common": {
+      "briefs": 48,
+      "five": 45,
+      "tried": 1152,
+      "rawValid": 472,
+      "rawClear": 443,
+      "repaired": 12,
+      "nearExcluded": 0,
+      "selected": 236,
+      "unfilled": 4,
+      "crossHall": 0,
+      "meanOrders": 8.5,
+      "p90Ms": 7.770599999999831,
+      "quality": 82.88563457354935,
+      "proportionFlags": 0.18889225181598054,
+      "privacyMeters": 7.061932746019163,
+      "livingKitchenMeters": 2.609394868452251,
+      "glazingShare": 0.1447639225181597,
+      "viewpoints": 0.9878552473891455
+    },
+    "procedural": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 1152,
+      "rawClear": 1083,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 0,
+      "meanOrders": 14.479166666666666,
+      "p90Ms": 35.34279999999853,
+      "quality": 86.03768410942871,
+      "proportionFlags": 0.02666666666666667,
+      "privacyMeters": 7.173059155198806,
+      "livingKitchenMeters": 2.353181133945921,
+      "glazingShare": 0.11226190476190467,
+      "viewpoints": 0.9866056397306394
+    },
+    "gru-19427": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 944,
+      "rawClear": 910,
+      "repaired": 17,
+      "nearExcluded": 0,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 0,
+      "meanOrders": 14.020833333333334,
+      "p90Ms": 66.81490000000122,
+      "quality": 86.80500699765766,
+      "proportionFlags": 0.008184523809523806,
+      "privacyMeters": 7.56415219910165,
+      "livingKitchenMeters": 2.21737956253697,
+      "glazingShare": 0.10877976190476181,
+      "viewpoints": 0.9974431818181818
+    },
+    "gru-31817": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 943,
+      "rawClear": 908,
+      "repaired": 16,
+      "nearExcluded": 0,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 0,
+      "meanOrders": 14.375,
+      "p90Ms": 65.06819999999789,
+      "quality": 86.728993350377,
+      "proportionFlags": 0.009523809523809521,
+      "privacyMeters": 7.446480163184585,
+      "livingKitchenMeters": 2.2097289358603383,
+      "glazingShare": 0.1324404761904761,
+      "viewpoints": 0.9977272727272727
+    },
+    "gru-73139": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 908,
+      "rawClear": 865,
+      "repaired": 25,
+      "nearExcluded": 0,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 0,
+      "meanOrders": 13.958333333333334,
+      "p90Ms": 63.30589999999938,
+      "quality": 86.70250851359657,
+      "proportionFlags": 0.010714285714285711,
+      "privacyMeters": 7.387710859016376,
+      "livingKitchenMeters": 2.2033372990237305,
+      "glazingShare": 0.12247023809523802,
+      "viewpoints": 0.9981060606060606
+    }
+  },
+  "unseenAreaBands": {
+    "pilot5-native": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 965,
+      "rawClear": 965,
+      "repaired": 0,
+      "nearExcluded": 2,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 27,
+      "meanOrders": 13.354166666666666,
+      "p90Ms": 95.70820000000094,
+      "quality": 84.82504302330689,
+      "proportionFlags": 0.08145833333333338,
+      "privacyMeters": 6.646356189816956,
+      "livingKitchenMeters": 2.769574979166441,
+      "glazingShare": 0.19743055555555564,
+      "viewpoints": 0.9849431818181816
+    },
+    "pilot5-common": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 817,
+      "rawClear": 730,
+      "repaired": 35,
+      "nearExcluded": 2,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 29,
+      "meanOrders": 11.020833333333334,
+      "p90Ms": 9.476999999998952,
+      "quality": 84.42024902230179,
+      "proportionFlags": 0.10437500000000018,
+      "privacyMeters": 6.588669079833938,
+      "livingKitchenMeters": 2.9976975829739305,
+      "glazingShare": 0.20118055555555572,
+      "viewpoints": 0.987026515151515
+    },
+    "procedural": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 1152,
+      "rawClear": 1010,
+      "repaired": 0,
+      "nearExcluded": 21,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 9,
+      "meanOrders": 13.791666666666666,
+      "p90Ms": 56.51670000000013,
+      "quality": 85.55973300205643,
+      "proportionFlags": 0.015069444444444443,
+      "privacyMeters": 6.164169363883968,
+      "livingKitchenMeters": 2.5140500389728064,
+      "glazingShare": 0.17770833333333336,
+      "viewpoints": 0.968465909090909
+    },
+    "gru-19427": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 1064,
+      "rawClear": 983,
+      "repaired": 49,
+      "nearExcluded": 2,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 10,
+      "meanOrders": 14.270833333333334,
+      "p90Ms": 64.70360000000073,
+      "quality": 86.4831072024956,
+      "proportionFlags": 0.014513888888888889,
+      "privacyMeters": 6.919056693370578,
+      "livingKitchenMeters": 2.469797139884797,
+      "glazingShare": 0.2121527777777778,
+      "viewpoints": 0.9942550505050505
+    },
+    "gru-31817": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 1068,
+      "rawClear": 984,
+      "repaired": 47,
+      "nearExcluded": 5,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 16,
+      "meanOrders": 14.104166666666666,
+      "p90Ms": 64.7361000000019,
+      "quality": 86.4532673304892,
+      "proportionFlags": 0.016180555555555556,
+      "privacyMeters": 6.941755603207515,
+      "livingKitchenMeters": 2.4742556665447166,
+      "glazingShare": 0.19555555555555554,
+      "viewpoints": 0.9918876262626262
+    },
+    "gru-73139": {
+      "briefs": 48,
+      "five": 48,
+      "tried": 1152,
+      "rawValid": 1054,
+      "rawClear": 971,
+      "repaired": 51,
+      "nearExcluded": 4,
+      "selected": 240,
+      "unfilled": 0,
+      "crossHall": 11,
+      "meanOrders": 14.125,
+      "p90Ms": 65.15489999999409,
+      "quality": 86.60695437347775,
+      "proportionFlags": 0.011041666666666668,
+      "privacyMeters": 6.934251683744435,
+      "livingKitchenMeters": 2.3735238671277887,
+      "glazingShare": 0.1965277777777778,
+      "viewpoints": 0.9953914141414141
+    }
+  },
+  "impossible": {
+    "pilot5-native": {
+      "briefs": 3,
+      "five": 0,
+      "tried": 72,
+      "rawValid": 0,
+      "rawClear": 0,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 0,
+      "unfilled": 15,
+      "crossHall": 0,
+      "meanOrders": 0,
+      "p90Ms": 2.6860000000015134,
+      "quality": null,
+      "proportionFlags": null,
+      "privacyMeters": null,
+      "livingKitchenMeters": null,
+      "glazingShare": null,
+      "viewpoints": null
+    },
+    "pilot5-common": {
+      "briefs": 3,
+      "five": 0,
+      "tried": 72,
+      "rawValid": 0,
+      "rawClear": 0,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 0,
+      "unfilled": 15,
+      "crossHall": 0,
+      "meanOrders": 0,
+      "p90Ms": 3.5472000000008848,
+      "quality": null,
+      "proportionFlags": null,
+      "privacyMeters": null,
+      "livingKitchenMeters": null,
+      "glazingShare": null,
+      "viewpoints": null
+    },
+    "procedural": {
+      "briefs": 3,
+      "five": 0,
+      "tried": 72,
+      "rawValid": 0,
+      "rawClear": 0,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 0,
+      "unfilled": 15,
+      "crossHall": 0,
+      "meanOrders": 0,
+      "p90Ms": 19.799400000003516,
+      "quality": null,
+      "proportionFlags": null,
+      "privacyMeters": null,
+      "livingKitchenMeters": null,
+      "glazingShare": null,
+      "viewpoints": null
+    },
+    "gru-19427": {
+      "briefs": 3,
+      "five": 0,
+      "tried": 72,
+      "rawValid": 0,
+      "rawClear": 0,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 0,
+      "unfilled": 15,
+      "crossHall": 0,
+      "meanOrders": 0,
+      "p90Ms": 53.923900000001595,
+      "quality": null,
+      "proportionFlags": null,
+      "privacyMeters": null,
+      "livingKitchenMeters": null,
+      "glazingShare": null,
+      "viewpoints": null
+    },
+    "gru-31817": {
+      "briefs": 3,
+      "five": 0,
+      "tried": 72,
+      "rawValid": 0,
+      "rawClear": 0,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 0,
+      "unfilled": 15,
+      "crossHall": 0,
+      "meanOrders": 0,
+      "p90Ms": 51.43379999999888,
+      "quality": null,
+      "proportionFlags": null,
+      "privacyMeters": null,
+      "livingKitchenMeters": null,
+      "glazingShare": null,
+      "viewpoints": null
+    },
+    "gru-73139": {
+      "briefs": 3,
+      "five": 0,
+      "tried": 72,
+      "rawValid": 0,
+      "rawClear": 0,
+      "repaired": 0,
+      "nearExcluded": 0,
+      "selected": 0,
+      "unfilled": 15,
+      "crossHall": 0,
+      "meanOrders": 0,
+      "p90Ms": 56.91449999999895,
+      "quality": null,
+      "proportionFlags": null,
+      "privacyMeters": null,
+      "livingKitchenMeters": null,
+      "glazingShare": null,
+      "viewpoints": null
+    }
+  },
+  "contrasts": [
+    {
+      "name": "gru-19427",
+      "baseline": "pilot5-native",
+      "metrics": {
+        "quality": {
+          "matched": 95,
+          "meanDifference": 3.3741157705615215,
+          "exploratoryClusterBootstrap95": [
+            1.0659082488091502,
+            7.321389644527245
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 95,
+          "meanDifference": -0.13002005012531317,
+          "exploratoryClusterBootstrap95": [
+            -0.27988223246287747,
+            -0.03562500000000002
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 95,
+          "meanDifference": 0.4836062006008989,
+          "exploratoryClusterBootstrap95": [
+            0.21066055381221074,
+            0.8012064435406948
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 95,
+          "meanDifference": -0.67005936679237,
+          "exploratoryClusterBootstrap95": [
+            -1.4346840331304047,
+            -0.20893882562314733
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 95,
+          "meanDifference": -0.024320802005012545,
+          "exploratoryClusterBootstrap95": [
+            -0.07313069908814591,
+            0.021666666666666667
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 95,
+          "meanDifference": 0.010587453482190323,
+          "exploratoryClusterBootstrap95": [
+            0.008301767676767666,
+            0.013872596937113063
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-19427",
+      "baseline": "pilot5-common",
+      "metrics": {
+        "quality": {
+          "matched": 93,
+          "meanDifference": 2.8857741173538574,
+          "exploratoryClusterBootstrap95": [
+            1.6348596484647022,
+            4.783305544186058
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 93,
+          "meanDifference": -0.13095750128008188,
+          "exploratoryClusterBootstrap95": [
+            -0.21284072249589475,
+            -0.07493055555555553
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 93,
+          "meanDifference": 0.4114313711353,
+          "exploratoryClusterBootstrap95": [
+            0.3148765199248935,
+            0.5203455589077209
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 93,
+          "meanDifference": -0.46416539427885267,
+          "exploratoryClusterBootstrap95": [
+            -0.7075981978105128,
+            -0.24656827279220506
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 93,
+          "meanDifference": -0.011664106502816173,
+          "exploratoryClusterBootstrap95": [
+            -0.049722222222222216,
+            0.025833333333333344
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 93,
+          "meanDifference": 0.00837949386336483,
+          "exploratoryClusterBootstrap95": [
+            0.005286195286195292,
+            0.011079545454545462
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-19427",
+      "baseline": "procedural",
+      "metrics": {
+        "quality": {
+          "matched": 96,
+          "meanDifference": 0.8453485443341083,
+          "exploratoryClusterBootstrap95": [
+            0.2880948341093939,
+            1.4806279106639681
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 96,
+          "meanDifference": -0.009518849206349206,
+          "exploratoryClusterBootstrap95": [
+            -0.02987599206349206,
+            0.0046875
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 96,
+          "meanDifference": 0.5729901866947286,
+          "exploratoryClusterBootstrap95": [
+            0.2895803569206145,
+            1.0240711245714444
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 96,
+          "meanDifference": -0.09002723524847943,
+          "exploratoryClusterBootstrap95": [
+            -0.20001187159881742,
+            0.05287632839285736
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 96,
+          "meanDifference": 0.015481150793650797,
+          "exploratoryClusterBootstrap95": [
+            -0.024419642857142848,
+            0.055555555555555546
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 96,
+          "meanDifference": 0.01831334175084175,
+          "exploratoryClusterBootstrap95": [
+            0.0066235269360269316,
+            0.03458543771043769
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-31817",
+      "baseline": "pilot5-native",
+      "metrics": {
+        "quality": {
+          "matched": 95,
+          "meanDifference": 3.3304488070938363,
+          "exploratoryClusterBootstrap95": [
+            1.0342326339551835,
+            7.20265909045751
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 95,
+          "meanDifference": -0.12880200501253128,
+          "exploratoryClusterBootstrap95": [
+            -0.2776548899129543,
+            -0.03500000000000001
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 95,
+          "meanDifference": 0.4379191837389207,
+          "exploratoryClusterBootstrap95": [
+            0.18008603605925622,
+            0.7028146568654866
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 95,
+          "meanDifference": -0.6668620267075197,
+          "exploratoryClusterBootstrap95": [
+            -1.381886536273303,
+            -0.2717334160308362
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 95,
+          "meanDifference": -0.020150375939849627,
+          "exploratoryClusterBootstrap95": [
+            -0.0590273556231003,
+            0.013124999999999993
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 95,
+          "meanDifference": 0.00972620946305156,
+          "exploratoryClusterBootstrap95": [
+            0.005092592592592579,
+            0.013945910720104253
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-31817",
+      "baseline": "pilot5-common",
+      "metrics": {
+        "quality": {
+          "matched": 93,
+          "meanDifference": 2.821997388951476,
+          "exploratoryClusterBootstrap95": [
+            1.6948911801532527,
+            4.514842582376541
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 93,
+          "meanDifference": -0.12879160266257034,
+          "exploratoryClusterBootstrap95": [
+            -0.2075041050903119,
+            -0.07375000000000002
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 93,
+          "meanDifference": 0.37038432691482515,
+          "exploratoryClusterBootstrap95": [
+            0.27723794542865104,
+            0.4552414783387292
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 93,
+          "meanDifference": -0.4653425439951121,
+          "exploratoryClusterBootstrap95": [
+            -0.6473120499056483,
+            -0.2740846875027445
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 93,
+          "meanDifference": -0.011397849462365592,
+          "exploratoryClusterBootstrap95": [
+            -0.025161290322580653,
+            -7.709882115452476e-19
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 93,
+          "meanDifference": 0.007304225046160523,
+          "exploratoryClusterBootstrap95": [
+            0.002546296296296285,
+            0.012322146193113934
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-31817",
+      "baseline": "procedural",
+      "metrics": {
+        "quality": {
+          "matched": 96,
+          "meanDifference": 0.7924217846905828,
+          "exploratoryClusterBootstrap95": [
+            0.22508056709032687,
+            1.4803104226994546
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 96,
+          "meanDifference": -0.008015873015873013,
+          "exploratoryClusterBootstrap95": [
+            -0.02658730158730159,
+            0.005833333333333333
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 96,
+          "meanDifference": 0.5255036236546644,
+          "exploratoryClusterBootstrap95": [
+            0.1845853582624669,
+            1.0569461278544876
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 96,
+          "meanDifference": -0.09162328525683616,
+          "exploratoryClusterBootstrap95": [
+            -0.24520541595165157,
+            0.11375484499331005
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 96,
+          "meanDifference": 0.019012896825396832,
+          "exploratoryClusterBootstrap95": [
+            -0.01112103174603174,
+            0.05567956349206348
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 96,
+          "meanDifference": 0.017271675084175073,
+          "exploratoryClusterBootstrap95": [
+            0.006697180134680133,
+            0.03420664983164979
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-73139",
+      "baseline": "pilot5-native",
+      "metrics": {
+        "quality": {
+          "matched": 95,
+          "meanDifference": 3.4255602474751567,
+          "exploratoryClusterBootstrap95": [
+            1.162208519280912,
+            7.258299417384627
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 95,
+          "meanDifference": -0.1319999999999999,
+          "exploratoryClusterBootstrap95": [
+            -0.28021505376344075,
+            -0.03791666666666669
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 95,
+          "meanDifference": 0.40572675068414815,
+          "exploratoryClusterBootstrap95": [
+            0.19178473593510637,
+            0.6581216544015367
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 95,
+          "meanDifference": -0.7282169233029464,
+          "exploratoryClusterBootstrap95": [
+            -1.4286903175265624,
+            -0.3164610994756411
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 95,
+          "meanDifference": -0.025899749373433582,
+          "exploratoryClusterBootstrap95": [
+            -0.07567287784679086,
+            0.018819444444444448
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 95,
+          "meanDifference": 0.011687931951089836,
+          "exploratoryClusterBootstrap95": [
+            0.0087673611111111,
+            0.015070055392636037
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-73139",
+      "baseline": "pilot5-common",
+      "metrics": {
+        "quality": {
+          "matched": 93,
+          "meanDifference": 2.8707236003494208,
+          "exploratoryClusterBootstrap95": [
+            1.7487779213880315,
+            4.499073805233324
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 93,
+          "meanDifference": -0.1302150537634408,
+          "exploratoryClusterBootstrap95": [
+            -0.20356321839080443,
+            -0.07833333333333335
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 93,
+          "meanDifference": 0.33112536957569116,
+          "exploratoryClusterBootstrap95": [
+            0.2516494477717132,
+            0.4351034475146672
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 93,
+          "meanDifference": -0.5170891243271568,
+          "exploratoryClusterBootstrap95": [
+            -0.7745286541529178,
+            -0.263026431405628
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 93,
+          "meanDifference": -0.012662570404505885,
+          "exploratoryClusterBootstrap95": [
+            -0.04094214029697902,
+            0.008229166666666671
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 93,
+          "meanDifference": 0.009308135114586724,
+          "exploratoryClusterBootstrap95": [
+            0.005190796857463519,
+            0.01316813973063972
+          ],
+          "blocks": 6
+        }
+      }
+    },
+    {
+      "name": "gru-73139",
+      "baseline": "procedural",
+      "metrics": {
+        "quality": {
+          "matched": 96,
+          "meanDifference": 0.8560228877945687,
+          "exploratoryClusterBootstrap95": [
+            0.38996094115571395,
+            1.4482580800781761
+          ],
+          "blocks": 6
+        },
+        "proportionFlags": {
+          "matched": 96,
+          "meanDifference": -0.009990079365079367,
+          "exploratoryClusterBootstrap95": [
+            -0.025734126984126995,
+            0.0016666666666666668
+          ],
+          "blocks": 6
+        },
+        "privacyMeters": {
+          "matched": 96,
+          "meanDifference": 0.4923670118390214,
+          "exploratoryClusterBootstrap95": [
+            0.16812331967450753,
+            0.9623837664000235
+          ],
+          "blocks": 6
+        },
+        "livingKitchenMeters": {
+          "matched": 96,
+          "meanDifference": -0.14518500338360232,
+          "exploratoryClusterBootstrap95": [
+            -0.29584040844900983,
+            0.03294153330589711
+          ],
+          "blocks": 6
+        },
+        "glazingShare": {
+          "matched": 96,
+          "meanDifference": 0.014513888888888894,
+          "exploratoryClusterBootstrap95": [
+            -0.026145833333333326,
+            0.061701388888888875
+          ],
+          "blocks": 6
+        },
+        "viewpoints": {
+          "matched": 96,
+          "meanDifference": 0.01921296296296296,
+          "exploratoryClusterBootstrap95": [
+            0.008712121212121211,
+            0.03491687710437708
+          ],
+          "blocks": 6
+        }
+      }
+    }
+  ]
+}

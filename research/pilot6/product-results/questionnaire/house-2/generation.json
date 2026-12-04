@@ -1,0 +1,11 @@
+{
+  "kind": "learned",
+  "checkpoint": "pilot-6-d286507-gru-quality",
+  "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+  "seed": 2348875561,
+  "trial": 18,
+  "geometryHash": "0a9e2d4c9308022010f9ee85ad140900ae02adaa53eb120edf2c3f3592ec44af",
+  "decoding": "sample-validate-repair",
+  "geometry": "deterministic",
+  "rehearsal": false
+}

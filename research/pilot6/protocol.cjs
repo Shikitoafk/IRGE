@@ -137,7 +137,7 @@ function cohorts(R, pilot4) {
   }
   assert.equal(train.length, 378);
   assert.equal(validation.length, 72);
-  return {train, validation, test, impossible, historicBriefKeys: new Set(old.map(key)).size};
+  return {train, validation, test, impossible, historicBriefKeys: new Set(old.map(key)).size, usedKeys:used};
 }
 
 function attributes(spec, R) {
@@ -157,4 +157,4 @@ function attributes(spec, R) {
 }
 
 module.exports = {stages, classes, draws, tolerance, digest, mean, write, runtime, features,
-  geometryIndex, cohorts, attributes, program};
+  geometryIndex, cohorts, attributes, program, holdouts, reserved};

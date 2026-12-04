@@ -1,0 +1,1509 @@
+[
+  {
+    "id": "E01",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 104.85,
+      "bed": 2,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 1773248803,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E02",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 105.97,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 9.99,
+      "depth": 13.18,
+      "allowRotation": false
+    },
+    "seed": 3659801589,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E03",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 107.1,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 10.25,
+      "depth": 12.63,
+      "allowRotation": true
+    },
+    "seed": 1829868102,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E04",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 107.61,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 11.41,
+      "depth": 12.45,
+      "allowRotation": false
+    },
+    "seed": 1657582567,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E05",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 109.27,
+      "bed": 2,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 3012323742,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E06",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 110.53,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 10.2,
+      "depth": 13.46,
+      "allowRotation": false
+    },
+    "seed": 2618471348,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E07",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 111.66,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 10.46,
+      "depth": 12.89,
+      "allowRotation": true
+    },
+    "seed": 2824739211,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E08",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 112.66,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 11.68,
+      "depth": 12.74,
+      "allowRotation": false
+    },
+    "seed": 253666948,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E09",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 113.33,
+      "bed": 2,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 5200362,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E10",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 114.88,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 10.4,
+      "depth": 13.72,
+      "allowRotation": false
+    },
+    "seed": 1799807146,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E11",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 115.63,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 10.65,
+      "depth": 13.12,
+      "allowRotation": true
+    },
+    "seed": 1733199849,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E12",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 117.22,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 11.91,
+      "depth": 12.99,
+      "allowRotation": false
+    },
+    "seed": 1452080059,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E13",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 118.18,
+      "bed": 2,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 2084062360,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E14",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 119.37,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 10.6,
+      "depth": 13.98,
+      "allowRotation": false
+    },
+    "seed": 1516785393,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E15",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 120.56,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 10.87,
+      "depth": 13.4,
+      "allowRotation": true
+    },
+    "seed": 3732346805,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E16",
+    "group": 0,
+    "negative": false,
+    "brief": {
+      "area": 121.3,
+      "bed": 2,
+      "bath": 2,
+      "utility": true,
+      "width": 12.11,
+      "depth": 13.22,
+      "allowRotation": false
+    },
+    "seed": 1952345163,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E17",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 133.85,
+      "bed": 3,
+      "bath": 3,
+      "utility": false
+    },
+    "seed": 1718090715,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E18",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 134.78,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 11.26,
+      "depth": 14.86,
+      "allowRotation": false
+    },
+    "seed": 253667385,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E19",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 136.08,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 11.55,
+      "depth": 14.23,
+      "allowRotation": true
+    },
+    "seed": 415281491,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E20",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 138.03,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 12.92,
+      "depth": 14.1,
+      "allowRotation": false
+    },
+    "seed": 3203616147,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E21",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 138.91,
+      "bed": 3,
+      "bath": 3,
+      "utility": false
+    },
+    "seed": 1884474327,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E22",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 140.36,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 11.49,
+      "depth": 15.16,
+      "allowRotation": false
+    },
+    "seed": 1183442529,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E23",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 142.21,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 11.81,
+      "depth": 14.55,
+      "allowRotation": true
+    },
+    "seed": 841861979,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E24",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 143.3,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 13.17,
+      "depth": 14.36,
+      "allowRotation": false
+    },
+    "seed": 1514362030,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E25",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 145.13,
+      "bed": 3,
+      "bath": 3,
+      "utility": false
+    },
+    "seed": 3621618960,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E26",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 145.69,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 11.71,
+      "depth": 15.45,
+      "allowRotation": false
+    },
+    "seed": 3884206601,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E27",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 147.62,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 12.03,
+      "depth": 14.82,
+      "allowRotation": true
+    },
+    "seed": 584708623,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E28",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 148.69,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 13.41,
+      "depth": 14.63,
+      "allowRotation": false
+    },
+    "seed": 1385736349,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E29",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 150.08,
+      "bed": 3,
+      "bath": 3,
+      "utility": false
+    },
+    "seed": 3263025262,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E30",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 151.23,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 11.93,
+      "depth": 15.74,
+      "allowRotation": false
+    },
+    "seed": 2965858931,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E31",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 153.32,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 12.26,
+      "depth": 15.11,
+      "allowRotation": true
+    },
+    "seed": 1698964202,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E32",
+    "group": 1,
+    "negative": false,
+    "brief": {
+      "area": 154.03,
+      "bed": 3,
+      "bath": 3,
+      "utility": false,
+      "width": 13.65,
+      "depth": 14.89,
+      "allowRotation": false
+    },
+    "seed": 2026512618,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E33",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 166.84,
+      "bed": 5,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 2508097197,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E34",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 168.69,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 12.6,
+      "depth": 16.62,
+      "allowRotation": false
+    },
+    "seed": 2326129825,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E35",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 169.47,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 12.89,
+      "depth": 15.88,
+      "allowRotation": true
+    },
+    "seed": 3330567322,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E36",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 171.51,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 14.41,
+      "depth": 15.72,
+      "allowRotation": false
+    },
+    "seed": 4219393207,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E37",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 173.38,
+      "bed": 5,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 1944565967,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E38",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 174.58,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 12.82,
+      "depth": 16.91,
+      "allowRotation": false
+    },
+    "seed": 2987779293,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E39",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 175.7,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 13.12,
+      "depth": 16.17,
+      "allowRotation": true
+    },
+    "seed": 1555872656,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E40",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 177.96,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 14.67,
+      "depth": 16.01,
+      "allowRotation": false
+    },
+    "seed": 393294447,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E41",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 179.08,
+      "bed": 5,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 2582595051,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E42",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 180.59,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 13.04,
+      "depth": 17.2,
+      "allowRotation": false
+    },
+    "seed": 3740494929,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E43",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 181.94,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 13.35,
+      "depth": 16.46,
+      "allowRotation": true
+    },
+    "seed": 1899109829,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E44",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 183.97,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 14.92,
+      "depth": 16.28,
+      "allowRotation": false
+    },
+    "seed": 2370732168,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E45",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 185.04,
+      "bed": 5,
+      "bath": 2,
+      "utility": true
+    },
+    "seed": 4108932500,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E46",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 186.86,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 13.26,
+      "depth": 17.5,
+      "allowRotation": false
+    },
+    "seed": 3451981488,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E47",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 189.13,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 13.61,
+      "depth": 16.78,
+      "allowRotation": true
+    },
+    "seed": 2119923913,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E48",
+    "group": 2,
+    "negative": false,
+    "brief": {
+      "area": 190.1,
+      "bed": 5,
+      "bath": 2,
+      "utility": true,
+      "width": 15.17,
+      "depth": 16.55,
+      "allowRotation": false
+    },
+    "seed": 3618117719,
+    "kind": "unseen-program"
+  },
+  {
+    "id": "E49",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 81.11,
+      "bed": 2,
+      "bath": 1,
+      "utility": false
+    },
+    "seed": 1805470844,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E50",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 81.66,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 8.77,
+      "depth": 11.57,
+      "allowRotation": false
+    },
+    "seed": 251044773,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E51",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 82.1,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 8.97,
+      "depth": 11.05,
+      "allowRotation": true
+    },
+    "seed": 3284771525,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E52",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 82.6,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 10,
+      "depth": 10.91,
+      "allowRotation": false
+    },
+    "seed": 2088092325,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E53",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 83.16,
+      "bed": 2,
+      "bath": 1,
+      "utility": false
+    },
+    "seed": 480444981,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E54",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 83.71,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 8.87,
+      "depth": 11.71,
+      "allowRotation": false
+    },
+    "seed": 294206820,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E55",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 84.27,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 9.09,
+      "depth": 11.2,
+      "allowRotation": true
+    },
+    "seed": 303679975,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E56",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 84.74,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 10.13,
+      "depth": 11.05,
+      "allowRotation": false
+    },
+    "seed": 61484180,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E57",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 85.34,
+      "bed": 2,
+      "bath": 1,
+      "utility": false
+    },
+    "seed": 2134337021,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E58",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 85.74,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 8.98,
+      "depth": 11.85,
+      "allowRotation": false
+    },
+    "seed": 1476683402,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E59",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 86.41,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 9.2,
+      "depth": 11.34,
+      "allowRotation": true
+    },
+    "seed": 205919073,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E60",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 86.8,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 10.25,
+      "depth": 11.18,
+      "allowRotation": false
+    },
+    "seed": 3932946070,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E61",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 87.1,
+      "bed": 2,
+      "bath": 1,
+      "utility": false
+    },
+    "seed": 3056052795,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E62",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 87.79,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 9.09,
+      "depth": 11.99,
+      "allowRotation": false
+    },
+    "seed": 3605072193,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E63",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 88.35,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 9.31,
+      "depth": 11.47,
+      "allowRotation": true
+    },
+    "seed": 1532267869,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E64",
+    "group": 3,
+    "negative": false,
+    "brief": {
+      "area": 88.91,
+      "bed": 2,
+      "bath": 1,
+      "utility": false,
+      "width": 10.37,
+      "depth": 11.32,
+      "allowRotation": false
+    },
+    "seed": 3753908069,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E65",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 123.18,
+      "bed": 3,
+      "bath": 2,
+      "utility": false
+    },
+    "seed": 2672667689,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E66",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 123.96,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 10.8,
+      "depth": 14.25,
+      "allowRotation": false
+    },
+    "seed": 524818188,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E67",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 124.5,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 11.05,
+      "depth": 13.61,
+      "allowRotation": true
+    },
+    "seed": 4193477646,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E68",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 125.2,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 12.31,
+      "depth": 13.43,
+      "allowRotation": false
+    },
+    "seed": 4154329098,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E69",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 125.89,
+      "bed": 3,
+      "bath": 2,
+      "utility": false
+    },
+    "seed": 2256382332,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E70",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 126.64,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 10.92,
+      "depth": 14.4,
+      "allowRotation": false
+    },
+    "seed": 2056947115,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E71",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 127.61,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 11.18,
+      "depth": 13.78,
+      "allowRotation": true
+    },
+    "seed": 3721779037,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E72",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 128.18,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 12.45,
+      "depth": 13.59,
+      "allowRotation": false
+    },
+    "seed": 758715631,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E73",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 128.7,
+      "bed": 3,
+      "bath": 2,
+      "utility": false
+    },
+    "seed": 3890548379,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E74",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 129.43,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 11.04,
+      "depth": 14.56,
+      "allowRotation": false
+    },
+    "seed": 3055283822,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E75",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 130.04,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 11.29,
+      "depth": 13.91,
+      "allowRotation": true
+    },
+    "seed": 1699827028,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E76",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 130.99,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 12.59,
+      "depth": 13.73,
+      "allowRotation": false
+    },
+    "seed": 1419001009,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E77",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 131.38,
+      "bed": 3,
+      "bath": 2,
+      "utility": false
+    },
+    "seed": 2598972123,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E78",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 132.1,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 11.15,
+      "depth": 14.71,
+      "allowRotation": false
+    },
+    "seed": 761170383,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E79",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 133.17,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 11.42,
+      "depth": 14.08,
+      "allowRotation": true
+    },
+    "seed": 956063864,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E80",
+    "group": 4,
+    "negative": false,
+    "brief": {
+      "area": 133.79,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 12.72,
+      "depth": 13.88,
+      "allowRotation": false
+    },
+    "seed": 2671927246,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E81",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 164.5,
+      "bed": 4,
+      "bath": 3,
+      "utility": true
+    },
+    "seed": 824756749,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E82",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 165.34,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 12.47,
+      "depth": 16.46,
+      "allowRotation": false
+    },
+    "seed": 1983515801,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E83",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 165.92,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 12.75,
+      "depth": 15.71,
+      "allowRotation": true
+    },
+    "seed": 1112074963,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E84",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 167.32,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 14.23,
+      "depth": 15.52,
+      "allowRotation": false
+    },
+    "seed": 1404473765,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E85",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 167.83,
+      "bed": 4,
+      "bath": 3,
+      "utility": true
+    },
+    "seed": 1855534728,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E86",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 168.81,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 12.6,
+      "depth": 16.63,
+      "allowRotation": false
+    },
+    "seed": 352167869,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E87",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 169.83,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 12.9,
+      "depth": 15.9,
+      "allowRotation": true
+    },
+    "seed": 2265821012,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E88",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 170.64,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 14.37,
+      "depth": 15.68,
+      "allowRotation": false
+    },
+    "seed": 3774237851,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E89",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 171.34,
+      "bed": 4,
+      "bath": 3,
+      "utility": true
+    },
+    "seed": 9440030,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E90",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 172.36,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 12.73,
+      "depth": 16.8,
+      "allowRotation": false
+    },
+    "seed": 2631721356,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E91",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 173.16,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 13.03,
+      "depth": 16.05,
+      "allowRotation": true
+    },
+    "seed": 2860679339,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E92",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 173.8,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 14.5,
+      "depth": 15.82,
+      "allowRotation": false
+    },
+    "seed": 1407091783,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E93",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 174.78,
+      "bed": 4,
+      "bath": 3,
+      "utility": true
+    },
+    "seed": 1181512282,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E94",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 175.6,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 12.85,
+      "depth": 16.96,
+      "allowRotation": false
+    },
+    "seed": 1115847361,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E95",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 176.95,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 13.17,
+      "depth": 16.23,
+      "allowRotation": true
+    },
+    "seed": 3979638595,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "E96",
+    "group": 5,
+    "negative": false,
+    "brief": {
+      "area": 177.39,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 14.65,
+      "depth": 15.98,
+      "allowRotation": false
+    },
+    "seed": 2467997850,
+    "kind": "unseen-area-band"
+  },
+  {
+    "id": "N1",
+    "group": 6,
+    "negative": true,
+    "brief": {
+      "area": 89.63,
+      "bed": 2,
+      "bath": 1,
+      "utility": true,
+      "width": 4,
+      "depth": 9
+    },
+    "seed": 3524198109
+  },
+  {
+    "id": "N2",
+    "group": 6,
+    "negative": true,
+    "brief": {
+      "area": 167.35,
+      "bed": 4,
+      "bath": 3,
+      "utility": true,
+      "width": 6,
+      "depth": 8,
+      "allowRotation": true
+    },
+    "seed": 1653505673
+  },
+  {
+    "id": "N3",
+    "group": 6,
+    "negative": true,
+    "brief": {
+      "area": 133.08,
+      "bed": 3,
+      "bath": 2,
+      "utility": false,
+      "width": 7,
+      "depth": 9
+    },
+    "seed": 1861041037
+  }
+]

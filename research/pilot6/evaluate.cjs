@@ -220,3 +220,5 @@ if (require.main === module) {
   assert(Number.isInteger(offset) && offset >= 0 && offset <= 0xffffffff);
   evaluate(...args.slice(0, 5), offset);
 }
+
+module.exports = {procedural};

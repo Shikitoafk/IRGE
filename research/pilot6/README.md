@@ -2,6 +2,8 @@
 
 Pilot 6 trains new floor-plan weights. The quality-weighted GRU proposed five distinct validated HouseSpecs on all 24 held-out briefs with each of two inference seeds. It improved the measured room proportions and privacy proxy against frozen Pilot 5 and the procedural baseline on this cohort. The lighting and topology results are mixed. The model samples room order, footprint aspect, room spans, corridor dimensions and door locations. The existing grammar compiles these actions into geometry, and the existing validator checks requirements and fixed-fixture clearance.
 
+The separate [local product candidate](PRODUCT.md) adds a questionnaire integration and evaluates two additional training seeds on 96 new briefs.
+
 [Primary metrics](results/metrics.json) · [Second inference seed](results/metrics-repeat.json) · [Per-brief outcomes](results/cases.json) · [Checkpoints and training logs](checkpoints/) · [Reproduced example plans](#generated-houses)
 
 ## Training data and supervision

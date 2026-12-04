@@ -1,0 +1,132 @@
+{
+  "pilot6": {
+    "request": {
+      "brief": {
+        "area": 72,
+        "bed": 2,
+        "bath": 1,
+        "utility": true
+      },
+      "options": {
+        "width": 20,
+        "depth": 20,
+        "allowRotation": false
+      },
+      "requestId": "4f4ffd63-390e-4c38-a08c-d916ae1b7b8f"
+    },
+    "normal": {
+      "brief": {
+        "area": 72,
+        "bed": 2,
+        "bath": 1,
+        "utility": true,
+        "width": 20,
+        "depth": 20,
+        "allowRotation": false
+      },
+      "seed": 2348875561
+    },
+    "houses": [
+      {
+        "geometryHash": "339ff8f49f50f852830306c96ee7be5aada0b01bed0b3608a86cc5a9e2a28374",
+        "generation": {
+          "kind": "learned",
+          "checkpoint": "pilot-6-d286507-gru-quality",
+          "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+          "seed": 2348875561,
+          "trial": 19,
+          "geometryHash": "339ff8f49f50f852830306c96ee7be5aada0b01bed0b3608a86cc5a9e2a28374",
+          "decoding": "sample-validate-repair",
+          "geometry": "deterministic",
+          "rehearsal": false
+        },
+        "status": "generation_unavailable"
+      },
+      {
+        "geometryHash": "0a9e2d4c9308022010f9ee85ad140900ae02adaa53eb120edf2c3f3592ec44af",
+        "generation": {
+          "kind": "learned",
+          "checkpoint": "pilot-6-d286507-gru-quality",
+          "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+          "seed": 2348875561,
+          "trial": 18,
+          "geometryHash": "0a9e2d4c9308022010f9ee85ad140900ae02adaa53eb120edf2c3f3592ec44af",
+          "decoding": "sample-validate-repair",
+          "geometry": "deterministic",
+          "rehearsal": false
+        },
+        "status": "generation_unavailable"
+      },
+      {
+        "geometryHash": "78afca1c931debae192b5d1c5bb165dfc3d853533d1edf7a36070b8652de3be5",
+        "generation": {
+          "kind": "learned",
+          "checkpoint": "pilot-6-d286507-gru-quality",
+          "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+          "seed": 2348875561,
+          "trial": 8,
+          "geometryHash": "78afca1c931debae192b5d1c5bb165dfc3d853533d1edf7a36070b8652de3be5",
+          "decoding": "sample-validate-repair",
+          "geometry": "deterministic",
+          "rehearsal": false
+        },
+        "status": "generation_unavailable"
+      },
+      {
+        "geometryHash": "45e2e41a8e88f48356afb03fe507c56a2e16d0eee4782435da064b4b021d46c0",
+        "generation": {
+          "kind": "learned",
+          "checkpoint": "pilot-6-d286507-gru-quality",
+          "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+          "seed": 2348875561,
+          "trial": 6,
+          "geometryHash": "45e2e41a8e88f48356afb03fe507c56a2e16d0eee4782435da064b4b021d46c0",
+          "decoding": "sample-validate-repair",
+          "geometry": "deterministic",
+          "rehearsal": false
+        },
+        "status": "generation_unavailable"
+      },
+      {
+        "geometryHash": "c7145f27c822eab23111a95a7d11f281e002092134fdcd2a78f4b69e617ed4d6",
+        "generation": {
+          "kind": "learned",
+          "checkpoint": "pilot-6-d286507-gru-quality",
+          "checkpointSha256": "1e4d4b4313bbf224bc0c56a0993d2b2c30207f90246eafb8f0179315ce1e59b4",
+          "seed": 2348875561,
+          "trial": 14,
+          "geometryHash": "c7145f27c822eab23111a95a7d11f281e002092134fdcd2a78f4b69e617ed4d6",
+          "decoding": "sample-validate-repair",
+          "geometry": "deterministic",
+          "rehearsal": false
+        },
+        "status": "generation_unavailable"
+      }
+    ],
+    "catalogue": {
+      "initial": 3,
+      "generated": 2
+    },
+    "modelRequestsBeforeSelection": 0
+  },
+  "rollback": {
+    "learned": 5,
+    "planHashes": [
+      "25ad128bafe672ff35b4be52e0d02490bdd2a50b600ecc1a3d4492bae2c5bad1",
+      "3e4ee6ed50ea96c74cb3fe0fffe3b8d471470a9a5f1a53d8f6af0a363bf1ab71",
+      "2480a6afd70be221e6ad287b9f7456a8a393d4be8f7806a69b9ddce73fa821f9",
+      "1d5ad447ffc64908f5fa8b10ae5e0e2b5bfd409617db20d464b3a9af2fc5888d",
+      "fa9195892de0785c37dacd2f9d9e3cc8bea0d294ab0bda52b51fa6d9ec0390f7"
+    ]
+  },
+  "proceduralDefault": true,
+  "hostedGuard": true,
+  "modelNamespaces": true,
+  "replayAfterRestart": true,
+  "exactFactoryJobs": 5,
+  "deterministicFailureFallback": 5,
+  "corruptionCheck": {
+    "deterministicFailureFallback": 5,
+    "invalidCheckpointFallback": 5
+  }
+}
