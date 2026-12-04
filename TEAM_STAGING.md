@@ -4,6 +4,16 @@ Use the unified archive handed off by 3D Engine. Read `RELEASE.json` and verify 
 
 ## Current deployment
 
+The [Graphics demonstration](https://irge-rc-production.up.railway.app/?demo=118&view=3d) runs `IRGE-Graphics-Final.zip` from `2249a380b828dc6e5401482748d8ad4c8bb73e4d`, archive SHA-256 `75339745536fb9b5e89c4a9d546a4198e392737a473beacac656eb989d0837f4`. Railway deployment `8019dd02-a8f4-448d-8db3-5b78c9337f44` retains the original 500 MB volume `c5206e0c-1bbe-4ebf-b63c-4cd511310747` at `/data`. Backend `87304cc` and `irge.house-spec/1` remain pinned. Full-quality PBR is the default, with the Premium animated loader and an explicit Base 3D option for the same plan. The asset files use embedded WebP and PNG illumination. `/healthz` reports Blender offline, and planning uses the procedural default. [Graphics release guide](https://github.com/Shikitoafk/IRGE/blob/2249a380b828dc6e5401482748d8ad4c8bb73e4d/integration/GRAPHICS_RC.md)
+
+The immediate rollback is Premium Mobile RC `0ead3223f91d16afedf41d8427e75d07ca1c44e0`, Railway deployment `3107c0ba-c9ef-4e33-858a-e9fc0eb63f95`. Its retained `IRGE-Premium-Final.zip` verifies against SHA-256 `18b32dffb3c7a45f094eaa8e7d9783bbdbbcbf8404fda7b2228aff51551dc9ee`. Restore the prior deployment if available, or upload that archive to the same staging service and retain the same volume. The Vercel pitch and the `irge-competition-pbr-22b9c9d` offline fallback remain available.
+
+On December 4, 2026, the public HTTPS smoke verified 121,158,448 bytes across all 18 PBR and reference files for 96, 118 and 160 m². The exact geometry and HouseSpecs matched. All nine old Premium PBR ETags returned 200 with a new validator. The new validators returned 304. The browser reopened two saved 118 and 160 m² project versions created before deployment, and the server replayed each original offer and selected plan. A separate synthetic 118 m² offer also returned `reused: true` with the same five rows and SHA-256 `c7bbeebad02d7f585011623deb0cee1362a51cb07d3d64594f9e25e3f1ec6992` after deployment.
+
+Chromium mobile emulation on the live HTTPS URL verified the animated Premium drawing, all four loading phases, a single PBR profile, cancellation back to the exact 2D plan, and retry back to the same detailed house after an injected transfer failure. The 118 m² first usable frame took 12.5 seconds on the hosted test connection. A separate 4 Mbit/s local emulation took 77.7 seconds for the 37.1 MB transfer. Physical iPhone and Android tests remain open.
+
+## Previous Premium deployment
+
 The isolated Railway project `irge-team-staging` serves [IRGE staging](https://irge-rc-production.up.railway.app/) and [service health](https://irge-rc-production.up.railway.app/healthz). Deployment `3107c0ba-c9ef-4e33-858a-e9fc0eb63f95` uses `IRGE-Premium-Final.zip` at `0ead3223f91d16afedf41d8427e75d07ca1c44e0`, archive SHA-256 `18b32dffb3c7a45f094eaa8e7d9783bbdbbcbf8404fda7b2228aff51551dc9ee`. The Backend remains `87304ccfe31e599b21ed7fe450e45cae627de535`. The hosted site, app, viewer and static Pilot 4 research page matched the extracted archive bytes. Blender is offline and the experimental learned offer path is disabled. [Premium release and device procedure](https://github.com/Shikitoafk/IRGE/blob/0ead3223f91d16afedf41d8427e75d07ca1c44e0/integration/PREMIUM_MOBILE_RC.md)
 
 The deployment retained the original 500 MB volume `c5206e0c-1bbe-4ebf-b63c-4cd511310747` at `/data`. A 118 m² offer seeded on previous deployment `5bb498cb-d1ed-4c60-9849-a3f4207eca84` returned the same five plan rows and digest `bc632e7abf7e624a48bb9f70a7417a404e2aa383da4f05324f609a01b7f03f39` after deployment, with `reused: true`.
@@ -20,7 +30,7 @@ On December 3, 2026, the HTTPS smoke run passed the 96, 118 and 160 m² cases, i
 
 Chromium 158 on Windows passed desktop and mobile emulation for all three houses against the Railway HTTPS origin. It passed customer brief, exact plan and room selection, the interactive walk-through, the 118 m² workspace, saved version replay and reference fallback. On this connection the first detailed frame took 8.8–12.8 seconds on desktop and 6.7–8.7 seconds in mobile emulation.
 
-The owner opened the 118 m² walkthrough on a physical iPhone 14 Pro in Safari over a reported cellular connection, likely 4G. The stand was reachable. Mobile walkthrough acceptance failed because detailed 3D loaded slowly, touch navigation was awkward, and iOS showed its copy/paste menu when parts of the view or arrow controls became selected. The full PBR bundle is 32,323,442 bytes versus 5,599,747 bytes for the existing `Базовая 3D` option, with the same geometry hash. The current viewer source sets `touch-action: none` on the canvas and arrow controls while leaving text selection and the iOS touch callout enabled there. The next 3D/Frontend candidate needs a physical Safari rerun for first frame, drag, held arrows and room navigation. Keep the deployed release pinned during that work.
+The owner opened the 118 m² walkthrough on a physical iPhone 14 Pro in Safari over a reported cellular connection, likely 4G. The stand was reachable. Mobile walkthrough acceptance failed because detailed 3D loaded slowly, touch navigation was awkward, and iOS showed its copy/paste menu when parts of the view or arrow controls became selected. That release's PBR bundle was 32,323,442 bytes versus 5,599,747 bytes for `Базовая 3D`, with the same geometry hash. The viewer in that release set `touch-action: none` on the canvas and arrow controls while leaving text selection and the iOS touch callout enabled there. Retest first frame, drag, held arrows and room navigation on the Graphics release.
 
 ## Deploy over HTTPS
 
@@ -58,12 +68,13 @@ The evidence file records the same offer key and plan-row SHA-256, with `reused:
 
 Open the hosted URL on a desktop and on a physical phone using a separate network such as cellular with Wi-Fi off. Record the device and browser, network type, exact house shown, whether the walk-through runs, and any asset or technical 3D fallback. From the second network, verify that the page and `/healthz` are reachable. Use a synthetic customer brief. Keep the existing Vercel pitch and competition fallback available throughout the check.
 
-## Physical Premium acceptance
+## Physical-device acceptance
 
 Use Safari on an iPhone and Chrome on an Android phone. In a private tab on each phone, open the 118 m² [walkthrough](https://irge-rc-production.up.railway.app/?demo=118&view=3d) from a second network. Record the model, OS, browser, and Wi-Fi or cellular connection.
 
-1. Time the first usable detailed frame from opening the viewer. Note whether loading shows byte progress and then scene preparation. Try the **Базовая 3D** option and confirm the layout matches.
+1. Time the first usable detailed frame from opening the viewer. Check that the Premium drawing animates with reduced motion off and that byte progress is followed by scene preparation. Try the **Базовая 3D** option and confirm the layout matches.
 2. In walkthrough mode, hold a movement arrow, look with a second finger, release both, and select the living room. Verify that text selection handles and the copy/paste menu stay absent. Switch apps while holding movement and confirm motion stops. Rotate once and repeat.
 3. Start a fresh detailed load and switch to the plan before it finishes. Confirm the drawing remains visible and there is no late viewer pop-in. Interrupt a fresh load, restore connectivity, and try **Повторить**. Check that the selected 118 m² house opens again.
+4. In a regular tab, create a synthetic project, choose one exact plan and refresh the page. Open it from **Проекты** and confirm it returns to the same plan and house.
 
 Log each device’s first-frame time and pass or fail with any selection, cancellation, retry, or room-navigation symptoms. An emulated mobile viewport does not complete this gate.
