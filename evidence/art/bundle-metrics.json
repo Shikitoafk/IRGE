@@ -1,5 +1,5 @@
 {
- "note": "Viewer metrics from photo-qa.cjs on Intel UHD (ANGLE D3D11), system Chrome. textureMemoryMB = RGBA8 + mips of baked.glb images; bc7MemoryMB is an estimate for GPU block compression, not measured (KTX2 encoding was not run).",
+ "note": "Viewer metrics from photo-qa.cjs on Intel UHD (ANGLE D3D11), system Chrome. textureMemoryMB = RGBA8 + mips of baked.glb images; bc7MemoryMB = BC7 + mips of the same images at the fixed 1 byte/px rate; the KTX2 transcodes of 118 and 118-light (ktx2-metrics.json) gave exactly these sizes. The bundles still ship WebP.",
  "bundles": {
   "96": {
    "viewer": {

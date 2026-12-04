@@ -24,6 +24,7 @@ The viewer, backend, frontend, catalogue and floor-plan generator were not chang
 * `compare-frozen-viewer.jpg`: the final 118 bundle in this branch's viewer and in the frozen `22b9c9d` viewer. Interior camera poses differ between the two viewers by design.
 * `tour-contact.jpg`: 12 frames of the new walkthrough recording. The recording itself (`tour.mp4`: 24.9 s, 1797 frames, 72.2 fps mean, real-time capture on Intel UHD) is private and not in the repository.
 * `bundle-metrics.json`: viewer metrics, file sizes, texture memory and build settings of the four final bundles.
+* `ktx2-metrics.json`, `compare-ktx2-crops.jpg`: the KTX2 measurement of item 5. The crops are centre 192 px squares at 2×: shipped WebP, UASTC, ETC1S.
 
 ## What changed, by priority
 
@@ -80,11 +81,37 @@ The viewer, backend, frontend, catalogue and floor-plan generator were not chang
      | First frame (Intel UHD) | 3.4 s | 3.0 s |
 
    * The light profile visibly softens close-up fabric and wood grain (`compare-light-profile.jpg`), so the full profile stays the default.
-   * **KTX2 / Basis Universal: evaluated, not applied.**
-     * Downloaded: the official encoder, Apache-2.0. `basis_encoder.js` sha256 `d225ce1e7012…`, `basis_encoder.wasm` sha256 `48d4e39ccaa1…`.
-     * The session's safety policy refused to run the downloaded encoder, and that refusal was not worked around.
-     * Estimate only: BC7/ASTC GPU memory of about 126 MB (full) and 34 MB (light), against 504 / 134 MB in RGBA8. Encode time, file size and visual loss were not measured.
-     * Applying it would also need a KTX2 loader in the viewer, which is a viewer change.
+   * **KTX2 / Basis Universal: measured, not applied.** The bundles still ship WebP. Data: `ktx2-metrics.json`, crops: `compare-ktx2-crops.jpg`.
+     * Encoder: the official prebuilt WebAssembly encoder of Basis Universal `v2_50` (Apache-2.0), run with the user's approval. `basis_encoder.js` sha256 `d225ce1e7012…`, `basis_encoder.wasm` sha256 `48d4e39ccaa1…`.
+     * Two settings, both with full mip chains:
+       * UASTC: every map UASTC 4x4 at the default pack level, no RDO, Zstd supercompression;
+       * mixed: colour maps ETC1S at quality 128, the other maps as in UASTC.
+     * The source is the WebP images decoded from the shipped `baked.glb`, so the loss is measured against what ships now. Figures cover the 107 images of `baked.glb`. `roof.glb` adds 7 more (37 MB RGBA8 in the full profile).
+
+       | 118 m², `baked.glb` images | Full, WebP (shipped) | Full, UASTC | Full, mixed | Light, WebP (shipped) | Light, UASTC | Light, mixed |
+       | --- | --- | --- | --- | --- | --- | --- |
+       | Texture bytes | 16.2 MB | 86.6 MB | 59.4 MB | 2.6 MB | 20.8 MB | 13.0 MB |
+       | GPU memory with mips | 504 MB RGBA8 | 126 MB BC7 | 126 MB BC7 | 134 MB RGBA8 | 33.5 MB BC7 | 33.5 MB BC7 |
+       | Colour-map PSNR, median / worst | – | 49.9 / 39.8 dB | 36.3 / 26.8 dB | – | 51.2 / 39.2 dB | 36.7 / 27.3 dB |
+       | Normal-map PSNR, median / worst | – | 45.3 / 32.6 dB | 45.3 / 32.6 dB | – | 47.9 / 33.1 dB | 47.9 / 33.1 dB |
+       | Encode time | – | 752 s | 605 s | – | 185 s | 138 s |
+       | Transcode to BC7 | – | 2.6 s | 2.5 s | – | 0.7 s | 0.7 s |
+
+     * **GPU memory.** BC7 has a fixed rate of 1 byte per pixel, so the transcode only confirms the earlier estimate: a quarter of RGBA8. BC7 is what three.js's `KTX2Loader` (0.187) would upload on this machine. Chrome on the Intel UHD exposes BPTC and S3TC but not ASTC or ETC, so both codecs transcode to BC7.
+     * **Download.** The texture payload grows 3.7–8× over WebP. In the full profile `baked.glb` would grow from 31.0 MB to about 74–101 MB. That size is derived: no KTX2 glb was built.
+     * **Look.** In the 2× crops, UASTC cannot be told from the shipped WebP, the worst-scoring maps included: gravel normals at 32.6 dB and leafy-grass colour at 39.8 dB. ETC1S visibly blurs and blocks detailed colour maps; leafy grass is the worst at 26.8 dB.
+     * **Conditions.**
+       * Encoding ran in Node 22 as single-threaded WebAssembly, four runs in parallel, so the encode times are contended.
+       * The transcode time was measured in Node, not in a browser.
+       * PSNR is over RGB of the mip-0 RGBA32 transcode, not of the BC7 blocks.
+     * **Verdict: not worth applying now.**
+       * The light profile in plain RGBA8 (134 MB) already comes close to the full profile in BC7 (126 MB). It needs no viewer change and keeps `baked.glb` at 17.4 MB instead of 74–101 MB, though it is softer in close-ups.
+       * KTX2 pays off only if GPU memory, not download size, becomes the limit on target devices.
+       * Applying it needs `KTX2Loader` and its transcoder in the viewer, which is a viewer change.
+     * **Not measured:**
+       * UASTC with RDO (smaller files at some loss);
+       * first-frame time and real GPU memory in a browser;
+       * the look in the scene.
 6. **96 and 160 m² regenerated** with the same pipeline and defaults; hashes unchanged.
 
    | House | Bake | Total build |
@@ -134,7 +161,7 @@ Intel UHD (ANGLE D3D11), system Chrome, Blender 4.3.2. The four bundles and the 
 * Not photographic (see the verdict at the top).
 * Highlights and window bloom are weaker than the lab reference: bedroom and kitchen p95 is 188–190, against 253–255.
 * The light profile visibly softens close-up textures.
-* KTX2 was not run.
+* KTX2 was measured on the textures only, not applied: no viewer loaded a KTX2 bundle.
 * 11 curtain panels are left out: 96 rooms 2, 5 and 7; 160 rooms 5, 7, 8 and 9.
 * The 118 build time was measured under contention.
 
