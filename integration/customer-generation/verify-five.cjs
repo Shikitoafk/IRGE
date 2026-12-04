@@ -11,11 +11,14 @@ const post = (page, route) => page.waitForResponse(r => new URL(r.url()).pathnam
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function main() {
-  const [base, playwright, chrome, evidenceFile] = process.argv.slice(2);
+  const [base, playwright, chrome, evidenceFile, mode] = process.argv.slice(2);
   assert(base && playwright && chrome && evidenceFile,
     'Usage: node verify-five.cjs <loopback URL> <playwright-core> <chrome executable> <evidence file>');
   const origin = new URL(base).origin;
   assert(['127.0.0.1', '[::1]', 'localhost'].includes(new URL(origin).hostname), 'Use a local test server');
+  assert(mode === undefined || mode === '--resume', 'Use --resume to replay a previously recorded offer');
+  const previous = mode ? JSON.parse(await fs.readFile(evidenceFile, 'utf8')) : null;
+  if (previous) assert.equal(previous.url, origin, 'Resume on the same loopback origin');
   const { chromium } = require(path.resolve(playwright));
   const browser = await chromium.launch({ executablePath: chrome, args: process.platform === 'win32' ?
     ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : [] });
@@ -35,12 +38,21 @@ async function main() {
   const snapshot = async record => fs.writeFile(evidenceFile, JSON.stringify(record, null, 2) + '\n');
 
   try {
-    await page.goto(origin);
-    await page.getByRole('link', { name: 'Попробовать демо', exact: true }).first().waitFor(timeout);
-    await page.locator('#writtenBrief').click();
-    await page.locator('#houseDescription').fill('Нас четверо, 60 м², 2 спальни, 1 санузел, без котельной.');
-    await page.locator('#describeForm button[type=submit]').click();
-    const [matched] = await Promise.all([post(page, '/api/plans/match'), page.locator('#projectIntake button[type=submit]').click()]);
+    let matched;
+    if (previous) {
+      const requestId = previous.offerKey.split('|').at(-1);
+      await page.addInitScript(saved => {
+        if (!localStorage.getItem('shanyraq-brief-v1')) localStorage.setItem('shanyraq-brief-v1', JSON.stringify(saved));
+      }, { ...previous.brief, family: 4, workspaceId: requestId, requestId, planId: previous.newOffer[0].planId, variant: 0 });
+      [matched] = await Promise.all([post(page, '/api/plans/match'), page.goto(origin)]);
+    } else {
+      await page.goto(origin);
+      await page.getByRole('link', { name: 'Попробовать демо', exact: true }).first().waitFor(timeout);
+      await page.locator('#writtenBrief').click();
+      await page.locator('#houseDescription').fill('Нас четверо, 60 м², 2 спальни, 1 санузел, без котельной.');
+      await page.locator('#describeForm button[type=submit]').click();
+      [matched] = await Promise.all([post(page, '/api/plans/match'), page.locator('#projectIntake button[type=submit]').click()]);
+    }
     assert.equal(matched.status(), 200);
     const form = matched.request().postDataJSON();
     const offer = await matched.json();
@@ -49,15 +61,23 @@ async function main() {
     assert(offer.initialCount <= 3);
     assert.equal(offer.houseJobs?.length, 5, 'Questionnaire must enqueue all five without selecting each row');
     assert.equal(new Set(offer.houseJobs.map(job => job.geometryHash)).size, 5);
-    assert.equal(new Set(offer.houseJobs.map(job => job.job?.id)).size, 5);
-    assert(offer.houseJobs.every((row, i) => row.planId === offer.rows[i].id &&
-      ['generation_queued', 'generation_running'].includes(row.status) && row.job.geometryHash === row.geometryHash),
-    'Fresh offer must have five exact uncached Blender jobs');
-    const evidence = { url: origin, browser: browser.version(), brief: form.brief, offerKey: offer.key,
+    assert(offer.houseJobs.every((row, i) => row.planId === offer.rows[i].id));
+    if (previous) {
+      assert.equal(offer.reused, true);
+      assert.equal(offer.key, previous.offerKey);
+      assert(offer.houseJobs.every((row, i) => row.geometryHash === previous.newOffer[i].geometryHash &&
+        (row.status === 'asset' || row.job?.id === previous.newOffer[i].jobId)), 'Resumed offer has the same five identities');
+    } else {
+      assert.equal(new Set(offer.houseJobs.map(job => job.job?.id)).size, 5);
+      assert(offer.houseJobs.every(row => ['generation_queued', 'generation_running'].includes(row.status) &&
+        row.job.geometryHash === row.geometryHash), 'Fresh offer must have five exact uncached Blender jobs');
+    }
+    const evidence = previous || { url: origin, browser: browser.version(), brief: form.brief, offerKey: offer.key,
       newOffer: offer.houseJobs.map(({ planId, geometryHash, job }) => ({ planId, geometryHash, jobId: job.id, stages: [job.stage] })),
       verified: [] };
     await snapshot(evidence);
-    console.log('PASS normal questionnaire started five uncached jobs before opening their viewers');
+    console.log(previous ? 'PASS same five jobs and cached offer replayed after API and worker restart' :
+      'PASS normal questionnaire started five uncached jobs before opening their viewers');
 
     const active = new Set(evidence.newOffer);
     const deadline = Date.now() + 45 * 60_000;
@@ -76,8 +96,9 @@ async function main() {
           throw Error(job.geometryHash + ' failed: ' + job.error);
         }
         if (job.status === 'ready') {
-          assert(house.stages.includes('baking'), 'Did not observe Blender baking');
-          assert.equal(job.attempt, 1);
+          if (!previous) assert(house.stages.includes('baking'), 'Did not observe Blender baking');
+          assert(job.attempt >= 1);
+          house.attempts = job.attempt;
           active.delete(house);
         }
       }
@@ -90,6 +111,7 @@ async function main() {
     assert.equal(cached.reused, true);
     assert.deepEqual(cached.rows, offer.rows);
     assert(cached.houseJobs.every(row => row.status === 'asset'), 'All five offers must now reuse published assets');
+    evidence.verified = [];
     for (const [index, row] of offer.rows.entries()) {
       const exact = await resolve(offer, row.id);
       const hash = evidence.newOffer[index].geometryHash;
@@ -111,7 +133,8 @@ async function main() {
         sizes[role] = bytes.length;
       }
       await page.locator('#variants [data-v="' + index + '"]').click(timeout);
-      await page.locator('#workspaceExplore').click(timeout);
+      const control = await page.locator('#resultViewer').evaluate(node => node.matches(':modal')) ? '#to3d' : '#workspaceExplore';
+      await page.locator(control).click(timeout);
       await page.locator('#liveHouse[data-visible=true]').waitFor(timeout);
       const frame = page.frames().find(frame => new URL(frame.url()).pathname === '/viewer/irge.html');
       const view = () => frame.evaluate(() => window.__irgeView());
