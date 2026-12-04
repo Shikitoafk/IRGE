@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const {setTimeout:delay} = require('node:timers/promises');
 
 const description = 'Нас четверо, 151,47 м², 4 спальни, 2 санузла, без котельной. 13,80 × 12,66 м, поворот разрешён.';
 const request = {
@@ -12,7 +13,46 @@ const request = {
 };
 const expectedHash = 'bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4';
 
-async function main(originArg, releaseArg, playwrightArg, chrome, outputArg) {
+async function waitForFactory(origin, initial, post, selection) {
+  assert(['generation_queued','generation_running'].includes(initial.status),
+    'Start a fresh preview with the shared Factory worker online');
+  const id = initial.job?.id;
+  assert.match(id,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  assert.equal(initial.job.geometryHash,expectedHash);
+  const repeated = await post('/api/houses/resolve',selection);
+  assert.equal(repeated.status,200);
+  const repeatedSelection = await repeated.json();
+  assert.equal(repeatedSelection.job?.id,id,'Re-resolving an active selection must reuse its Factory job');
+  const observed = [];
+  const deadline = Date.now()+12*60*1000;
+  for (let job=initial.job; Date.now()<deadline;) {
+    assert.equal(job.id,id);
+    assert.equal(job.geometryHash,expectedHash);
+    const state = [job.status,job.stage];
+    if (state.join()!==observed.at(-1)?.join()) observed.push(state);
+    if (job.status==='failed') throw Error('The shared Factory job failed at '+job.stage);
+    if (job.status==='ready') {
+      const selected = await post('/api/houses/resolve',selection);
+      assert.equal(selected.status,200);
+      const resolved = await selected.json();
+      assert.equal(resolved.status,'asset');
+      assert.equal(resolved.assetProfile,'pbr');
+      assert.equal(resolved.geometryHash,expectedHash);
+      assert.deepEqual(resolved.houseSpec,initial.houseSpec);
+      assert.deepEqual(resolved.generation,initial.generation);
+      return {resolved,proof:{id,observed}};
+    }
+    assert(['queued','running'].includes(job.status));
+    assert(Number.isInteger(job.pollAfterMs));
+    await delay(Math.max(250,Math.min(5000,job.pollAfterMs)));
+    const response = await fetch(new URL('/api/house-jobs/'+id,origin),{signal:AbortSignal.timeout(10000)});
+    assert.equal(response.status,200);
+    ({job} = await response.json());
+  }
+  throw Error('The shared Factory job did not become ready in 12 minutes');
+}
+
+async function main(originArg, releaseArg, playwrightArg, chrome, outputArg, mode) {
   const origin = new URL(originArg);
   assert(['127.0.0.1','[::1]','localhost'].includes(origin.hostname), 'Use the isolated local preview');
   const backend = path.join(path.resolve(releaseArg),'release/backend');
@@ -36,7 +76,7 @@ async function main(originArg, releaseArg, playwrightArg, chrome, outputArg) {
   const browser = await chromium.launch({executablePath:chrome,
     args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
-    const page = await browser.newPage({viewport:{width:1200,height:850}});
+    const page = await browser.newPage({viewport:{width:1024,height:720},reducedMotion:'reduce'});
     const errors = [];
     const outside = [];
     page.on('pageerror',error=>errors.push(error.message));
@@ -112,8 +152,18 @@ async function main(originArg, releaseArg, playwrightArg, chrome, outputArg) {
       fixtures:{collisions:fixture.fixtureCollisions,doorConflicts:fixture.doorConflicts.length},
       browser:browser.version(),reused:replay.reused,
     };
-    const assets = resolved.asset;
-    if (assets) {
+    if (mode==='--wait-for-factory') {
+      await page.locator('#workspaceExplore').click();
+      const finished = await waitForFactory(origin,resolved,post,selection);
+      evidence.factoryJob = finished.proof;
+      evidence.status = finished.resolved.status;
+      evidence.assetProfile = finished.resolved.assetProfile;
+      await verifyScene(finished.resolved.asset,true,true);
+    } else if (resolved.asset) {
+      evidence.assetProfile = resolved.assetProfile;
+      await verifyScene(resolved.asset,false,resolved.assetProfile==='pbr');
+    }
+    async function verifyScene(assets,opened,pbr) {
       evidence.assets = {};
       for (const name of ['model','roof','illumination']) {
         const descriptor = assets[name];
@@ -127,14 +177,27 @@ async function main(originArg, releaseArg, playwrightArg, chrome, outputArg) {
         assert.equal(House.sha256(bytes),descriptor.sha256);
         evidence.assets[name]=descriptor;
       }
-      await page.locator('#workspaceExplore').click();
+      if (!opened) await page.locator('#workspaceExplore').click();
       await page.locator('#liveHouse[data-visible=true]').waitFor({timeout:90000});
       const frame = page.frames().find(f=>new URL(f.url()).pathname==='/viewer/irge.html');
       assert(frame);
       const state = await frame.evaluate(()=>window.__irgeView());
       assert.equal(state.source,spec.hash);
-      evidence.viewer = {source:state.source,lightmapped:state.lightmapped};
+      if (pbr) assert.equal(state.lightmapped,true);
+      await page.locator('#toWalk').click();
+      await frame.waitForFunction(()=>window.__irgeView().mode==='walk');
+      await frame.locator('#reset').click();
+      await frame.locator('#go').click();
+      assert.equal(await frame.locator('#go').textContent(),'Остановиться');
+      const living = spec.p.rooms.findIndex(room=>room.t==='living');
+      await frame.waitForFunction(room=>window.__irgeView().room===room,living,{timeout:90000});
       await page.screenshot({path:path.join(output,'fresh-factory-viewer.jpg'),type:'jpeg'});
+      await page.locator('#toDollhouse').click();
+      await frame.waitForFunction(()=>window.__irgeView().mode==='aerial'&&!window.__irgeView().roofVisible);
+      await page.screenshot({path:path.join(output,'fresh-factory-cutaway.jpg'),type:'jpeg'});
+      await page.locator('#to2d').click();
+      await frame.waitForFunction(()=>window.__irgeView().mode==='plan');
+      evidence.viewer = {source:state.source,lightmapped:state.lightmapped,guidedLiving:true,roofCutaway:true,planView:true};
       assert.deepEqual(errors,[]);
       assert.deepEqual(outside,[]);
     }

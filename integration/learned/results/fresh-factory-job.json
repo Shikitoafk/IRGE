@@ -1,0 +1,33 @@
+{
+  "hash": "bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4",
+  "id": "84a01922-8fa1-4dd5-b228-ba07767c5675",
+  "states": [
+    "queued/queued",
+    "running/starting",
+    "running/furnishing",
+    "running/baking",
+    "running/exporting",
+    "ready/ready"
+  ],
+  "status": "asset",
+  "assetProfile": "pbr",
+  "elapsedMs": 883053,
+  "assets": {
+    "schema": "irge.house-assets/1",
+    "model": {
+      "url": "/api/house-assets/bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4/baked.glb",
+      "sha256": "476a6214a0295d2b4acab3969aaeb03d8bbb61b7f3eaf270ac94577ae94244f3",
+      "byteLength": 30215664
+    },
+    "roof": {
+      "url": "/api/house-assets/bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4/roof.glb",
+      "sha256": "002b7c79ddd63a87accb4e4c60ee0e3ae2092a0599bdf9511f9b655365a7e402",
+      "byteLength": 1476688
+    },
+    "illumination": {
+      "url": "/api/house-assets/bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4/illumination.png",
+      "sha256": "5453cfec66ec4992e21ab91dd992eabeef224d25ee86eb91e6c851f1be430c2c",
+      "byteLength": 3174115
+    }
+  }
+}

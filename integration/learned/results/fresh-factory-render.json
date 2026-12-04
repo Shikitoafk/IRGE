@@ -1,0 +1,31 @@
+{
+  "geometryHash": "bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4",
+  "renderer": "customer-pbr-v1",
+  "profile": "pbr",
+  "specSha256": "d764df41949ebaf4f7788f9db893b846599adad37c1ef0742614df331c01eefe",
+  "assetSha256": {
+    "baked.glb": "476a6214a0295d2b4acab3969aaeb03d8bbb61b7f3eaf270ac94577ae94244f3",
+    "roof.glb": "002b7c79ddd63a87accb4e4c60ee0e3ae2092a0599bdf9511f9b655365a7e402",
+    "illumination.png": "5453cfec66ec4992e21ab91dd992eabeef224d25ee86eb91e6c851f1be430c2c"
+  },
+  "assetBytes": {
+    "baked.glb": 30215664,
+    "roof.glb": 1476688,
+    "illumination.png": 3174115
+  },
+  "samples": 64,
+  "atlas": 2048,
+  "textureProfile": "full",
+  "faces": {
+    "shell": 1152,
+    "cover": 71,
+    "site": 2596,
+    "props": 103489,
+    "decor": 176474
+  },
+  "doors": 10,
+  "windows": 6,
+  "furnishedRooms": 8,
+  "bakeMs": 758174,
+  "totalMs": 877485
+}

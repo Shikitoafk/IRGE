@@ -34,6 +34,25 @@ The browser test pins only the generated request ID for reproducibility. The wri
 node integration/learned/verify-fresh-factory.cjs <loopback-origin> dist/IRGE-Graphics-Learned <playwright-core-dir> <chrome.exe> dist/fresh-factory-capture
 ```
 
+For the automatic Factory path, apply Backend’s shared `install(root)` to the built disposable overlay. Use the ordinary offer match and selected HouseSpec resolver. The render worker consumes the shared queue, and the standard asset service returns verified PBR for the same selected hash when the job is ready. An offline worker reports unavailability and the offer continues to carry the exact plan.
+
+```powershell
+node -e "require(process.argv[1]).install(process.argv[2])" <backend-checkout>/integration/customer-generation/package.cjs <absolute-overlay-path>
+```
+
+Use separate empty offer and Factory directories on loopback. Keep the Factory path short on Windows for the original worker revision. Start the server and the shared worker using the [Backend Factory instructions](https://github.com/Shikitoafk/IRGE/blob/1be8228ff26dc1399ee9b314e08baec206d1aafc/integration/customer-generation/README.md) and the [customer PBR exporter](https://github.com/Shikitoafk/IRGE/tree/4c9b1aae7621f2658ac009fc8fff5d9b8754c24c). The measured run used Blender 4.3.2, `IRGE_CPU=1`, `IRGE_FACTORY_THREADS=4`, `IRGE_FACTORY_SAMPLES=64`, full materials, and a 2048 px atlas. The same verifier accepts `--wait-for-factory` on a package that includes the customer generation UI.
+
+The exact browser-captured selection entered the shared job queue, returned the same job ID when resolved again, and became ready in 883 seconds. The worker kept the input bytes unchanged in its bundle. The published Backend validator separately verified the completed shell, roof, lighting, ten openings, six windows and primary furniture in eight rooms. Navigation checks covered ten viewpoints, 100 routes and 19 furniture approaches. The standalone copy reopened the same lightmapped geometry with zero HTTP requests. [Job evidence](results/fresh-factory-job.json) · [Render evidence](results/fresh-factory-render.json) · [Offline viewer evidence](results/fresh-factory-offline.json)
+
+The saved offer reopened the new detailed scene in the real product on the published Backend API. Chromium matched the exact HouseSpec, provenance and all three served asset digests. Guided walking reached the living room, and the same scene switched to roof cutaway and 2D plan. [Browser evidence](results/fresh-factory-browser.json) · [Living room](results/fresh-factory-viewer.jpg) · [Cutaway](results/fresh-factory-cutaway.jpg)
+
+To make a portable competition copy from the verified bundle, use the existing viewer packer.
+
+```powershell
+npm ci --prefix viewer/source
+node viewer/source/package-viewer.cjs factory <ready-factory-bundle> dist/IRGE-Learned-151.47.html
+```
+
 ## What each stage does
 
 1. **Private catalog.** The existing server retrieves up to three genuinely compatible catalog entries first. Learned generation fills remaining slots, and the normal deterministic generator fills any remaining eligible slots. Unavailable or incompatible candidates are skipped. Geometry and reflected duplicates are screened before selection. The opt-in path validates every generated HouseSpec and checks fixed-fixture and door zones. The offer carries the learned origin, checkpoint digest, seed, trial and geometry hash. Saved offers replay from SQLite.

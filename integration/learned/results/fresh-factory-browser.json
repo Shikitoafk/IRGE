@@ -1,0 +1,69 @@
+{
+  "description": "Нас четверо, 151,47 м², 4 спальни, 2 санузла, без котельной. 13,80 × 12,66 м, поворот разрешён.",
+  "request": {
+    "brief": {
+      "area": 151.47,
+      "bed": 4,
+      "bath": 2,
+      "utility": false
+    },
+    "options": {
+      "width": 13.8,
+      "depth": 12.66,
+      "allowRotation": true
+    },
+    "requestId": "p0-learned-factory-20261204-0"
+  },
+  "selection": {
+    "offerKey": "[2,151.47,4,2,false,13.8,12.66,true]|p0-learned-factory-20261204-0",
+    "planId": "learned:bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4"
+  },
+  "geometryHash": "bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4",
+  "specSha256": "ad72329b0f14a8ef21d8f58bf5ae6a28ef09fd12c7c097cc2b9cd7d37799bd6d",
+  "factoryProfile": "cross-hall-baked-v1",
+  "generation": {
+    "kind": "learned",
+    "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+    "checkpoint": "pilot-4-a16051a",
+    "seed": 336552894,
+    "trial": 0,
+    "geometryHash": "bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4",
+    "decoding": "constrained",
+    "geometry": "deterministic",
+    "rehearsal": false
+  },
+  "status": "asset",
+  "catalogCount": 2,
+  "offerCount": 5,
+  "fixtures": {
+    "collisions": 0,
+    "doorConflicts": 0
+  },
+  "browser": "158.0.8127.89",
+  "reused": true,
+  "assetProfile": "pbr",
+  "assets": {
+    "model": {
+      "url": "/api/house-assets/bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4/baked.glb",
+      "sha256": "476a6214a0295d2b4acab3969aaeb03d8bbb61b7f3eaf270ac94577ae94244f3",
+      "byteLength": 30215664
+    },
+    "roof": {
+      "url": "/api/house-assets/bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4/roof.glb",
+      "sha256": "002b7c79ddd63a87accb4e4c60ee0e3ae2092a0599bdf9511f9b655365a7e402",
+      "byteLength": 1476688
+    },
+    "illumination": {
+      "url": "/api/house-assets/bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4/illumination.png",
+      "sha256": "5453cfec66ec4992e21ab91dd992eabeef224d25ee86eb91e6c851f1be430c2c",
+      "byteLength": 3174115
+    }
+  },
+  "viewer": {
+    "source": "bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4",
+    "lightmapped": true,
+    "guidedLiving": true,
+    "roofCutaway": true,
+    "planView": true
+  }
+}

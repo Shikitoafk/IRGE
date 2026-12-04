@@ -146,7 +146,7 @@ if(learnedEnabled && (!['127.0.0.1','::1','localhost'].includes(host)||process.e
 }`],
     ["const engines = {",`const referenceCount=approved.reference.size;
 const learned=learnedEnabled?require('./release/backend/learned/adapter.cjs').createAdapter({rehearsal}):null;
-const learnedRoot=path.join(release,'assets','learned');
+const learnedRoot=rehearsal?path.join(release,'assets','learned'):undefined;
 if(rehearsal){
   const hash='${expectedHash}',name='house-'+hash;
   const baked=createAssetStore(learnedRoot).find(hash);
@@ -158,7 +158,7 @@ if(rehearsal){
 }
 const engines = {`],
     ['{ houseAssetsDir: preferred }','{ houseAssetsDir: preferred, learned }'],
-    ['{ houseAssetsDir: variants.reference }','{ houseAssetsDir: variants.reference, learnedAssetsDir: rehearsal ? learnedRoot : undefined }'],
+    ['{ houseAssetsDir: variants.reference }','{ houseAssetsDir: variants.reference, learnedAssetsDir: learnedEnabled ? learnedRoot : undefined }'],
     ["references: approved.reference.size, pbr: upgraded, generation: 'offline'",
       "references: referenceCount, pbr: upgraded, generation: 'offline',\n        ...(learnedEnabled && { learnedPlanning: true, learnedRehearsal: learned.rehearsalReady })"],
   ]);
