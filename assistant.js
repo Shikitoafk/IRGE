@@ -10,10 +10,19 @@
  const competition=customerJourney&&demo?params.get('competition'):null;
  const rehearsal=competition==='rehearsal',prepared=competition==='1';
  const competitionMode=rehearsal||prepared;
+ const premium=window.IRGEPremium;
+ const demoOnly=Boolean(premium&&demo&&!competitionMode);
  const storageKey=key=>competitionMode?key+':competition':key;
  const draftKey=storageKey('irge-offer-draft-v1'),visitKey='irge-customer-visited-v1';
  document.body.dataset.competition=String(competitionMode);
  e('rehearsalNote').hidden=!rehearsal;
+ e('demoOnlyNote').hidden=!demoOnly;
+ e('demoOnlyRehearsal').hidden=!demoOnly;
+ if(demoOnly)e('projectIntake').querySelector('button[type=submit]').disabled=true;
+ if(premium&&demo){
+  e('offerEdit').hidden=true;
+  e('resetProject').hidden=true;
+ }
  if(rehearsal)home.setAttribute('aria-describedby','introHint rehearsalNote');
  e('preparedOfferLink').hidden=!customerJourney||!demo||competitionMode;
  function stored(key){try{return localStorage.getItem(key);}catch{return null;}}
@@ -164,15 +173,24 @@
   if(document.documentElement.dataset.planServer==='enabled'){
    e('chatProgress').textContent='Подбираю план';
    chips.replaceChildren();persist();e('resume').hidden=!safe.read();
-   fetch('/api/plans/match',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({brief:{area:q.area,bed:q.bed,bath:q.bath,utility:q.utility},options:settings,requestId:q.requestId})})
+   const response=premium?premium.match(q,settings):fetch('/api/plans/match',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({brief:{area:q.area,bed:q.bed,bath:q.bath,utility:q.utility},options:settings,requestId:q.requestId})});
+   response
     .then(async r=>{
      if(serial!==latestRequest||q.requestId!==project.requestId)return;
      if([400,413,415,422].includes(r.status)){matchFailure('Сервис не принял эти параметры. Проверьте площадь, количество комнат и ограничения габаритов.');return;}
-     if(!r.ok)throw Error('match service unavailable');
+     if(!r.ok){
+      const reason=(await r.json().catch(()=>null))?.error;
+      if(reason==='demo_read_only'){matchFailure('В конкурсном режиме доступны только подготовленные дома.');return;}
+      if(reason==='generation_workers_unavailable'){
+       matchFailure('Подготовка домов временно недоступна. Ваши параметры сохранены.',()=>showResult(announce,animate,preferred));return;
+      }
+      throw Error('match service unavailable');
+     }
      const match=await r.json();
      if(q.requestId!==project.requestId)return;
      if(!Array.isArray(match?.plans)||(!match.plans.length&&match.origin!=='unavailable'))throw Error('invalid match response');
      finish(match);
+     premium?.track(match);
     })
     .catch(()=>{
      if(serial!==latestRequest||q.requestId!==project.requestId)return;
@@ -284,7 +302,12 @@
   const {photo,...brief}=ev.detail;
   const fresh=!revising;
   brief.workspaceId=fresh?requestToken():project.workspaceId;
-  if(rehearsal&&['area','bed','bath','utility','width','depth','allowRotation'].every(key=>brief[key]===demo[key])){
+  const canReplay=rehearsal&&['area','bed','bath','utility','width','depth','allowRotation'].every(key=>brief[key]===demo[key]);
+  if(premium&&demo&&!canReplay){
+   e('intakeLimitsError').textContent=demoOnly?'Новая генерация недоступна в конкурсном режиме.':'Для показа укажите параметры подготовленного примера.';
+   return;
+  }
+  if(canReplay){
    brief.requestId=demo.requestId;
   }
   if(!fresh){brief.transcript=history.slice(-15);brief.customerFlow=project.customerFlow;}
@@ -380,7 +403,9 @@
    document.addEventListener('DOMContentLoaded',()=>e('to3d').click(),{once:true});
   }
  }else if(customerJourney){
-  document.addEventListener('DOMContentLoaded',()=>{
+  document.addEventListener('DOMContentLoaded',async()=>{
+   const restored=await premium?.reopen();
+   if(restored&&openBrief(restored,false,true,true))return;
    if(prepared&&openBrief(demo,false,true,true))return;
    if(rehearsal){showEntry();openIntake(true);return;}
    const saved=safe.read();

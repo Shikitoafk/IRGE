@@ -5,9 +5,9 @@ window.IRGEPremium = (() => {
   const endpoint = '/api/premium-offer';
   const tokenPattern = /^[a-zA-Z0-9_-]{43}$/;
   let active, timer, panel, pending;
-  const stages = { queued:'В очереди', starting:'Запуск Blender', modeling:'Геометрия', furnishing:'Мебель и материалы',
-    baking:'Запекание света', exporting:'Экспорт 3D', verifying:'Проверка файлов', capturing:'Подготовка фасада и интерьера',
-    ready:'Готово', failed:'Ошибка подготовки', worker_unavailable:'Воркер недоступен', preview_unavailable:'Кадры недоступны' };
+  const stages = { queued:'В очереди', starting:'Подготовка сцены', modeling:'Сборка дома', furnishing:'Мебель и материалы',
+    baking:'Настройка освещения', exporting:'Подготовка прогулки', verifying:'Проверка модели', capturing:'Подготовка фасада и интерьера',
+    ready:'Готово', failed:'Не удалось подготовить', worker_unavailable:'Подготовка приостановлена', preview_unavailable:'Кадры недоступны' };
   const node = (tag, text) => {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -73,7 +73,7 @@ window.IRGEPremium = (() => {
       (status.blocked ? ` Требуют внимания: ${status.blocked}.` : '');
     const { blender, capture } = status.health;
     panel.health.textContent = status.state === 'ready' ? 'Все модели и кадры проверены.' :
-      !blender ? 'Blender недоступен. Предложение и задания сохранены.' :
+      !blender ? 'Подготовка домов приостановлена. Предложение и задания сохранены.' :
       !capture ? 'Подготовка кадров недоступна. Предложение сохранено.' : '';
     panel.time.textContent = status.eta ? `Примерно ${Math.ceil(status.eta.typicalSeconds / 60)}–${Math.ceil(status.eta.slowSeconds / 60)} мин по замерам очереди.` : '';
     const progress = document.getElementById('offerProgressBar');
@@ -82,7 +82,8 @@ window.IRGEPremium = (() => {
     progress.max = Math.max(1,status.total);
     progress.value = status.ready;
     counters.textContent = panel.summary.textContent;
-    document.getElementById('offerBrowse').hidden = true;
+    const browse = document.getElementById('offerBrowse');
+    if (browse) browse.hidden = true;
     document.getElementById('offerStages').hidden = true;
     panel.jobs.replaceChildren(...status.jobs.map((job,index) => {
       const row = node('li',`Вариант ${index + 1} · ${stages[job.stage] ?? 'Проверка'}`);
@@ -105,7 +106,8 @@ window.IRGEPremium = (() => {
       return row;
     }));
     panel.open.hidden = !(status.ready && (status.state === 'ready' || status.blocked));
-    if (status.state === 'ready') IRGEOfferGallery.openReady();
+    panel.open.onclick = () => IRGEOfferGallery.openReady(status);
+    if (status.state === 'ready') IRGEOfferGallery.openReady(status);
     panel.form.hidden = !status.outbox || status.notification !== 'none';
     if (status.notification !== 'none') panel.note.textContent = status.notification === 'subscribed'
       ? 'Согласие сохранено. После завершения запись появится в локальном outbox.'
@@ -119,7 +121,6 @@ window.IRGEPremium = (() => {
     summary.setAttribute('role','status');
     const open = node('button','Показать готовые варианты');
     open.type = 'button';
-    open.onclick = () => IRGEOfferGallery.openReady();
     const link = node('a','Ссылка для повторного открытия');
     link.href = '/#resume=' + token;
     const form = node('form'), label = node('label','Email для уведомления '), input = node('input');

@@ -153,6 +153,17 @@ html[data-workspace-tools] #welcome .next:disabled { background: var(--project-l
   width: 100%; min-height: 105px; color: var(--project-accent); background: var(--project-selected); border-radius: 16px; padding: 13px;
 }
 .offer-prep-drawing path { stroke: currentColor; }
+#demoOnlyRehearsal { color: var(--project-accent); display: inline-flex; align-items: center; min-height: 44px; }
+#demoOnlyRehearsal[hidden], #premiumGeneration [hidden] { display: none; }
+#resultViewer[data-scene-blocked=true] :is(#view,#viewReal) { visibility: hidden; }
+#premiumGeneration { display: grid; gap: 10px; margin-top: 18px; }
+#premiumGeneration h2 { margin: 0; color: var(--ink); font: 650 clamp(19px,2vw,26px)/1.2 var(--sans); }
+#premiumGeneration :is(p,ol) { margin: 0; }
+#premiumGeneration ol { display: grid; gap: 6px; padding: 0; list-style: none; }
+#premiumGeneration li { padding: 10px 12px; border-radius: 10px; background: var(--project-selected); }
+#premiumGeneration :is(a,button) { justify-self: start; min-height: 44px; }
+#premiumGeneration a { color: var(--project-accent); display: inline-flex; align-items: center; }
+#premiumGeneration form { display: grid; gap: 10px; max-width: 30rem; }
 .customer-offer:is([data-phase=matching],[data-phase=preparing],[data-phase=error]) #offerMessage {
   color: var(--ink); font: 630 clamp(20px,2.4vw,36px)/1.13 var(--sans); letter-spacing: -.048em; margin: 0 0 12px;
 }

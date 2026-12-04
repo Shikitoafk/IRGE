@@ -15,7 +15,7 @@ function patch(file, changes) {
   fs.writeFileSync(file,code);
 }
 
-function main(sourceArg, outputArg) {
+function main(sourceArg, outputArg, targetStyle, viewerArg) {
   assert(sourceArg && outputArg, 'Usage: node stage.cjs <extracted 73d432a software> <new local directory>');
   const source = path.resolve(sourceArg), output = path.resolve(outputArg);
   const release = JSON.parse(fs.readFileSync(path.join(source,'RELEASE.json')));
@@ -105,14 +105,50 @@ try { main(); }`]
    await watch(directories[0],output,capture,()=>browser.isConnected());
   }`]
   ]);
-  installBrowser(site);
+  if (targetStyle === 'contemporary') installContemporaryBrowser(output, viewerArg);
+  else {
+    assert(!targetStyle, 'Unknown visual package');
+    installBrowser(site);
+  }
   const guide = fs.readFileSync(path.join(__dirname,'README.md'),'utf8').replace('../pilot6-five/PERFORMANCE.md',
     'https://github.com/Shikitoafk/IRGE/blob/0ac5ebf591fdb406fff7c0b35fe2083cdd8f8a41/integration/pilot6-five/PERFORMANCE.md');
   fs.writeFileSync(path.join(output,'PREMIUM_ASYNC.md'),guide);
-  fs.writeFileSync(path.join(output,'RELEASE.json'),JSON.stringify({...release,premiumAsync:'local-only'},null,2)+'\n');
-  const files = [...inventory.keys(),'PREMIUM_ASYNC.md','release/backend/premium-offers.cjs','release/site/premium-generation.js'];
-  const sums = [...new Set(files)].sort().map(name => `${hashFile(output,name)}  ${name}`);
+  const metadataFile = path.join(output,'RELEASE.json');
+  const metadata = JSON.parse(fs.readFileSync(metadataFile,'utf8'));
+  fs.writeFileSync(metadataFile,JSON.stringify({...metadata,premiumAsync:'local-only'},null,2)+'\n');
+  const files = fs.readdirSync(output,{recursive:true,withFileTypes:true}).filter(item => item.isFile())
+    .map(item => path.relative(output,path.join(item.parentPath,item.name)).replaceAll('\\','/'))
+    .filter(name => name !== 'SHA256SUMS');
+  const sums = files.sort().map(name => `${hashFile(output,name)}  ${name}`);
   fs.writeFileSync(path.join(output,'SHA256SUMS'),sums.join('\n')+'\n');
+}
+
+function installContemporaryBrowser(output, viewerArg) {
+  const source = path.resolve(__dirname,'../..');
+  const site = path.join(output,'release/site');
+  const viewer = path.resolve(viewerArg);
+  const expectedViewer = '5bac4b9496a79720c813b4ee9639e6ebbf575cf30f8efe5281bc4e26ec5d6a09';
+  assert.equal(hashFile(path.dirname(viewer),path.basename(viewer)),expectedViewer,'Unexpected themed viewer SHA-256');
+  for (const name of ['index.html','app.js','assistant.js','offer-gallery.js','architecture.css','architecture-motion.js']) {
+    fs.copyFileSync(path.join(source,name),path.join(site,name));
+  }
+  fs.cpSync(path.join(source,'assets/ui'),path.join(site,'assets/ui'),{recursive:true});
+  fs.copyFileSync(viewer,path.join(site,'viewer/irge.html'));
+  fs.copyFileSync(path.join(source,'DESIGN.md'),path.join(output,'DESIGN.md'));
+  fs.copyFileSync(path.join(source,'integration/competition-final/README.md'),path.join(output,'README.md'));
+  const blocked = /<script src="(?:catalogue-engine\.js|hybrid-catalogue\.js|match-cache\.js|unique-offer\.js|catalogue-ui\.js)"><\/script>/g;
+  const html = path.join(site,'index.html');
+  fs.writeFileSync(html,fs.readFileSync(html,'utf8').replace(blocked,''));
+  patch(html,[
+    ['<html lang="ru">','<html lang="ru" data-plan-server="enabled" data-asset-variants="enabled">'],
+    ['</head>','<meta name="referrer" content="no-referrer"></head>'],
+    ['<script src="assistant.js"></script>','<script src="competition-offer.js"></script><script src="premium-generation.js"></script><script src="assistant.js"></script>'],
+    ['<script src="site-photo.js"></script>','<script src="site-montage-hq.js"></script><script src="site-photo-hq.js"></script><script src="site-photo.js"></script>']
+  ]);
+  const metadataFile = path.join(output,'RELEASE.json');
+  const metadata = JSON.parse(fs.readFileSync(metadataFile,'utf8'));
+  const revision = execFileSync('git',['-c','safe.directory='+source.replaceAll('\\','/'),'-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  fs.writeFileSync(metadataFile,JSON.stringify({...metadata,source:revision,viewerSha256:expectedViewer},null,2)+'\n');
 }
 
 function hashFile(directory,name) {

@@ -609,31 +609,32 @@ function setupResultViews(){
   }
   const inExplorer=exploring();
   const live=state==='ready'&&selectedView!=='plan'&&$('viewReal').hidden;
+  const verifiedOnly=Boolean(window.IRGEPremium&&matchRows[selected]?.source!=='film');
   const canExplore=Boolean(offerKey)||['available','loading','ready'].includes(state);
-  controls.exterior.textContent=inExplorer?'Снаружи':canExplore?'Открыть 3D':'Технический 3D';
+  controls.exterior.textContent=inExplorer?'Снаружи':canExplore||verifiedOnly?'Открыть 3D':'Технический 3D';
   controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
-  entry.setAttribute('aria-label',canExplore?'Открыть интерактивную 3D-модель':state==='checking'?'Открыть 3D':'Открыть техническую 3D-модель');
+  entry.setAttribute('aria-label',canExplore?'Открыть интерактивную 3D-модель':verifiedOnly||state==='checking'?'Открыть 3D':'Открыть техническую 3D-модель');
   if(plan)$('exploreTitle').textContent=(matchRows[selected]?.source==='film'?'Демо-дом ':'Дом ')+fmt(plan.area)+' м²';
   planTools.hidden=selectedView!=='plan'||(!inExplorer&&!document.documentElement.dataset.workspaceTools);
   $('planZoomOut').disabled=planZoom<=1;
   const busy=inExplorer&&selectedView!=='plan'&&(['available','loading','checking','idle'].includes(state)||generationStates.has(state));
-  const blocked=inExplorer&&selectedView!=='plan'&&technicalStates.has(state)&&
-   (Boolean(offerKey)||state==='failed'&&assetVariants)&&!technicalAccepted;
+  const blocked=selectedView!=='plan'&&(verifiedOnly?!live:inExplorer&&technicalStates.has(state)&&
+   (Boolean(offerKey)||state==='failed'&&assetVariants)&&!technicalAccepted);
   showLoading(busy);
   shell.dataset.assetState=state;
   shell.dataset.sceneLoading=String(busy);
   shell.dataset.sceneBlocked=String(blocked);
   $('exploreType').textContent=selectedView==='plan'?'Планировка':live?(referenceMode?'Базовая 3D-модель':'Интерактивная 3D-модель'):busy||blocked?'':'Техническая модель';
   const canChooseProfile=assetVariants&&(hasReference||referenceMode);
-  quality.hidden=!canChooseProfile||!inExplorer||selectedView==='plan'||(!live&&state!=='loading'&&state!=='failed');
+  quality.hidden=verifiedOnly||!canChooseProfile||!inExplorer||selectedView==='plan'||(!live&&state!=='loading'&&state!=='failed');
   quality.textContent=referenceMode?'Детальная 3D':'Базовая 3D';
   if(busy)quality.setAttribute('aria-label',referenceMode?'Переключиться на детальную 3D':'Переключиться на лёгкую базовую 3D');
   else quality.removeAttribute('aria-label');
   stage.dataset.liveVisible=String(live);
   if(frame)frame.dataset.visible=String(live);
   stage.setAttribute('aria-busy',String(busy&&selectedView!=='plan'));
-  technicalView.hidden=!blocked||Boolean(offerKey);
-  fallback.hidden=blocked||!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
+  technicalView.hidden=verifiedOnly||!blocked||Boolean(offerKey);
+  fallback.hidden=verifiedOnly||blocked||!['walk','fly'].includes(selectedView)||!technicalStates.has(state);
   fallback.textContent=selectedView==='fly'?'Технический полёт':'Техническая прогулка';
   const canRetry=offerKey||assetVariants&&matchRows[selected]?.source==='film';
   retry.hidden=inExplorer&&selectedView==='plan'||!canRetry||!['pending','unavailable','missing','error','failed','generation-failed','generation-error'].includes(state)||
@@ -642,7 +643,7 @@ function setupResultViews(){
    state==='failed'?'Повторить загрузку':state==='generation-error'||state==='generation-failed'?'Проверить состояние':'Проверить снова';
   const messages={
    checking:'Проверяем 3D-модель.',
-   technical:'Доступна техническая модель.',
+   technical:verifiedOnly?'Детальная 3D-модель для этой планировки недоступна.':'Доступна техническая модель.',
    pending:'Подготовка 3D для этого варианта ещё не запущена.',
    unsupported:'Для этой планировки детальный 3D пока недоступен.',
    unavailable:'Генерация 3D временно недоступна. Попробуйте ещё раз позже.',
@@ -666,7 +667,7 @@ function setupResultViews(){
    viewer.mode(selectedView);
    sentMode=selectedView;
   }
-  if(selectedView!=='exterior')$('viewSwitch').hidden=true;
+  if(verifiedOnly||selectedView!=='exterior')$('viewSwitch').hidden=true;
   $('reset').hidden=selectedView==='plan'||live||!$('viewReal').hidden;
  }
  function fail(){

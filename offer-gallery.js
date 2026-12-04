@@ -198,6 +198,7 @@ window.IRGEOfferGallery=(()=>{
    if(node.stepState.textContent!==text)node.stepState.textContent=text;
    if(node.status.textContent!==text)node.status.textContent=text;
   });
+  if(window.IRGEPremium?.usesProgress(offer)){document.dispatchEvent(new Event('irge:offer-image'));return;}
   progress.hidden=false;progress.max=nodes.size;progress.value=ready;stages.hidden=ready===nodes.size&&previewPending===0;
   announce(`Готово ${ready} из ${nodes.size} домов`);
   const previewCount=$('offerPreviewCount');
@@ -253,5 +254,11 @@ window.IRGEOfferGallery=(()=>{
   const slot=imageFor(node,mode);
   return {src:slot?.src??null,label:mediaLabel(node??{},mode,slot)};
  }
- return {loading,error,present,close,pair,mode:()=>page.dataset.preview};
+ function openReady(status){
+  const outcome=$('offerOutcome');
+  outcome.hidden=status.ready===status.total&&status.total===5;
+  if(!outcome.hidden)outcome.textContent=`Полностью готовы ${status.ready} из ${status.total} вариантов. Для остальных подготовка ещё не завершена.`;
+  openGallery(false);
+ }
+ return {loading,error,present,close,pair,openReady,mode:()=>page.dataset.preview};
 })();
