@@ -172,12 +172,18 @@ html[data-workspace-tools] #welcome .next:disabled { background: var(--project-l
 #offerProgressBar::-webkit-progress-bar { background: var(--project-selected); border-radius: 7px; }
 #offerProgressBar::-webkit-progress-value { background: var(--project-accent); border-radius: 7px; }
 #offerProgressBar::-moz-progress-bar { background: var(--project-accent); border-radius: 7px; }
+#offerProgressBar:not([value]) {
+  background: linear-gradient(90deg,#edf0ff 32%,#8695f0 50%,#edf0ff 68%) 100% 0/220% 100%;
+}
 .customer-offer[data-phase=preparing] #offerStages { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; margin: 21px 0 0; }
 .customer-offer[data-phase=preparing] .offer-stage {
   min-height: 84px; display: grid; align-content: start; padding: 12px; gap: 6px;
   border: 1px solid var(--project-line); color: var(--ink); background: var(--paper); border-radius: 12px;
 }
 .customer-offer[data-phase=preparing] .offer-stage[data-state=available] { background: var(--project-selected); }
+.customer-offer[data-phase=preparing] .offer-stage[data-state=running] {
+  border-color: #aeb9fb; background: #e2e7ff;
+}
 .customer-offer[data-phase=preparing] .offer-stage span { color: var(--project-muted); }
 .offer-outcome { margin: 0 0 15px; padding: 12px 15px; color: var(--ink); border: 1px solid var(--project-line); border-radius: 12px; background: white; }
 
