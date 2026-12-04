@@ -154,6 +154,7 @@ function installContemporaryBrowser(output, viewerArg) {
   ]);
   fs.copyFileSync(path.join(source,'DESIGN.md'),path.join(output,'DESIGN.md'));
   fs.copyFileSync(path.join(source,'integration/competition-final/README.md'),path.join(output,'README.md'));
+  fs.copyFileSync(path.join(source,'integration/competition-final/offline-index.html'),path.join(output,'offline/index.html'));
   fs.copyFileSync(path.join(source,'integration/premium-async/RESULTS.md'),path.join(output,'LIVE-85-RESULTS.md'));
   fs.copyFileSync(path.join(source,'integration/competition-final/verify-contemporary.cjs'),path.join(output,'integration/competition-final/verify-contemporary.cjs'));
   const blocked = /<script src="(?:catalogue-engine\.js|hybrid-catalogue\.js|match-cache\.js|unique-offer\.js|catalogue-ui\.js)"><\/script>/g;
@@ -168,7 +169,14 @@ function installContemporaryBrowser(output, viewerArg) {
   const metadataFile = path.join(output,'RELEASE.json');
   const metadata = JSON.parse(fs.readFileSync(metadataFile,'utf8'));
   const revision = execFileSync('git',['-c','safe.directory='+source.replaceAll('\\','/'),'-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
-  fs.writeFileSync(metadataFile,JSON.stringify({...metadata,source:revision,viewerSha256:expectedViewer},null,2)+'\n');
+  fs.writeFileSync(metadataFile,JSON.stringify({
+    ...metadata,
+    source:revision,
+    premiumFrontend:'f9cf5f0b154abcd0e634daca62bc5dfa770b888b',
+    premiumAsyncSource:'538099de93d02205fe17c17157e0f5bbcd4853b4',
+    hostedViewerSource:'7cb9b781e53ffa46600abe6fa0b5ae562eeff5f1',
+    viewerSha256:expectedViewer
+  },null,2)+'\n');
 }
 
 function hashFile(directory,name) {
