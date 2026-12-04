@@ -1,0 +1,44 @@
+{
+  "description": "Нас четверо, 151,47 м², 4 спальни, 2 санузла, без котельной. 13,80 × 12,66 м, поворот разрешён.",
+  "request": {
+    "brief": {
+      "area": 151.47,
+      "bed": 4,
+      "bath": 2,
+      "utility": false
+    },
+    "options": {
+      "width": 13.8,
+      "depth": 12.66,
+      "allowRotation": true
+    },
+    "requestId": "p0-learned-factory-20261204-0"
+  },
+  "selection": {
+    "offerKey": "[2,151.47,4,2,false,13.8,12.66,true]|p0-learned-factory-20261204-0",
+    "planId": "learned:bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4"
+  },
+  "geometryHash": "bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4",
+  "specSha256": "ad72329b0f14a8ef21d8f58bf5ae6a28ef09fd12c7c097cc2b9cd7d37799bd6d",
+  "factoryProfile": "cross-hall-baked-v1",
+  "generation": {
+    "kind": "learned",
+    "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+    "checkpoint": "pilot-4-a16051a",
+    "seed": 336552894,
+    "trial": 0,
+    "geometryHash": "bc088b6dec7f42fa4e777979fdf4d73bf5b21caf625ad627d3edfddfed8d93f4",
+    "decoding": "constrained",
+    "geometry": "deterministic",
+    "rehearsal": false
+  },
+  "status": "generation_required",
+  "catalogCount": 2,
+  "offerCount": 5,
+  "fixtures": {
+    "collisions": 0,
+    "doorConflicts": 0
+  },
+  "browser": "158.0.8127.89",
+  "reused": true
+}

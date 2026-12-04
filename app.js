@@ -42,7 +42,9 @@ function renderAlternatives(){
   b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
-  const source=b.querySelector('.variant-source');if(source)source.textContent=/^house-[a-f0-9]{64}$/.test(matchRows[i]?.id||'')?'Детальный 3D':'';
+  const row=matchRows[i],source=b.querySelector('.variant-source');
+  if(source)source.textContent=row?.generation?.kind==='learned'?'План от обученной модели':
+   /^house-[a-f0-9]{64}$/.test(row?.id||'')?'Детальный 3D':'';
   b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
  }
 }
@@ -446,7 +448,8 @@ function setupResultViews(){
   shell.dataset.sceneLoading=String(busy);
   shell.dataset.sceneBlocked=String(blocked);
   $('exploreType').textContent=selectedView==='plan'?'Планировка':live?(referenceMode?'Базовая 3D-модель':'Интерактивная 3D-модель'):busy||blocked?'':'Техническая модель';
-  const canChooseProfile=assetVariants&&(binding?.response||((offerKey||plan&&matchRows[selected]?.source==='film')&&state==='failed'));
+  const singleScene=matchRows[selected]?.generation?.kind==='learned';
+  const canChooseProfile=assetVariants&&!singleScene&&(binding?.response||((offerKey||plan&&matchRows[selected]?.source==='film')&&state==='failed'));
   quality.hidden=!canChooseProfile||!inExplorer||selectedView==='plan'||(!live&&!busy&&state!=='failed');
   quality.textContent=referenceMode?'Детальная 3D':'Базовая 3D';
   if(busy)quality.setAttribute('aria-label',referenceMode?'Переключиться на детальную 3D':'Переключиться на лёгкую базовую 3D');
@@ -486,7 +489,8 @@ function setupResultViews(){
  }
  function fail(){
   // Keep automatic recovery for an already-open scene. An initial failure offers the lighter profile.
-  if(state==='ready'&&assetVariants&&binding?.response&&!referenceMode){check(true);return;}
+  if(state==='ready'&&assetVariants&&binding?.response&&!referenceMode&&
+     binding.response.generation?.kind!=='learned'){check(true);return;}
   clearFrame();
   state='failed';
   show();
