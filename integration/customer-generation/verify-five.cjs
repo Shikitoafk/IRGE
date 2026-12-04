@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const timeout = { timeout: 60000 };
@@ -35,7 +35,15 @@ async function main() {
   const send = async (route, body) => (await request(route, { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body) })).json();
   const resolve = (offer, planId) => send('/api/houses/resolve', { offerKey: offer.key, planId });
-  const snapshot = async record => fs.writeFile(evidenceFile, JSON.stringify(record, null, 2) + '\n');
+  const snapshot = async record => {
+    const pending = evidenceFile + '.' + randomUUID() + '.tmp';
+    const file = await fs.open(pending, 'wx');
+    try {
+      await file.writeFile(JSON.stringify(record, null, 2) + '\n');
+      await file.sync();
+    } finally { await file.close(); }
+    await fs.rename(pending, evidenceFile);
+  };
 
   try {
     let matched;
@@ -111,6 +119,8 @@ async function main() {
     assert.equal(cached.reused, true);
     assert.deepEqual(cached.rows, offer.rows);
     assert(cached.houseJobs.every(row => row.status === 'asset'), 'All five offers must now reuse published assets');
+    await page.waitForFunction(() => document.getElementById('offer3dCount')?.textContent === '3D готово у 5 из 5 вариантов', null, timeout);
+    evidence.readyCards = 5;
     evidence.verified = [];
     for (const [index, row] of offer.rows.entries()) {
       const exact = await resolve(offer, row.id);
@@ -160,9 +170,14 @@ async function main() {
       console.log('PASS detailed house ' + (index + 1) + '/5 · ' + hash.slice(0, 12));
     }
 
-    const [replay] = await Promise.all([post(page, '/api/houses/resolve'), page.reload()]);
-    const reopened = await replay.json();
     const last = offer.rows.at(-1);
+    const [replay] = await Promise.all([page.waitForResponse(response => {
+      const { pathname } = new URL(response.url());
+      if (pathname !== '/api/houses/resolve' || response.request().method() !== 'POST') return false;
+      const selection = response.request().postDataJSON();
+      return selection.offerKey === offer.key && selection.planId === last.id;
+    }, timeout), page.reload()]);
+    const reopened = await replay.json();
     assert.equal(reopened.planId, last.id);
     assert.deepEqual(reopened.houseSpec.p, last.plan);
     assert.equal(reopened.status, 'asset');
