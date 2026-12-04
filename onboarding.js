@@ -18,7 +18,7 @@
  e('stepMeter').replaceChildren(...Array.from({length:total},()=>d.createElement('i')));
  function draw(){
   const it=steps[step], raw=answers[it.k], filled=answered(it.k,raw);
-  e('introStep').textContent=(step+1)+' из '+total+'  ·  '+it.group.split(' / ').at(-1);e('introQuestion').textContent=it.q;e('introHint').textContent=it.k==='bed'&&valid('family',answers.family)?it.hint+' Для '+answers.family+' чел. ориентир: '+(answers.family<=2?1:answers.family<=4?2:3)+'.':it.hint;
+  e('introStep').textContent=it.group.split(' / ').at(-1);e('introQuestion').textContent=it.q;e('introHint').textContent=it.k==='bed'&&valid('family',answers.family)?it.hint+' Для '+answers.family+' чел. ориентир: '+(answers.family<=2?1:answers.family<=4?2:3)+'.':it.hint;
   e('introCount').textContent=(step+1)+' / '+total;
   e('introProgress').value=step+1;
   Array.from(e('stepMeter').children).forEach((seg,i)=>seg.dataset.state=i===step?'current':i<step?'done':'pending');
@@ -60,7 +60,7 @@
   }
   form.hidden=true;df.hidden=true;describeOpen.hidden=true;context.hidden=false;
   e('stepMeter').hidden=false;
-  e('introStep').textContent=total+' из '+total+'  ·  Ваш проект';
+  e('introStep').textContent='Ваш проект';
   e('introProgress').value=total;e('introCount').textContent=total+' / '+total;
   Array.from(e('stepMeter').children).forEach((seg,i)=>seg.dataset.state=i===steps.length?'current':'done');
   e('introQuestion').textContent='Участок, бюджет и пожелания';
