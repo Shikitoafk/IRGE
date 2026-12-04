@@ -15,7 +15,6 @@ const endpoint = (url, opts) => fetch(url,{...opts,signal:AbortSignal.timeout(30
 const bearer = token => ({authorization:'Bearer ' + token});
 const sha = data => createHash('sha256').update(data).digest('hex');
 const json = async (name,data) => fs.writeFile(path.join(evidence,name),JSON.stringify(data,null,2)+'\n');
-const request = {requestId:'guard-check-85',brief:{area:85,bed:2,bath:1,utility:false},options:{width:20,depth:20,allowRotation:false}};
 
 async function demo(browser) {
   assert.deepEqual(await (await endpoint(gate)).json(),{mode:'demo',blender:false,capture:false,canSubmit:false});
@@ -209,9 +208,31 @@ async function finish(browser) {
   } finally { await page.close(); }
 }
 
+async function offlineReplay(browser) {
+  assert.deepEqual(await (await endpoint(gate)).json(),{mode:'live',blender:false,capture:false,canSubmit:false});
+  const { token, key } = JSON.parse(await fs.readFile(path.join(evidence,'private-reopen.json')));
+  const previous = JSON.parse(await fs.readFile(path.join(evidence,'85-final.json')));
+  const { offer } = await (await endpoint(offerApi,{headers:bearer(token)})).json();
+  assert.equal(offer.key,key);
+  assert.equal(offer.premium.state,'ready');
+  assert.equal(offer.premium.notification,'queued_in_development_outbox');
+  assert.deepEqual(await verifyFiles(offer),previous.outputs);
+  const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  try {
+    await page.goto(`${origin}/#resume=${token}`);
+    await page.locator('#offerGallery').waitFor({timeout:45000});
+    assert.equal(await page.locator('.offer-explore:enabled').count(),offer.rows.length);
+    assert.equal(await page.locator('#technicalView').count(),0);
+    await page.screenshot({path:path.join(evidence,'85-offline-worker-replay.png')});
+    await json('85-offline-worker-replay.json',{worker:offer.premium.health,ready:offer.premium.ready,
+      outputs:previous.outputs,notification:offer.premium.notification});
+    console.log('PASS all 25 exact bytes and ready gallery after restart with both workers offline');
+  } finally { await page.close(); }
+}
+
 async function main() {
-  const tasks = {demo,submit,pending:pendingReplay,finish};
-  assert(Object.hasOwn(tasks,mode),'Usage: verify-browser.cjs <demo|submit|pending|finish> <origin> <package> <evidence>');
+  const tasks = {demo,submit,pending:pendingReplay,finish,offline:offlineReplay};
+  assert(Object.hasOwn(tasks,mode),'Usage: verify-browser.cjs <demo|submit|pending|finish|offline> <origin> <package> <evidence>');
   await fs.mkdir(evidence,{recursive:true});
   const browser = await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try { await tasks[mode](browser); }

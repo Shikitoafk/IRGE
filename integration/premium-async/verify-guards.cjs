@@ -49,6 +49,10 @@ async function main() {
   const dbPath = path.join(scratch,'offers/offers-pilot6.sqlite');
   // A fresh-looking marker from an unrelated launcher cannot authorize this process.
   await fs.writeFile(path.join(scratch,'previews/capture-worker.json'),JSON.stringify({launchId:'different',expiresAt:Date.now()+25000}));
+  const factory = new DatabaseSync(path.join(scratch,'factory/factory.sqlite'));
+  try {
+    factory.prepare('INSERT INTO customer_render_workers VALUES(?,?)').run('previous-launch-worker',Date.now()+60000);
+  } finally { factory.close(); }
   await useServer('demo',async (call,post) => {
     assert.equal((await call('/',{redirect:'manual'})).status,200);
     assert.equal((await call('/?competition=rehearsal',{redirect:'manual'})).status,200);
@@ -65,6 +69,9 @@ async function main() {
   const token = await useServer('live',async (call,post) => {
     const status = await (await call('/api/generation-health')).json();
     assert.deepEqual(status,{mode:'live',blender:false,capture:false,canSubmit:false});
+    const health = await call('/healthz');
+    assert.equal(health.headers.get('x-irge-generation'),'offline');
+    assert.equal((await health.json()).generation,'offline');
     const blocked = await post(endpoint,unknown);
     assert.equal(blocked.status,503);
     assert.equal((await blocked.json()).error,'generation_workers_unavailable');
