@@ -403,9 +403,13 @@
    document.addEventListener('DOMContentLoaded',()=>e('to3d').click(),{once:true});
   }
  }else if(customerJourney){
-  document.addEventListener('DOMContentLoaded',async()=>{
+  async function reopenLinkedOffer(){
    const restored=await premium?.reopen();
-   if(restored&&openBrief(restored,false,true,true))return;
+   return Boolean(restored&&openBrief(restored,false,true,true));
+  }
+  if(premium)window.addEventListener('hashchange',()=>{void reopenLinkedOffer();});
+  document.addEventListener('DOMContentLoaded',async()=>{
+   if(await reopenLinkedOffer())return;
    if(prepared&&openBrief(demo,false,true,true))return;
    if(rehearsal){showEntry();openIntake(true);return;}
    const saved=safe.read();

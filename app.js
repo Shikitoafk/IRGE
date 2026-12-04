@@ -609,7 +609,7 @@ function setupResultViews(){
   }
   const inExplorer=exploring();
   const live=state==='ready'&&selectedView!=='plan'&&$('viewReal').hidden;
-  const verifiedOnly=Boolean(window.IRGEPremium&&matchRows[selected]?.source!=='film');
+  const verifiedOnly=Boolean(window.IRGEPremium);
   const canExplore=Boolean(offerKey)||['available','loading','ready'].includes(state);
   controls.exterior.textContent=inExplorer?'Снаружи':canExplore||verifiedOnly?'Открыть 3D':'Технический 3D';
   controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
