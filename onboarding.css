@@ -1105,7 +1105,6 @@ html[data-workspace-tools] .brief-modal .answer-option:disabled{background:trans
 #projectIntake small{color:#56665a;font-weight:400}
 #projectIntake .intake-note{margin:7px 0 0;font-size:12px;color:#536257}
 .studio-head-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 14px}
-#workspace[data-confirmed-offer=true] #compareSection{display:none}
 
 .customer-offer{padding-block:clamp(20px,6vw,72px);color:#243b30}
 .customer-offer #resultViewer:not(:modal){display:none}

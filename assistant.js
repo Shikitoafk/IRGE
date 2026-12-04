@@ -11,7 +11,7 @@
  const safe={read(){try{return JSON.parse(localStorage.getItem(storage)||'null')}catch{return null}},write(o){try{localStorage.setItem(storage,JSON.stringify(o))}catch{}},clear(){try{localStorage.removeItem(storage)}catch{}}};
  function bubble(who,txt){history.push({who,txt});const p=document.createElement('p');p.className='bubble '+who;p.textContent=txt;log.append(p);log.scrollTop=log.scrollHeight;}
  function setStudy(show){entry.hidden=true;studio.hidden=false;delete studio.dataset.filmHouse;e('filmOpen').hidden=true;active=show;
-  studio.dataset.confirmedOffer=String(show&&Boolean(project.customerFlow));e('backToOffer').hidden=studio.dataset.confirmedOffer!=='true';
+  e('backToOffer').hidden=!(show&&project.customerFlow);
   if(show){studio.dataset.sample='false';e('assistantTitle').textContent='Ваш дом';e('drawingKind').textContent='Ваш эскиз';e('assistantTitle').focus({preventScroll:true});}else stopReveal();window.scrollTo(0,0);}
  function showExample(){
   entry.hidden=true;studio.hidden=false;result.inert=false;
@@ -130,7 +130,7 @@
    acceptedMatch=match;
    acceptedRows=rows;
    result.hidden=false;result.inert=false;studio.dataset.recovery='false';e('jumpPlan').hidden=false;empty.hidden=true;
-   const compare=e('compareSection');if(compare)compare.hidden=options.length<2;
+   const compare=e('compareSection');if(compare)compare.hidden=Boolean(project.customerFlow)||options.length<2;
    if(animate||!preview)selectMode('2d');preview=true;
    e('chatProgress').textContent='Эскиз готов';e('planOrigin').textContent='';
    if(q.planId&&savedIndex<0){
@@ -284,6 +284,7 @@
   IRGEOfferGallery.close();
   setStudy(true);tags();
   result.hidden=false;result.inert=false;empty.hidden=true;studio.dataset.recovery='false';
+  e('compareSection').hidden=true;
   e('jumpPlan').hidden=false;e('chatProgress').textContent='Эскиз готов';e('planOrigin').textContent='';
   choose(index);selectMode('2d');preview=true;
   dispatchProject('irge:project-context',project);
@@ -328,7 +329,7 @@
   active=false;preview=false;cataloguePreview=false;project={};history=[];log.replaceChildren();
   e('catalogueKeep').hidden=true;chips.replaceChildren();
   studio.dataset.sample='false';studio.dataset.filmHouse='true';e('filmOpen').hidden=false;
-  delete studio.dataset.confirmedOffer;e('backToOffer').hidden=true;
+  e('backToOffer').hidden=true;
   e('assistantTitle').textContent='Дом из демо IRGE';
   e('drawingKind').textContent='Эскиз из ролика';
   e('briefStatus').textContent='118 м² · 3 спальни · 2 санузла';

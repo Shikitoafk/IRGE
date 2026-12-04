@@ -136,6 +136,7 @@ async function main(){
   await page.locator('[data-offer-index="4"] .offer-approve').click();
   await page.locator('#workspace').waitFor(timeout);
   assert(await page.locator('#customerOffer').isHidden());
+  assert(await page.locator('#compareSection').isHidden());
   const confirmation=await saved(),project=JSON.parse(confirmation.project);
   assert.equal(project.planId,offer.rows[4].id);
   assert.equal(project.variant,4);
@@ -150,6 +151,7 @@ async function main(){
   const [resumed]=await Promise.all([waitResponse('/api/plans/match'),page.reload()]);
   assert.equal((await resumed.json()).key,offer.key);
   await page.locator('#workspace').waitFor(timeout);
+  assert(await page.locator('#compareSection').isHidden());
   assert.equal(JSON.parse((await saved()).project).planId,project.planId);
   assert.equal(await page.evaluate(()=>IRGEPanoramaPlan.hash(options[selected])),chosen);
   assert.deepEqual(errors,[]);
