@@ -202,6 +202,23 @@ def dress(spec, M, pbr, lin, box, mesh_obj, SHELL, PROPS, COLLIDERS, ASSETS, rng
     def on_wall(asset, wall, along, z, depth=.033, **kw):
         """Hang a thin model (picture frame) flat on an interior wall face; wall = (axis side, face coordinate)."""
         side, face = wall
+        if customer:
+            _, lo, hi = source(asset, kw.get('max_tris'), kw.get('tex', 1024), ('glass',))
+            half_width = (hi.x - lo.x) / 2
+            bottom = z - (hi.z - lo.z)
+            along_axis, normal_axis = ('y', 'x') if side.endswith('x') else ('x', 'y')
+            extent = {'x': 'w', 'y': 'd'}
+            for window in windows:
+                wall_at = window[normal_axis] + window[extent[normal_axis]] / 2
+                start = window[along_axis]
+                end = start + window[extent[along_axis]]
+                if (abs(wall_at - face) < .12 and along - half_width < end and along + half_width > start
+                        and bottom < window['z'] + window['h'] and z > window['z']):
+                    return None
+            for door in p['openings']:
+                if (door['axis'] == along_axis and abs(door['fixed'] - face) < .12 and bottom < door['height']
+                        and along - half_width < door['to'] and along + half_width > door['from']):
+                    return None
         off = depth / 2 + .003
         if side == '+x':
             return model(asset, face + off, along, z, FACE['+x'], anchor='top', check=False, **kw)
