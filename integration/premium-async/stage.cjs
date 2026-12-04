@@ -56,6 +56,13 @@ const server = http.createServer(async (req, res) => {`],
     ["  ' · ' + upgraded + ' PBR bundles · worker ' + generation.availability() + ' · SQLite ' + database));",
       "  ' · ' + upgraded + ' PBR bundles · generation ' + (premium.health().canSubmit ? 'ready' : 'unavailable') + ' · SQLite ' + database));"],
     ['  generation.close();','  premium.close();\n  generation.close();'],
+    ['function shutdown() { montage.close(); server.close(); }',`let shuttingDown = false;
+function shutdown() {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  montage.close();
+  server.close();
+}`],
     ["pathname === '/competition-offer.js' && process.env.IRGE_DEMO_OFFER !== '1'", "pathname === '/competition-offer.js' && mode !== 'demo'"]
   ]);
   patch(path.join(backend,'server.cjs'),[
