@@ -1,0 +1,74 @@
+# IRGE customer detailed 3D
+
+This integration adds a persistent Factory worker to the Graphics RC `2249a38` runtime and the frozen Backend `87304cc`. The catalogue, saved-offer database, HouseSpec, model URLs, and three prepared PBR/reference pairs use the existing contract. The released Graphics package and Railway staging are rollback points for this local work.
+
+## Package and run locally
+
+Use the checksum-verified extracted `IRGE-Graphics-Final.zip`, the separately verified generalized PBR exporter, the existing licensed CC0 source directory, and Blender 4.3.2. Start the API and worker as separate processes. Use a fresh directory for this Factory queue. Avoid running the legacy `factory.cjs work` loop against that same directory. It shares the queue schema and does not implement the customer lease fencing.
+
+```powershell
+node integration/customer-generation/package.cjs <extracted-graphics-zip> <new-payload-directory>
+Set-Location <new-payload-directory>
+$env:IRGE_DATA_DIR='C:/path/to/offers'
+$env:IRGE_FACTORY_DIR='C:/path/to/customer-factory'
+node server.cjs
+# In a second terminal, from the same payload
+$env:IRGE_FACTORY_DIR='C:/path/to/customer-factory'
+$env:IRGE_FACTORY_ROOT='C:/path/to/customer-pbr-exporter'
+$env:IRGE_RENDER_ASSETS='C:/path/to/textures/cc0-sources'
+$env:IRGE_BLENDER='C:/path/to/blender.exe'
+node generation-worker.cjs
+```
+
+Open `http://127.0.0.1:18789`. The optional `IRGE_FACTORY_THREADS`, `IRGE_FACTORY_SAMPLES` and `IRGE_FACTORY_TIMEOUT_MS` default to four threads, 256 bake samples and 15 minutes. The worker always requests full materials, embedded WebP, furniture and a 2048 px PNG lightmap. Limits and release suitability depend on the measured hardware. Run the packaged `smoke.cjs` with the worker off to check the three existing house profiles and the offline response.
+
+For the existing loopback learned overlay, build it in its own folder with its own data and apply `require('./integration/customer-generation/package.cjs').install('/path/to/disposable-overlay-package')` from this checkout. This exercises procedural and learned selected rows through the same resolver and renderer. The learner remains local and opt-in. The worker never trains a model.
+
+## Selection and job API
+
+Send the actual `offerKey` and `planId` previously returned by `POST /api/plans/match`. The frozen resolver derives `irge.house-spec/1` from the selected row. That exact plan remains the 2D and selected version throughout generation.
+
+```http
+POST /api/houses/resolve
+Content-Type: application/json
+
+{"offerKey":"<existing offer key>","planId":"<selected row id>"}
+```
+
+HTTP 200 includes `planId`, `geometryHash`, `geometryVersion`, `houseSpec` and these status-specific fields.
+
+| Status | Additional fields |
+| --- | --- |
+| `asset` | Existing `irge.house-assets/1` `asset` envelope. A generated detailed bundle additionally has `assetProfile: "pbr"`. Generated houses have one full-quality profile. |
+| `generation_queued` or `generation_running` | `job`. Repeated resolves reuse the same exact job while a worker is available. |
+| `generation_failed` | `job`, with a safe error code and `canRetry`. |
+| `generation_unavailable` | `reason: "worker_offline"`. A previously queued or running job may be included. The API creates no job without a fresh worker heartbeat. |
+
+`GET /api/house-jobs/<job-id>` returns HTTP 200 with `{ "job": { ... } }` and `Cache-Control: no-store`. The job ID is an opaque UUIDv4. The response includes the full `geometryHash`, `status`, `stage`, `attempt`, `workerOnline`, `canRetry`, `pollAfterMs`, and `error` on failure. A queued example follows.
+
+```json
+{
+  "job": {
+    "id": "7fead0eb-e476-4019-bf0b-f20a3e2e361e",
+    "geometryHash": "1441ca686a851fb84585f033707f302f94f6596b4111a080f9d520df325b5406",
+    "status": "queued",
+    "stage": "queued",
+    "attempt": 0,
+    "workerOnline": true,
+    "canRetry": false,
+    "pollAfterMs": 2000
+  }
+}
+```
+
+Job states are `queued`, `running`, `ready`, and `failed`. Stages are `queued`, `starting`, `modeling`, `furnishing`, `baking`, `exporting`, `verifying`, `ready`, and `failed`. Blender emits the middle four stage keys when entering those stages. The API does not infer a percentage from time. When `ready`, resolve the original offer and plan again before opening the viewer. The job endpoint supplies availability and progress. The asset resolution supplies the verified download descriptors.
+
+`POST /api/house-jobs/<job-id>/retry` takes no body. It returns HTTP 200 and the same job ID when a failed job is queued again, or the existing job when it is already active or ready. An offline worker or exhausted retry limit returns HTTP 409 with `error` and `job`. Missing or malformed IDs return HTTP 404. The usual selection HTTP errors remain as documented for the frozen Backend. Supported failure codes are `render_failed`, `render_timeout`, `worker_interrupted`, and `asset_unverified`.
+
+## Storage and hosting
+
+Offers remain in `IRGE_DATA_DIR/offers.sqlite`. The existing Factory `jobs` table lives at `IRGE_FACTORY_DIR/factory.sqlite`. The customer runner adds separate progress metadata and heartbeat tables. It claims a geometry job transactionally, renews a 30-second lease, and fences off a worker that loses its lease. An expired job can be recovered up to the attempt limit. Same-geometry requests deduplicate across sessions. A completed asset stays available when the worker goes offline.
+
+The worker writes to `IRGE_FACTORY_DIR/bundles/<artifact-id>/house-<full-hash>`. It publishes a pointer only after Blender succeeds, the copied HouseSpec and worker render hash match, and all three assets pass validation. The manifest uses `irge.house-assets/1` with added renderer metadata. New artifacts are checked with the existing resolver and carry digest ETags. A damaged bundle is withheld and can be rebuilt on the next resolution with a worker available. Keep the Factory root private and persistent. Published assets are accessible through the existing same-origin asset URLs.
+
+Local verification requires a real Blender process and the agreed exporter revision. A hosted service needs an approved Linux Blender worker plus the API and worker on the same host or an appropriate shared durable filesystem for SQLite and assets. Keep shared SQLite on a filesystem whose locking works across those processes. The current Railway plan and deployment remain pinned until a compatible worker host and resource budget are approved. Disable customer generation if no worker is available. Keep learning disabled on public staging.
