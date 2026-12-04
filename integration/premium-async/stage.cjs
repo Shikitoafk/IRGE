@@ -49,7 +49,12 @@ premium = createOffers({ mode, database, demoRequest: ${JSON.stringify(release.d
 });
 
 const server = http.createServer(async (req, res) => {`],
-    ["    res.setHeader('x-irge-generation', generation.availability());","    res.setHeader('x-irge-generation', generation.availability());\n    if (await premium.http(req,res,pathname)) return;"],
+    ["    res.setHeader('x-irge-generation', generation.availability());",`    const available = premium.health().canSubmit ? 'online' : 'offline';
+    res.setHeader('x-irge-generation', available);
+    if (await premium.http(req,res,pathname)) return;`],
+    ['pbr: upgraded, generation: generation.availability()', 'pbr: upgraded, generation: available'],
+    ["  ' · ' + upgraded + ' PBR bundles · worker ' + generation.availability() + ' · SQLite ' + database));",
+      "  ' · ' + upgraded + ' PBR bundles · generation ' + (premium.health().canSubmit ? 'ready' : 'unavailable') + ' · SQLite ' + database));"],
     ['  generation.close();','  premium.close();\n  generation.close();'],
     ["pathname === '/competition-offer.js' && process.env.IRGE_DEMO_OFFER !== '1'", "pathname === '/competition-offer.js' && mode !== 'demo'"]
   ]);
