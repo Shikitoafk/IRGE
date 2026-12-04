@@ -27,7 +27,11 @@ async function main(){
   ...(process.env.IRGE_GALLERY_RECORD==='1'&&{recordVideo:{dir:out,size:viewport}})});
  const resolves=[],assets=[],images=[],transitions=[],errors=[],network=[];
  const data={width,engine:safari?'webkit':'chromium',transitions,previews:[]};
- const write=()=>fs.writeFile(path.join(out,'gallery.json'),JSON.stringify(data,null,2)+'\n');
+ const write=async()=>{
+  const current=path.join(out,'gallery.json'),next=current+'.tmp';
+  await fs.writeFile(next,JSON.stringify(data,null,2)+'\n',{flush:true});
+  await fs.rename(next,current);
+ };
  const capture=name=>page.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});
  const clock=performance.now();
  const step=name=>{(data.timeline??=[]).push({name,seconds:Math.round((performance.now()-clock)/100)/10});};

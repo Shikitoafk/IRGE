@@ -15,6 +15,7 @@ async function main(input){
   const match=require(path.join(release,'release/backend/match-cache.js'));
   const adapter=require(path.join(release,'release/backend/learned/adapter.cjs'));
   const {resolve}=require(path.join(release,'release/backend/unique-offer.js'));
+  const {openQueue,leaseMs,maxAttempts}=require(path.join(release,'release/backend/factory-queue.cjs'));
   const env={...process.env,HOST:'127.0.0.1',PORT:'0',IRGE_DATA_DIR:state,IRGE_FACTORY_DIR:'',
     IRGE_PREVIEW_DIR:'',IRGE_AUTO_GENERATE_OFFERS:'0',RAILWAY_ENVIRONMENT_ID:''};
   const forbidden=path.join(state,'forbidden');
@@ -97,7 +98,34 @@ async function main(input){
   assert.equal(fallback.rows.length,5);
   assert(generated.length>0);
   assert(generated.every(row=>row.generation?.kind==='procedural'&&adapter.validates(row.plan,match.normalize(fixed.brief))));
+  let now=Date.now();
+  const queue=openQueue(path.join(state,'lease-test'),()=>now);
+  try{
+    const worker='pilot5-lease-test';
+    queue.heartbeat(worker);
+    const spec=House.fromPlan(generated[0].plan);
+    const original=queue.selection(spec).job;
+    for(let attempt=0;attempt<maxAttempts;attempt++){
+      queue.heartbeat(worker);
+      assert.equal(queue.claim(worker).public_id,original.public_id);
+      now+=leaseMs+1;
+    }
+    assert.equal(queue.status(original.public_id).job.error,'worker_interrupted');
+    assert.equal(queue.retry(original.public_id).conflict,'Worker is offline');
+    queue.heartbeat(worker);
+    const retry=queue.retry(original.public_id).job;
+    assert.equal(retry.public_id,original.public_id);
+    assert.equal(retry.state,'queued');
+    assert.equal(retry.attempts,0);
+    assert.deepEqual(JSON.parse(retry.spec),spec);
+    for(let attempt=0;attempt<maxAttempts;attempt++){
+      assert.equal(queue.claim(worker).public_id,original.public_id);
+      assert(queue.finish(original.id,worker,null,'render_failed'));
+      if(attempt<maxAttempts-1)assert.equal(queue.retry(original.public_id).job.state,'queued');
+    }
+    assert.equal(queue.retry(original.public_id).conflict,'Retry limit reached');
+  }finally{queue.close();}
   console.log(JSON.stringify({summary,hostedGuard:true,modeIsolation:true,persistedReplay:true,
-    emptyWorkerProceduralFallback:generated.length},null,2));
+    emptyWorkerProceduralFallback:generated.length,explicitInterruptedRetry:true,rendererRetryCap:true},null,2));
 }
 main(process.argv[2]).catch(error=>{console.error(error);process.exitCode=1;});

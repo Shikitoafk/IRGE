@@ -32,5 +32,7 @@
   "hostedGuard": true,
   "modeIsolation": true,
   "persistedReplay": true,
-  "emptyWorkerProceduralFallback": 5
+  "emptyWorkerProceduralFallback": 5,
+  "explicitInterruptedRetry": true,
+  "rendererRetryCap": true
 }

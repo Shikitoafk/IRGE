@@ -23,6 +23,16 @@ function copy(from,to){
   fs.mkdirSync(path.dirname(to),{recursive:true});
   fs.copyFileSync(from,to);
 }
+function allowInterruptedRetry(backend){
+  edit(path.join(backend,'factory-queue.cjs'),[
+    ["      if (!hasWorker || (job.attempts >= maxAttempts && job.error !== 'asset_unverified')) {",
+     "      const resetBudget = job.error === 'asset_unverified' || job.error === 'worker_interrupted';\n      if (!hasWorker || (job.attempts >= maxAttempts && !resetBudget)) {"],
+    ["job.error === 'asset_unverified' ? 0 : job.attempts","resetBudget ? 0 : job.attempts"],
+  ]);
+  edit(path.join(backend,'generation.cjs'),[
+    ["job.attempts < maxAttempts || job.error === 'asset_unverified'","job.attempts < maxAttempts || job.error === 'asset_unverified' || job.error === 'worker_interrupted'"],
+  ]);
+}
 function main(releaseArg,pilotArg,outArg){
   assert(releaseArg&&pilotArg&&outArg,'Usage: package.cjs <extracted e57eda8> <Pilot 4 checkout> <new directory>');
   const [release,pilot,out]=[releaseArg,pilotArg,outArg].map(s=>path.resolve(s));
@@ -40,6 +50,7 @@ function main(releaseArg,pilotArg,outArg){
   for(const file of ['adapter.cjs','inference.cjs','dedupe.cjs'])copy(path.join(__dirname,file),path.join(backend,'learned',file));
   for(const name of ['app.js','offer-gallery.js'])copy(path.resolve(__dirname,'../..',name),path.join(out,'release/site',name));
   copy(path.resolve(__dirname,'../capture-house-previews.cjs'),path.join(out,'integration/capture-house-previews.cjs'));
+  allowInterruptedRetry(backend);
   edit(path.join(out,'server.cjs'),[
     ["const host = process.env.HOST ?? '127.0.0.1';",`const host = process.env.HOST ?? '127.0.0.1';
 const learn=process.env.IRGE_LEARNED==='1';
@@ -84,3 +95,4 @@ const learned=learn?require('./release/backend/learned/adapter.cjs'):null;`],
   fs.writeFileSync(path.join(out,'RELEASE.json'),JSON.stringify({...meta,pilot5:'local-opt-in'},null,2)+'\n');
 }
 if(require.main===module)main(...process.argv.slice(2));
+module.exports={allowInterruptedRetry};
