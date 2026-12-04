@@ -66,11 +66,15 @@
   <button id="offerEdit" type="button" class="plain">Изменить параметры</button>
  </header>
  <section id="offerPreparation" class="offer-preparation" aria-label="Готовность моделей">
-  <div class="offer-prep-head"><div><p id="offerMessage" role="status">Подбираем планировки.</p><progress id="offerProgressBar" aria-label="Готовые 3D-модели"></progress></div><button id="offerBrowse" class="plain" type="button" hidden>Смотреть планы</button><button id="offerRetry" type="button" hidden>Повторить подбор</button></div>
+  <div class="offer-prep-head">
+   <svg class="offer-prep-drawing" viewBox="0 0 160 88" fill="none" aria-hidden="true"><path d="m12 57 69 23 67-25-68-21zm0 0v5l69 23 67-25v-5M27 60V31l54 18 53-19v29M81 49v31M21 31l60-23 60 22-60 23zM42 50v-8l17 6v8zm56 0 17-6v10l-17 6zm25-9 7-3v17l-7 3z"/></svg>
+   <div><p id="offerMessage" role="status">Подбираем планировки.</p><progress id="offerProgressBar" aria-label="Готовые 3D-модели"></progress><p id="offerPreviewCount" role="status" hidden></p></div>
+   <button id="offerBrowse" class="plain" type="button" hidden>Смотреть планы</button><button id="offerRetry" type="button" hidden>Повторить подбор</button>
+  </div>
   <ul id="offerStages"></ul>
  </section>
  <section id="offerGallery" class="offer-gallery" aria-label="Сравнение вариантов" hidden>
-  <div class="offer-gallery-tools"><div id="offerViewModes" role="group" aria-label="Вид карточек"><button type="button" data-preview="exterior" aria-pressed="true">Фасады</button><button type="button" data-preview="plan" aria-pressed="false">Планировки</button></div><button id="offerCompare" class="plain" type="button">Сравнить два</button></div>
+  <div class="offer-gallery-tools"><div id="offerViewModes" class="preview-modes" role="group" aria-label="Вид карточек"><button type="button" data-preview="exterior" aria-pressed="true">Фасады</button><button type="button" data-preview="interior" aria-pressed="false">Интерьеры</button><button type="button" data-preview="plan" aria-pressed="false">Планы</button></div><button id="offerCompare" class="plain" type="button">Сравнить два</button></div>
   <div id="offerCards" class="offer-cards"></div>
  </section>
  <div id="offerViewerMount"></div>
@@ -186,9 +190,10 @@
  <button id="engineerPack" type="button" class="handoff-download">Скачать ZIP</button>
 </dialog>
 <dialog id="compareDialog" aria-labelledby="pairTitle">
-<header class="pair-head"><div><h2 id="pairTitle">Сравнение планировок</h2><p>Планы в одном масштабе</p></div><form method="dialog"><button type="submit" class="plain" aria-label="Закрыть сравнение">Закрыть</button></form></header>
+<header class="pair-head"><div><h2 id="pairTitle">Сравнение планировок</h2><p id="pairViewHint">Планы в одном масштабе</p></div><form method="dialog"><button type="submit" class="plain" aria-label="Закрыть сравнение">Закрыть</button></form></header>
 <div class="pair-controls"><label for="pairLeft"><span class="sr">Первый план</span><select id="pairLeft" autofocus></select></label><label for="pairRight"><span class="sr">Второй план</span><select id="pairRight"></select></label></div>
-<div id="pairPlans" class="pair-plans" aria-hidden="true"></div>
+<div id="pairViewModes" class="preview-modes" role="group" aria-label="Вид сравнения" hidden><button type="button" data-preview="exterior" aria-pressed="false">Фасады</button><button type="button" data-preview="interior" aria-pressed="false">Интерьеры</button><button type="button" data-preview="plan" aria-pressed="true">Планы</button></div>
+<div id="pairPlans" class="pair-plans"></div>
 <div class="pair-actions"><button id="pairUseLeft" type="button"></button><button id="pairUseRight" type="button"></button></div>
 <section id="pairBudget" class="pair-budget" aria-labelledby="pairBudgetTitle" hidden><h3 id="pairBudgetTitle">Оценка строительства</h3><div id="pairBudgetSummary" class="pair-budget-summary"></div><div id="pairBudgetValues" class="pair-budget-values"></div><p id="pairBudgetCap"></p></section>
 <label class="diff-filter"><input id="pairDiff" type="checkbox"> Только различия</label><p id="pairEqual" role="status" hidden>По этим параметрам планы совпадают. Сравните расположение комнат на схемах выше.</p><table class="pair-table"><caption class="sr">Характеристики двух планировок</caption><thead><tr><th scope="col">Параметр</th><th scope="col" id="pairLeftHead"></th><th scope="col" id="pairRightHead"></th></tr></thead><tbody id="pairStats"></tbody></table>

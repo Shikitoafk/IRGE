@@ -1116,6 +1116,13 @@ html[data-workspace-tools] .brief-modal .answer-option:disabled{background:trans
 .offer-prep-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .offer-prep-head>div{flex:1 1 230px}
 .offer-prep-head p{margin:0 0 10px;font-weight:700}
+.offer-prep-drawing{display:none}
+.customer-offer[data-phase=preparing] .offer-preparation{background:#263d33;border-color:#263d33;color:#fbf7ee}
+.customer-offer[data-phase=preparing] .offer-prep-drawing{display:block;width:clamp(84px,14vw,148px);height:auto;margin-right:clamp(0px,2vw,18px);stroke:#d6c5a6;stroke-width:1.1}
+.customer-offer[data-phase=preparing] .offer-prep-head .plain{color:#fbf7ee;border:1px solid #839485;border-radius:4px;padding:6px 12px}
+.customer-offer[data-phase=preparing] .offer-stage{background:#31493d;border-color:#4c6657;color:#f2f2e7}
+.customer-offer[data-phase=preparing] .offer-stage[data-state=running]{background:#486252;border-color:#a0b29e}
+#offerPreviewCount{margin:9px 0 0;font-size:13px;font-weight:500}
 #offerProgressBar{display:block;width:min(100%,360px);height:7px;appearance:none;border:0;border-radius:10px;background:#cdd8cd;accent-color:#466651}
 #offerProgressBar::-webkit-progress-bar{border-radius:10px;background:#cdd8cd}
 #offerProgressBar::-webkit-progress-value{border-radius:10px;background:#466651}
@@ -1128,15 +1135,19 @@ html[data-workspace-tools] .brief-modal .answer-option:disabled{background:trans
 .offer-stage{min-width:0;padding:9px 11px;border:1px solid #d6ded2;border-radius:5px;background:#f7f8f3;display:grid;gap:3px;font-size:12px;color:#43594a}
 .offer-stage[data-state=running]{border-color:#668371;background:#e0e7d9}
 .offer-gallery-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-#offerViewModes{display:flex;flex-wrap:wrap;gap:3px;padding:3px;background:#e9ece3;border-radius:5px}
-#offerViewModes button{background:transparent;color:#344c3e;border-radius:4px;padding:5px 12px;font-size:13px}
-#offerViewModes button[aria-pressed=true]{background:#365548;color:#fffaf0}
+.preview-modes{display:flex;flex-wrap:wrap;gap:3px;padding:3px;background:#e9ece3;border-radius:5px}
+.preview-modes button{background:transparent;color:#344c3e;border-radius:4px;min-height:44px;padding:5px 11px;font-size:13px}
+.preview-modes button[aria-pressed=true]{background:#365548;color:#fffaf0}
+#pairViewModes{margin:8px 0}
+#pairPlans figure{min-width:0;margin:0;display:grid;grid-template-rows:1fr auto;background:#eeeae0;border-radius:5px;overflow:hidden}
+#pairPlans img{display:block;width:100%;height:100%;aspect-ratio:1.6;object-fit:cover}
+#pairPlans figcaption{padding:4px 7px;text-align:center;color:#43594a;font-size:11px}
 .offer-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,24px)}
 .offer-card{min-width:0;overflow:hidden;background:#fdfbf5;border:1px solid #dadfd3;border-radius:12px}
 .offer-card-media{position:relative;aspect-ratio:1.64;background:#eae9dd;isolation:isolate}
-.offer-card-media :is(canvas,.offer-plan,.offer-plan svg){display:block;width:100%;height:100%}
+.offer-card-media :is(.offer-photo,.offer-plan,.offer-plan svg){display:block;width:100%;height:100%}
+.offer-photo{object-fit:cover}
 .offer-plan svg{padding:6px 7px 16px}
-.customer-offer:not([data-preview=plan]) .offer-plan,.customer-offer[data-preview=plan] .offer-exterior{display:none}
 .offer-media-caption{position:absolute;bottom:9px;left:9px;padding:4px 8px;border-radius:3px;background:#faf8ef;color:#374b3d;font-size:11px}
 .offer-card-body{padding:clamp(13px,2.2vw,22px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 7px;align-items:center}
 .offer-card-title{margin:0;font:400 clamp(24px,3vw,38px)/1 var(--studio-serif,Georgia,serif);letter-spacing:-.045em}
@@ -1157,6 +1168,8 @@ html[data-workspace-tools] .brief-modal .answer-option:disabled{background:trans
  .offer-head button{padding-inline:0}
  .offer-cards{grid-template-columns:minmax(0,1fr)}
  .offer-stage{padding:6px 8px}
+ .offer-gallery-tools{flex-wrap:wrap}
+ .customer-offer[data-phase=preparing] .offer-prep-drawing{display:none}
 }
 @media(prefers-reduced-motion:reduce){#offerProgressBar:not([value]){animation:none}}
 

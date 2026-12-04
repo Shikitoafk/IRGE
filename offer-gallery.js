@@ -11,8 +11,9 @@ window.IRGEOfferGallery=(()=>{
   exporting:'Экспорт модели',verifying:'Проверка модели'};
  const finished=new Set(['available','generation-failed','unavailable','unsupported','pending','missing']);
  const money=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:0});
- const nodes=new Map(),previews=new WeakMap();
- const resize=typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(entry=>paint(entry.target))):null;
+ const nodes=new Map();
+ const roles={exterior:'Фасад',interior:'Интерьер'};
+ const sha=/^[a-f0-9]{64}$/;
  let offer=null,brief=null,lastProgress=null;
  function make(tag,classes,text){
   const node=document.createElement(tag);
@@ -26,20 +27,97 @@ window.IRGEOfferGallery=(()=>{
   return node;
  }
  function announce(text){if(message.textContent!==text)message.textContent=text;}
- function paint(canvas){
-  const preview=previews.get(canvas);
-  if(preview)draw(preview.plan,canvas,{x:.5,y:.53,angle:-2.39,tilt:.44,scale:1.03,referenceDiagonal:preview.diagonal,referenceHeight:preview.height});
+ function checkedImages(entry){
+  const preview=entry?.preview,hash=entry?.hash,version=entry?.assetVersion;
+  if(entry?.state!=='available'||preview?.schema!=='irge.house-preview/1'||preview.status!=='ready'||
+   !sha.test(hash??'')||!sha.test(version??'')||preview.geometryHash!==hash||preview.assetVersion!==version)return null;
+  const {exterior,interior}=preview.images??{};
+  if(Object.keys(preview.images??{}).length!==2||exterior?.sha256===interior?.sha256)return null;
+  for(const image of [exterior,interior]){
+   if(!image||!sha.test(image.sha256??'')||image.mimeType!=='image/webp'||
+    image.url!==`/api/house-previews/${hash}/${version}/${image.sha256}.webp`||
+    !Number.isSafeInteger(image.byteLength)||image.byteLength<1||image.byteLength>2*1024*1024||
+    ![image.width,image.height].every(value=>Number.isSafeInteger(value)&&value>0&&value<=2400))return null;
+  }
+  return {version,signature:`${hash}/${version}/${exterior.sha256}/${interior.sha256}`,exterior,interior};
+ }
+ function clearImages(node){
+  node.controller?.abort();
+  for(const slot of Object.values(node.images??{}))if(slot.src)URL.revokeObjectURL(slot.src);
+  node.images={};node.manifest=null;node.controller=null;
+ }
+ async function readPreview(response,length){
+  const bytes=new Uint8Array(length),reader=response.body?.getReader();
+  if(!reader)throw Error('Preview stream unavailable');
+  let offset=0;
+  try{
+   for(;;){
+    const {done,value}=await reader.read();if(done)break;
+    if(offset+value.byteLength>length){await reader.cancel();throw Error('Preview length');}
+    bytes.set(value,offset);offset+=value.byteLength;
+   }
+  }finally{reader.releaseLock();}
+  if(offset!==length)throw Error('Preview length');
+  return bytes;
+ }
+ async function fetchImage(node,role,slot){
+  const image=node.manifest[role],signal=node.controller.signal;
+  let src;
+  try{
+   const response=await fetch(image.url,{signal,redirect:'error'});
+   if(!response.ok||response.headers.get('content-type')?.split(';')[0]!=='image/webp')throw Error('Preview response');
+   const declared=response.headers.get('content-length');
+   if(declared!==null&&Number(declared)!==image.byteLength)throw Error('Preview length');
+   const bytes=await readPreview(response,image.byteLength);
+   const digest=await crypto.subtle.digest('SHA-256',bytes);
+   if(Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,'0')).join('')!==image.sha256)throw Error('Preview digest');
+   if(signal.aborted)return;
+   src=URL.createObjectURL(new Blob([bytes],{type:image.mimeType}));
+   const check=new Image();check.src=src;await check.decode();
+   if(signal.aborted||node.images[role]!==slot)return;
+   if(check.naturalWidth!==image.width||check.naturalHeight!==image.height)throw Error('Preview dimensions');
+   slot.src=src;src=null;
+  }catch{if(!signal.aborted)slot.failed=true;}
+  finally{if(src)URL.revokeObjectURL(src);}
+  if(!signal.aborted&&node.images[role]===slot){
+   showMedia(node);
+   document.dispatchEvent(new Event('irge:offer-image'));
+  }
+ }
+ function imageFor(node,mode){
+  if(!node?.manifest||!Object.hasOwn(roles,mode))return null;
+  if(!node.images[mode]){
+   const slot={src:null,failed:false};node.images[mode]=slot;fetchImage(node,mode,slot);
+  }
+  return node.images[mode];
+ }
+ function mediaLabel(node,mode,slot){
+  if(mode==='plan')return 'Планировка';
+  if(slot?.src)return roles[mode];
+  if(slot?.failed||node.previewState==='unavailable')return 'Планировка · кадр недоступен';
+  if(slot||node.previewState==='pending')return 'Планировка · кадр готовится';
+  return 'Планировка';
+ }
+ function showMedia(node){
+  const mode=page.dataset.preview,slot=gallery.hidden?null:imageFor(node,mode);
+  node.photo.hidden=!slot?.src;node.drawing.hidden=!node.photo.hidden;
+  if(!node.photo.hidden){
+   if(node.photo.getAttribute('src')!==slot.src)node.photo.src=slot.src;
+   node.photo.alt=`${roles[mode]} · ${node.label}`;
+   node.photo.dataset.version=node.manifest.version;
+  }else{node.photo.removeAttribute('src');delete node.photo.dataset.version;}
+  node.caption.textContent=mediaLabel(node,mode,slot);
  }
  function place(){
   page.hidden=false;document.documentElement.dataset.offerPreview='true';
   if(viewer.parentElement!==$('offerViewerMount'))$('offerViewerMount').append(viewer);
   viewer.hidden=false;$('closeScene').textContent='К вариантам';
  }
- function erase(){resize?.disconnect();nodes.clear();cards.replaceChildren();stages.replaceChildren();}
+ function erase(){nodes.forEach(clearImages);nodes.clear();cards.replaceChildren();stages.replaceChildren();}
  function loading(project){
   place();erase();offer=null;brief=project;title.textContent='Подбираем дома';
   $('offerBrief').textContent=`${fmt(project.area)} м² · спален ${project.bed} · санузлов ${project.bath}`;
-  preparation.hidden=false;stages.hidden=false;gallery.hidden=true;retry.hidden=true;browse.hidden=true;
+  preparation.hidden=false;stages.hidden=false;gallery.hidden=true;retry.hidden=true;browse.hidden=true;$('offerPreviewCount').hidden=true;
   progress.hidden=false;progress.removeAttribute('value');announce('Подбираем планировки по параметрам вашего дома.');
   page.dataset.phase='matching';title.focus({preventScroll:true});window.scrollTo(0,0);
  }
@@ -52,16 +130,15 @@ window.IRGEOfferGallery=(()=>{
   if(!offer?.plans[index])return;
   choose(index);$('to3d').click();
  }
- function renderCard(row,index,max){
+ function renderCard(row,index){
   const plan=row.plan, label='Вариант '+(index+1), card=make('article','offer-card');
   card.dataset.offerIndex=String(index);
   const heading=make('h2','offer-card-title',label);heading.tabIndex=-1;
-  const caption=make('span','offer-media-caption','Эскиз фасада');
+  const caption=make('span','offer-media-caption','Планировка');
   const media=make('div','offer-card-media');
-  const canvas=make('canvas','offer-exterior');canvas.setAttribute('aria-hidden','true');
-  previews.set(canvas,{plan,diagonal:max.diagonal,height:max.height});resize?.observe(canvas);
+  const photo=make('img','offer-photo');photo.hidden=true;photo.alt='';photo.decoding='async';
   const drawing=make('div','offer-plan');drawing.innerHTML=svg(plan,false,true);
-  media.append(canvas,drawing,caption);
+  media.append(drawing,photo,caption);
   const status=make('span','offer-card-status');
   status.textContent='Проверяем готовность';
   const body=make('div','offer-card-body');
@@ -76,7 +153,7 @@ window.IRGEOfferGallery=(()=>{
   const item=make('li','offer-stage');
   const stepName=make('strong',null,label),stepState=make('span',null,'Проверяем готовность');
   item.append(stepName,stepState);stages.append(item);
-  nodes.set(row.id,{status,caption,canvas,item,stepState,heading});
+  nodes.set(row.id,{status,caption,photo,drawing,item,stepState,heading,label,images:{}});
   return card;
  }
  function openGallery(focus){
@@ -84,12 +161,12 @@ window.IRGEOfferGallery=(()=>{
   const moveFocus=focus||document.activeElement===browse;
   gallery.hidden=false;browse.hidden=true;page.dataset.phase='gallery';
   title.textContent='Сравните ваши дома';
-  requestAnimationFrame(()=>nodes.forEach(entry=>paint(entry.canvas)));
+  nodes.forEach(showMedia);
   if(moveFocus)title.focus({preventScroll:true});
  }
  function update(entries){
   if(!offer||page.hidden)return;
-  let ready=0,settled=0;
+  let ready=0,settled=0,previewReady=0,previewPending=0;
   nodes.forEach((node,id)=>{
    const entry=entries?.get(id),job=entry?.job;
    const state=entry&&job?.workerOnline===false&&['queued','running'].includes(entry.state)?'unavailable':entry?.state;
@@ -97,19 +174,33 @@ window.IRGEOfferGallery=(()=>{
    if(state==='available')ready++;
    if(finished.has(state))settled++;
    node.item.dataset.state=state??'checking';node.status.dataset.state=state??'checking';
-   const text=phase||statuses[state]||'Проверяем готовность';
+   const manifest=checkedImages(entry);
+   if(manifest?.signature!==node.manifest?.signature){
+    clearImages(node);node.manifest=manifest;
+    if(manifest)node.controller=new AbortController();
+   }
+   const pending=entry?.preview?.schema==='irge.house-preview/1'&&entry.preview.status==='pending'&&entry.preview.geometryHash===entry.hash&&
+    entry.preview.assetVersion===(entry.assetVersion??null)&&(state==='available'||job?.workerOnline!==false);
+   node.previewState=manifest?'ready':pending?'pending':entry?.preview?'unavailable':null;
+   showMedia(node);
+   if(manifest)previewReady++;
+   if(pending)previewPending++;
+   const text=phase||(state==='available'&&pending?'Готовим кадры':statuses[state])||'Проверяем готовность';
    if(node.stepState.textContent!==text)node.stepState.textContent=text;
    if(node.status.textContent!==text)node.status.textContent=text;
   });
-  progress.hidden=false;progress.max=nodes.size;progress.value=ready;stages.hidden=ready===nodes.size;
+  progress.hidden=false;progress.max=nodes.size;progress.value=ready;stages.hidden=ready===nodes.size&&previewPending===0;
   announce(`Готово ${ready} из ${nodes.size} 3D-моделей`+(settled===nodes.size&&ready<nodes.size?'. Остальные варианты можно изучить по планам.':'.'));
+  const previewCount=$('offerPreviewCount');
+  previewCount.hidden=!previewReady&&!previewPending;
+  previewCount.textContent=`Фасады и интерьеры готовы для ${previewReady} из ${nodes.size} домов`;
   if(settled===nodes.size)openGallery(false);
+  document.dispatchEvent(new Event('irge:offer-image'));
  }
  function present(match,project,immediate=false){
   loading(project);offer=match;
   const rows=match.rows;
-  const max={diagonal:Math.max(...match.plans.map(p=>Math.hypot(p.width,p.depth))),height:Math.max(...match.plans.map(p=>p.height))};
-  cards.replaceChildren(...rows.map((row,index)=>renderCard({...row,plan:match.plans[index]},index,max)));
+  cards.replaceChildren(...rows.map((row,index)=>renderCard({...row,plan:match.plans[index]},index)));
   document.dispatchEvent(new CustomEvent('irge:offer-budget',{detail:project.rate??null}));
   $('offerCompare').hidden=rows.length<2;
   page.dataset.phase='preparing';page.dataset.preview='exterior';
@@ -134,13 +225,17 @@ window.IRGEOfferGallery=(()=>{
   if(!mode)return;
   page.dataset.preview=mode;
   for(const node of $('offerViewModes').querySelectorAll('button'))node.setAttribute('aria-pressed',String(node.dataset.preview===mode));
-  nodes.forEach(entry=>{entry.caption.textContent=mode==='plan'?'Планировка':'Эскиз фасада';});
-  if(mode==='exterior')requestAnimationFrame(()=>nodes.forEach(entry=>paint(entry.canvas)));
+  nodes.forEach(showMedia);
  };
  document.addEventListener('irge:offer-progress',event=>{
   lastProgress=event.detail;
   if(offer?.key===lastProgress.key)update(lastProgress.entries);
  });
  document.addEventListener('irge:offer-card',event=>nodes.get(offer?.rows[event.detail]?.id)?.heading.focus());
- return {loading,error,present,close};
+ function pair(index,mode){
+  const node=nodes.get(offer?.rows[index]?.id);
+  const slot=imageFor(node,mode);
+  return {src:slot?.src??null,label:mediaLabel(node??{},mode,slot)};
+ }
+ return {loading,error,present,close,pair,mode:()=>page.dataset.preview};
 })();

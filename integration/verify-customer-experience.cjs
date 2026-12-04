@@ -93,7 +93,7 @@ async function main(){
   await capture('03-preparation');
   if(!await page.locator('#offerGallery').isVisible())await page.getByRole('button',{name:'Смотреть планы'}).click();
   assert.equal(await page.locator('.offer-card').count(),5);
-  await page.getByRole('button',{name:'Планировки',exact:true}).click();
+  await page.locator('#offerViewModes [data-preview=plan]').click();
   await page.locator('.offer-plan svg').first().waitFor(timeout);
   assert.equal(await page.locator('.offer-plan svg:visible').count(),5);
   await capture('04-plans');
@@ -107,7 +107,7 @@ async function main(){
   assert.deepEqual(await saved(),{project:null,versions:null});
   await page.getByRole('button',{name:'Фасады',exact:true}).click();
   await page.locator('.offer-card').first().scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>document.querySelector('.offer-exterior')?.width>150);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.offer-card-media')].some(node=>node.clientWidth>150));
   await capture('06-facades');
   await page.locator('#offerProgressBar[value="5"]').waitFor({timeout:uiTimeout});
   evidence.prepareElapsedMs=Math.round(performance.now()-clickedAt);

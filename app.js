@@ -74,7 +74,8 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   ['Санузлы, площади',p=>byType(p,'bath').map(m2).join(' / ')||'—'],
   ['Прихожая и коридор',p=>m2(byType(p,'hall').reduce((a,b)=>a+b,0))]
  ];
- let indices=[0,1],budgetData=null,offerRate=null;
+ let indices=[0,1],budgetData=null,offerRate=null,pairMode='plan';
+ const pairModes=$('pairViewModes');
  const budgetMoney=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:0});
  const cash=n=>budgetMoney.format(n)+' ₸';
  const budgetFit={within:'В пределах лимита',overlap:'Может выйти за лимит',over:'Выше лимита'};
@@ -102,10 +103,32 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   cap.textContent+=(quote[0].ceiling===null?'':'Лимит: '+cash(quote[0].ceiling)+'. ')+'По площади планов и вашим ставкам. Не смета.';
   summary.hidden=!same;values.hidden=same;
  }
- function drawPair(){
+ function compareMedia(){
   const [a,b]=indices.map(i=>options[i]);
   const maxW=Math.max(a.width,b.width),maxD=Math.max(a.depth,b.depth);
-  $('pairPlans').innerHTML=planThumbnail(a,maxW,maxD,160,146,true)+planThumbnail(b,maxW,maxD,160,146,true);
+  const media=$('pairPlans');
+  $('pairViewHint').textContent=pairMode==='plan'?'Планы в одном масштабе':pairMode==='exterior'?'Фасады выбранных домов':'Гостиные выбранных домов';
+  if(pairMode==='plan'||pairModes.hidden){
+   media.innerHTML=planThumbnail(a,maxW,maxD,160,146,true)+planThumbnail(b,maxW,maxD,160,146,true);return;
+  }
+  media.replaceChildren(...indices.map((index,i)=>{
+   const {src,label}=window.IRGEOfferGallery.pair(index,pairMode);
+   const figure=document.createElement('figure'),caption=document.createElement('figcaption');
+   if(src){const photo=document.createElement('img');photo.src=src;photo.alt=label+' · '+variantName(index);figure.append(photo);}
+   else figure.innerHTML=planThumbnail(options[index],maxW,maxD,160,146,true);
+   caption.textContent=label;figure.append(caption);return figure;
+  }));
+ }
+ pairModes.onclick=event=>{
+  const button=event.target.closest('[data-preview]');if(!button)return;
+  pairMode=button.dataset.preview;
+  for(const item of pairModes.children)item.setAttribute('aria-pressed',String(item===button));
+  compareMedia();
+ };
+ document.addEventListener('irge:offer-image',()=>{if(dialog.open&&!pairModes.hidden&&pairMode!=='plan')compareMedia();});
+ function drawPair(){
+  const [a,b]=indices.map(i=>options[i]);
+  compareMedia();
   for(const [position,select] of [[0,left],[1,right]]){
    select.value=String(indices[position]);
    for(const item of select.options)item.disabled=Number(item.value)===indices[1-position];
@@ -134,6 +157,10 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
  $('pairDiff').onchange=filterPair;
  function openPair(){ $('pairDiff').checked=false;
   if(options.length<2)return;
+  pairModes.hidden=!document.documentElement.dataset.offerPreview;
+  $('pairTitle').textContent=pairModes.hidden?'Сравнение планировок':'Сравнение домов';
+  pairMode=pairModes.hidden?'plan':window.IRGEOfferGallery.mode();
+  for(const button of pairModes.children)button.setAttribute('aria-pressed',String(button.dataset.preview===pairMode));
   indices=[selected,(selected+1)%options.length];
   for(const select of [left,right])select.replaceChildren(...options.map((_,i)=>new Option(variantName(i),String(i))));
   drawPair();dialog.showModal();
@@ -434,7 +461,11 @@ function setupResultViews(){
   showOfferProgress(null);
  }
  function canPollOffer(entry){
-  return entry.job&&(generationStates.has(entry.state)||entry.state==='generation-error');
+  return entry.job&&(generationStates.has(entry.state)||entry.state==='generation-error'||
+   entry.preview?.status==='pending'&&entry.preview.geometryHash===entry.hash);
+ }
+ function offerEntry(hash,state,source,job=null){
+  return {hash,state,job,preview:source?.preview,assetVersion:source?.assetVersion};
  }
  function scheduleOfferProgress(batch){
   if(batch!==offerProgress||batch.polling||batch.timer||!Array.from(batch.entries.values()).some(canPollOffer))return;
@@ -454,8 +485,9 @@ function setupResultViews(){
    const [id,item]=requests[index];
    if(batch.entries.get(id)!==item)return;
    const result=response.status==='fulfilled'?response.value:{state:'generation-error'};
-   batch.entries.set(id,{hash:item.hash,state:result.state==='generated'?'available':result.state,
-    job:result.state==='generated'?null:result.job??item.job});
+   const next=result.job??item.job;
+   const nextState=result.state==='generated'?'available':result.state;
+   batch.entries.set(id,offerEntry(item.hash,nextState,result.job,next));
   });
   showOfferProgress(batch);
   scheduleOfferProgress(batch);
@@ -474,7 +506,8 @@ function setupResultViews(){
    const hash=await IRGEPanoramaPlan.hash(row.plan);
    if(!hash||hash!==summary.geometryHash)return null;
    const result=summary.job?jobResult(summary.job,hash):{state};
-   return [row.id,{hash,state:result.state==='generated'?'available':result.state,job:result.job}];
+   return [row.id,offerEntry(hash,result.state==='generated'?'available':result.state,
+    summary.preview?summary:result.job??summary,result.job)];
   }));
   if(batch!==offerProgress)return;
   batch.entries=new Map(summaries.filter(Boolean));
@@ -485,8 +518,12 @@ function setupResultViews(){
  function recordOfferProgress(){
   const batch=offerProgress,entry=batch?.entries.get(planId);
   if(!entry||batch.key!==offerKey)return;
-  if(binding?.hash===entry.hash)batch.entries.set(planId,{hash:entry.hash,state:'available'});
-  else if(job?.geometryHash===entry.hash)batch.entries.set(planId,{hash:entry.hash,state,job});
+  if(binding?.hash===entry.hash&&!referenceMode){
+   const response=binding.response;
+   const latest=response?.preview||(response?.assetVersion&&response.assetVersion!==entry.assetVersion)?response:entry;
+   batch.entries.set(planId,offerEntry(entry.hash,'available',latest,entry.job));
+  }
+  else if(job?.geometryHash===entry.hash)batch.entries.set(planId,offerEntry(entry.hash,state,job,job));
   else return;
   showOfferProgress(batch);
   scheduleOfferProgress(batch);
@@ -704,6 +741,14 @@ function setupResultViews(){
   if(result.status==='generation_unsupported')return preset?(useReference?localDemo:{state:'failed'}):{state:'unsupported'};
   if(result.status!=='asset'||result.asset?.schema!=='irge.house-assets/1'||
      (useReference?result.assetProfile==='pbr':result.assetProfile==='reference'))return {state:'failed'};
+  if(result.assetVersion!==undefined&&!useReference){
+   const encoder=new TextEncoder();
+   const parts=['model','roof','illumination'].map(role=>result.asset[role]?.sha256);
+   if(!parts.every(digest=>typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest)))return {state:'failed'};
+   const bytes=encoder.encode(JSON.stringify(['irge.pbr-bundle/1',hash,...parts]));
+   const version=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),byte=>byte.toString(16).padStart(2,'0')).join('');
+   if(result.assetVersion!==version)return {state:'failed'};
+  }
   return {state:'available',binding:{hash,response:result},hasReference:result.assetProfile!=='pbr'};
  }
  function jobResult(next,hash,id){
