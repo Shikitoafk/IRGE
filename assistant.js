@@ -362,6 +362,8 @@
   }
  }else if(customerJourney){
   document.addEventListener('DOMContentLoaded',()=>{
+   const demo=window.IRGECompetitionBrief;
+   if(params.get('competition')==='1'&&demo&&openBrief(demo,false,true,true))return;
    const saved=safe.read();
    let draft;try{draft=JSON.parse(stored(draftKey)||'null');}catch{}
    if(draft&&openBrief(draft,false,true,true))return;

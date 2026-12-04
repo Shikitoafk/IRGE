@@ -48,3 +48,4 @@ const learned=pilot6File?baseAdapter.createAdapter({
 }
 
 if (require.main === module) main(...process.argv.slice(2));
+module.exports = {packagePilot6: main};

@@ -133,23 +133,26 @@
   }
   if(!maskDirty)return;
   maskDirty=false;
-  layerCtx.clearRect(0,0,width,height);
-  layerCtx.fillStyle='black';
+  drawMask(layerCtx,width,height,strokes);
+ }
+ function drawMask(target,width,height,strokes){
+  target.clearRect(0,0,width,height);
+  target.fillStyle='black';
   for(const stroke of strokes){
    const radius=stroke.radius*width;
    const points=stroke.points;
-   layerCtx.lineCap='round';layerCtx.lineJoin='round';
-   layerCtx.strokeStyle='black';layerCtx.lineWidth=radius*2;
-   layerCtx.filter='blur('+Math.max(.7,radius*.16)+'px)';
-   layerCtx.beginPath();
-   layerCtx.arc(points[0][0]*width,points[0][1]*height,radius,0,Math.PI*2);
-   layerCtx.fill();
-   layerCtx.beginPath();
-   layerCtx.moveTo(points[0][0]*width,points[0][1]*height);
-   for(const [x,y] of points.slice(1))layerCtx.lineTo(x*width,y*height);
-   layerCtx.stroke();
+   target.lineCap='round';target.lineJoin='round';
+   target.strokeStyle='black';target.lineWidth=radius*2;
+   target.filter='blur('+Math.max(.7,radius*.16)+'px)';
+   target.beginPath();
+   target.arc(points[0][0]*width,points[0][1]*height,radius,0,Math.PI*2);
+   target.fill();
+   target.beginPath();
+   target.moveTo(points[0][0]*width,points[0][1]*height);
+   for(const [x,y] of points.slice(1))target.lineTo(x*width,y*height);
+   target.stroke();
   }
-  layerCtx.filter='none';
+  target.filter='none';
  }
  function paint(width,height,guide=false){
   if(overlay.width!==width||overlay.height!==height){overlay.width=width;overlay.height=height;}
@@ -352,4 +355,19 @@
   info.hidden=!info.textContent;
  });
  new ResizeObserver(drawSoon).observe(photo);
+ window.IRGESitePhotoHQ?.install({dialog:dlg,save,status,snapshot:()=>{
+  if(!dlg.open||dlg.dataset.montageState!=='ready'||!active||!montage||!dlg.dataset.assetVersion)return null;
+  const foreground=strokes.map(stroke=>({radius:stroke.radius,points:stroke.points.slice()}));
+  return {
+   image:photo,photoSrc:photo.src,plan:active.plan,placement:values(),
+   geometryHash:montage.hash,assetVersion:dlg.dataset.assetVersion,
+   mask:(width,height)=>{
+    if(!foreground.length)return null;
+    const copy=document.createElement('canvas');copy.width=width;copy.height=height;
+    const context=copy.getContext('2d');
+    drawMask(context,width,height,foreground);
+    return context.getImageData(0,0,width,height);
+   }
+  };
+ }});
 })();
