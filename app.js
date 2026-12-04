@@ -398,6 +398,7 @@ function setupResultViews(){
  const status=$('assetStatus'),fallback=$('technicalWalk'),retry=$('assetRetry'),tour=$('tourOpen'),entry=$('workspaceExplore');
  const quality=$('assetQuality'),assetVariants=document.documentElement.dataset.assetVariants==='enabled';
  const technicalView=$('technicalView');
+ if(window.IRGEPremium){fallback.remove();technicalView.remove();quality.remove();}
  const loadingScreen=$('sceneLoading'),loadingMessage=$('sceneLoadingMessage'),loadingHint=$('sceneLoadingHint'),progressBar=$('sceneProgress');
  const loadingPhases={
   prepare:'Подготавливаем ваш виртуальный дом',

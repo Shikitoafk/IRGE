@@ -156,6 +156,9 @@ window.IRGEOfferGallery=(()=>{
   const explore=button('offer-explore','Открыть 3D',()=>choosePreview(index),`Открыть 3D · ${label}`);
   const approve=button('offer-approve','Выбрать этот дом',()=>document.dispatchEvent(new CustomEvent('irge:offer-confirm',{detail:index})),`Выбрать этот дом · ${label}`);
   actions.append(explore,approve);body.append(heading,status);
+  if(brief.competitionReused&&window.IRGECompetitionArchitecture?.geometryHash===row.generation?.geometryHash){
+   body.append(make('p','offer-card-facts','Архитектурный вариант · дерево и известняк'));
+  }
   body.append(facts,costLabel,actions);card.append(media,body);
   const item=make('li','offer-stage');
   const stepName=make('strong',null,label),stepState=make('span',null,'Проверяем готовность');

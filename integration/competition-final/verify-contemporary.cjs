@@ -66,6 +66,16 @@ async function checkDemo(browser, width) {
     await page.locator('#offerGallery').waitFor(timeout);
     await page.locator('#offerCompetitionNote:visible').waitFor(timeout);
     await page.locator('.offer-photo:not([hidden])').last().waitFor(timeout);
+    const study = await page.evaluate(() => window.IRGECompetitionArchitecture);
+    if (study) {
+      const row = offer.rows.find(item => item.generation?.geometryHash === study.geometryHash);
+      assert(row);
+      const reply = await page.request.post(origin + '/api/houses/resolve',{data:{offerKey:offer.key,planId:row.id}});
+      const selected = await reply.json();
+      assert.equal(selected.assetVersion,study.assetVersion);
+      assert.equal(selected.houseSpec.hash,study.geometryHash);
+      await page.getByText('Архитектурный вариант · дерево и известняк',{exact:true}).waitFor(timeout);
+    }
     await snap(page,'q72-rehearsal');
     if (width >= 600) {
       const files = '**/api/house-assets/**';
@@ -96,7 +106,11 @@ async function checkLive(browser) {
     assert.equal(await page.locator('#preparedOfferLink').isVisible(),false);
     const localToken = process.env.IRGE_Q85_REOPEN_TOKEN;
     assert.match(localToken ?? '', /^[a-zA-Z0-9_-]{43}$/);
-    await page.goto(liveOrigin + '/#resume=' + localToken);
+    const [reopened] = await Promise.all([
+      page.waitForResponse(response => pathname(response.url())==='/api/premium-offer',timeout),
+      page.goto(liveOrigin + '/#resume=' + localToken)
+    ]);
+    const {offer} = await reopened.json();
     await page.locator('#offerGallery').waitFor(timeout);
     await page.locator('.offer-photo:not([hidden])').last().waitFor(timeout);
     assert.equal(await page.locator('#offerCards article').count(),5);
@@ -110,6 +124,14 @@ async function checkLive(browser) {
     assert(frame);
     const state = await frame.evaluate(() => window.__irgeView());
     assert(state.ready && state.lightmapped);
+    await page.locator('#closeScene').click();
+    await page.locator('[data-offer-index="0"] .offer-approve').click();
+    await page.locator('#workspace').waitFor(timeout);
+    const selected = await page.evaluate(() => JSON.parse(localStorage.getItem('shanyraq-brief-v1')));
+    assert.equal(selected.planId,offer.rows[0].id);
+    await page.locator('#backToOffer').click();
+    await page.locator('#offerGallery').waitFor(timeout);
+    assert.equal(await page.locator('#workspace').isVisible(),false);
     const gate = await (await page.request.get(liveOrigin + '/api/generation-health')).json();
     assert.deepEqual(gate,{ mode: 'live', blender: false, capture: false, canSubmit: false });
     return { area: 85, verifiedAlternatives: 5, firstGeometryHash: state.source, afterWorkerShutdown: true };

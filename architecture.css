@@ -268,7 +268,11 @@ html[data-workspace-tools] #workspace #drawing { padding: 0; position: relative;
 :is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .viewport[data-live-visible=false][data-mode="3d"] { background: #dee5f4; }
 :is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .scene-availability { z-index: 6; color: var(--ink); background: var(--floating); border-radius: 11px; }
 :is(.result-viewer:modal,.result-viewer[data-workspace-scene])[data-scene-blocked=true] .scene-availability { box-shadow: var(--float-shadow); }
-:is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .scene-availability button { color: var(--project-accent); }
+:is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .scene-availability button {
+  color: var(--project-accent); background: var(--project-selected); border: 1px solid var(--project-line);
+  border-radius: 10px; padding-inline: 14px; min-height: 44px;
+}
+:is(.result-viewer:modal,.result-viewer[data-workspace-scene]) .scene-availability button:hover { color: white; background: var(--project-accent); }
 .scene-loading { background: #eff2fa; color: var(--ink); }
 .scene-loading .loading-drawing g { stroke: var(--project-accent); }
 .scene-loading-message { font: 660 clamp(20px,3vw,34px)/1.15 var(--sans); letter-spacing: -.05em; }

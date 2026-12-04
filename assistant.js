@@ -345,6 +345,7 @@
   if(!customerJourney||!acceptedMatch||!project.customerFlow)return;
   awaitingChoice=true;studio.hidden=true;
   IRGEOfferGallery.present(acceptedMatch,project,true);
+  premium?.track(acceptedMatch);
  };
  document.addEventListener('irge:project-open',event=>openBrief(event.detail));
  e('resetProject').onclick=resetToBrief;
