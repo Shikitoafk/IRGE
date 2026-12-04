@@ -34,6 +34,26 @@ $env:IRGE_CPU_CAPTURE='1'
 node integration/verify-premium-gallery.cjs http://127.0.0.1:18789 dist/pilot5-gallery
 ```
 
+The recorded five model outputs also replay without Blender or the web app. The request stores the exact normalized brief and seed. The selected trials and hashes are in the [inference replay](results/product-inference-replay.json).
+
+```powershell
+node dist/IRGE-Pilot5/release/backend/learned/inference.cjs research/pilot5/results/product-inference-request.json
+```
+
+## Product acceptance
+
+One actual 60 m² questionnaire produced five distinct learned houses in a new local SQLite store. The Factory rendered each original HouseSpec without editing the plan. A stopped worker left the same offer and job identities in SQLite. The completed run recovered those jobs, and the same saved offer confirmed a walkthrough and selected the fifth house. A separate verifier downloaded and matched all 15 GLB and illumination file digests and ten gallery WebP digests. Every preview used the asset version of its own exact plan.
+
+[Browser acceptance](results/product-gallery.json) · [Factory jobs and timings](results/product-factory.json) · [File verification](results/product-files.json) · [Facade gallery](results/02-exteriors.png) · [Interior gallery](results/03-interiors.png) · [Walkthrough](results/07-requested-3d.png)
+
+The five finished jobs used CPU renders with four bake samples and a 2048 px atlas. Individual render timings describe completed attempts and exclude queue waits and interruptions. The recovered browser timeline is a replay while the remaining jobs finished. Four-sample lighting shows visible furniture mottling in some scenes. The screenshots establish the integrated pipeline and geometry binding.
+
+3D Engine independently opened all five, verified movement, room transition, flight and roof removal, and reopened the confirmed fifth home. Its furnished-scene audit checked 30 safe viewpoints, 180 collision-checked routes and 40 furniture approaches. The first house also passed an offline walkthrough with the same embedded asset digests. [Independent navigation](results/product-navigation.json) · [Offline checks](results/product-offline.json)
+
+```powershell
+node integration/pilot5/verify-output.cjs http://127.0.0.1:18789 dist/pilot5-gallery/gallery.json dist/pilot5-file-verification.json
+```
+
 ## Controlled evaluation
 
 The 24 held-out synthetic briefs include eight three-bathroom-plus-utility programs, ordinary two-bathroom programs, and constrained plots with and without rotation. They exclude normalized briefs from Pilot 2, Pilot 3 and Pilot 4. A mirror- and rotation-aware 18 cm filter screens out near-duplicate geometries from the 850-plan Pilot 2 reference corpus. The five historical misses and two impossible plots are separate suites.
@@ -43,7 +63,7 @@ Each arm uses the same per-brief seed and at most 24 candidate slots. Pilot 4 us
 | Held-out result | Pilot 4 | Pilot 5 | Procedural |
 | --- | ---: | ---: | ---: |
 | Briefs with five | 16/24 | 24/24 | 24/24 |
-| Unfilled learned slots before fallback | 40 | 0 | 0 |
+| Unfilled slots before fallback | 40 | 0 | 0 |
 | Selected cross-hall plans | 16/80 | 16/120 | 6/120 |
 | Mean distinct room orders over all briefs | 3.33 | 5.00 | 5.00 |
 | Mean quality over the 16 complete matched briefs | 85.08 | 85.08 | 85.49 |

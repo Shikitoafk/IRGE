@@ -1,0 +1,54 @@
+{
+  "completed": [
+    {
+      "hash": "f8cace9d589fa59bceea4961803ec5c439904479e87d9e5ebcbf387cfcf59843",
+      "jobId": "bc10f3f7-b651-479e-922d-721f5a410d92",
+      "device": "CPU",
+      "samples": 4,
+      "atlas": 2048,
+      "textureProfile": "full",
+      "bakeMs": 54092,
+      "totalMs": 128680
+    },
+    {
+      "hash": "3da8e818c0d4a27240f4662eee098e5c6d8beccdc27ab7a511f3fe62770f0091",
+      "jobId": "d8c557ff-0588-4877-b0b9-81958a297786",
+      "device": "CPU",
+      "samples": 4,
+      "atlas": 2048,
+      "textureProfile": "full",
+      "bakeMs": 23526,
+      "totalMs": 75624
+    },
+    {
+      "hash": "fd323e9890efb764681f10c7dfaaa4289412747b22e4ab3a21b74ad674550812",
+      "jobId": "c3123c61-89e7-4b99-ac75-b0a50e9c89e9",
+      "device": "CPU",
+      "samples": 4,
+      "atlas": 2048,
+      "textureProfile": "full",
+      "bakeMs": 34760,
+      "totalMs": 126259
+    },
+    {
+      "hash": "f7e9898ccf27e374f13e4eaa6402b7539f64c43c6d8deef5f311f4dd11a757ea",
+      "jobId": "088455f5-5cab-40ba-9f9c-f039d90cc29a",
+      "device": "CPU",
+      "samples": 4,
+      "atlas": 2048,
+      "textureProfile": "full",
+      "bakeMs": 23752,
+      "totalMs": 73973
+    },
+    {
+      "hash": "d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+      "jobId": "181c302b-d86d-497c-a290-f07b26304a41",
+      "device": "CPU",
+      "samples": 4,
+      "atlas": 2048,
+      "textureProfile": "full",
+      "bakeMs": 37074,
+      "totalMs": 95293
+    }
+  ]
+}

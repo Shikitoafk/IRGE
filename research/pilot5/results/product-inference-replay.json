@@ -1,0 +1,26 @@
+{
+  "seed": 2180576889,
+  "geometryReproduced": 5,
+  "evidence": [
+    {
+      "geometryHash": "f8cace9d589fa59bceea4961803ec5c439904479e87d9e5ebcbf387cfcf59843",
+      "trial": 0
+    },
+    {
+      "geometryHash": "3da8e818c0d4a27240f4662eee098e5c6d8beccdc27ab7a511f3fe62770f0091",
+      "trial": 1
+    },
+    {
+      "geometryHash": "fd323e9890efb764681f10c7dfaaa4289412747b22e4ab3a21b74ad674550812",
+      "trial": 2
+    },
+    {
+      "geometryHash": "f7e9898ccf27e374f13e4eaa6402b7539f64c43c6d8deef5f311f4dd11a757ea",
+      "trial": 3
+    },
+    {
+      "geometryHash": "d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+      "trial": 4
+    }
+  ]
+}

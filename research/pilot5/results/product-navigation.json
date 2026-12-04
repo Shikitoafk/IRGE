@@ -1,0 +1,67 @@
+{
+  "reopened": true,
+  "navigation": [
+    {
+      "hash": "f8cace9d589fa59bceea4961803ec5c439904479e87d9e5ebcbf387cfcf59843",
+      "version": "a26c7a0d9e47410b6ee1f368d5119f98ff142adce0539287a7f2af501411a86c",
+      "paths": "60 m² · 6 safe viewpoints · 36 collision-checked routes · 9 furniture approach checks",
+      "samples": 4
+    },
+    {
+      "hash": "3da8e818c0d4a27240f4662eee098e5c6d8beccdc27ab7a511f3fe62770f0091",
+      "version": "16f45d737594f1d2d6fb7651dfa40266c7b456c917865c89b6f540e910b41bf7",
+      "paths": "60 m² · 6 safe viewpoints · 36 collision-checked routes · 7 furniture approach checks",
+      "samples": 4
+    },
+    {
+      "hash": "fd323e9890efb764681f10c7dfaaa4289412747b22e4ab3a21b74ad674550812",
+      "version": "90249283b0155c807368696befa58f880c8e9a4022b3780e1dff97194fe41f7c",
+      "paths": "60 m² · 6 safe viewpoints · 36 collision-checked routes · 8 furniture approach checks",
+      "samples": 4
+    },
+    {
+      "hash": "f7e9898ccf27e374f13e4eaa6402b7539f64c43c6d8deef5f311f4dd11a757ea",
+      "version": "c2355678d2a8382809823ba786c11da392f96cc90bea256553e8aef1011dc63d",
+      "paths": "60 m² · 6 safe viewpoints · 36 collision-checked routes · 8 furniture approach checks",
+      "samples": 4
+    },
+    {
+      "hash": "d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+      "version": "e3a0c5ddfc2610bf642542a5388b39a2d9e21ba99704ea642840591c7565dc46",
+      "paths": "60 m² · 6 safe viewpoints · 36 collision-checked routes · 8 furniture approach checks",
+      "samples": 4
+    }
+  ],
+  "opened": [
+    {
+      "geometryHash": "f8cace9d589fa59bceea4961803ec5c439904479e87d9e5ebcbf387cfcf59843",
+      "planId": "learned:f8cace9d589fa59bceea4961803ec5c439904479e87d9e5ebcbf387cfcf59843",
+      "assetVersion": "a26c7a0d9e47410b6ee1f368d5119f98ff142adce0539287a7f2af501411a86c",
+      "living": 1
+    },
+    {
+      "geometryHash": "3da8e818c0d4a27240f4662eee098e5c6d8beccdc27ab7a511f3fe62770f0091",
+      "planId": "learned:3da8e818c0d4a27240f4662eee098e5c6d8beccdc27ab7a511f3fe62770f0091",
+      "assetVersion": "16f45d737594f1d2d6fb7651dfa40266c7b456c917865c89b6f540e910b41bf7",
+      "living": 1
+    },
+    {
+      "geometryHash": "fd323e9890efb764681f10c7dfaaa4289412747b22e4ab3a21b74ad674550812",
+      "planId": "learned:fd323e9890efb764681f10c7dfaaa4289412747b22e4ab3a21b74ad674550812",
+      "assetVersion": "90249283b0155c807368696befa58f880c8e9a4022b3780e1dff97194fe41f7c",
+      "living": 2
+    },
+    {
+      "geometryHash": "f7e9898ccf27e374f13e4eaa6402b7539f64c43c6d8deef5f311f4dd11a757ea",
+      "planId": "learned:f7e9898ccf27e374f13e4eaa6402b7539f64c43c6d8deef5f311f4dd11a757ea",
+      "assetVersion": "c2355678d2a8382809823ba786c11da392f96cc90bea256553e8aef1011dc63d",
+      "living": 2
+    },
+    {
+      "geometryHash": "d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+      "planId": "learned:d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+      "assetVersion": "e3a0c5ddfc2610bf642542a5388b39a2d9e21ba99704ea642840591c7565dc46",
+      "living": 1
+    }
+  ]
+}

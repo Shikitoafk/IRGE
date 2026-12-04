@@ -1,0 +1,12 @@
+{
+  "brief": {
+    "area": 60,
+    "bed": 2,
+    "bath": 1,
+    "utility": false,
+    "width": 20,
+    "depth": 20,
+    "allowRotation": false
+  },
+  "seed": 2180576889
+}

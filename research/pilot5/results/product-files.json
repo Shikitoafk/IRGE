@@ -1,0 +1,190 @@
+{
+  "sameOffer": true,
+  "rows": [
+    {
+      "geometryHash": "f8cace9d589fa59bceea4961803ec5c439904479e87d9e5ebcbf387cfcf59843",
+      "assetVersion": "a26c7a0d9e47410b6ee1f368d5119f98ff142adce0539287a7f2af501411a86c",
+      "checkpoint": {
+        "kind": "learned",
+        "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+        "checkpoint": "pilot-4-a16051a",
+        "seed": 2180576889,
+        "trial": 0,
+        "geometryHash": "f8cace9d589fa59bceea4961803ec5c439904479e87d9e5ebcbf387cfcf59843",
+        "decoding": "constrained",
+        "geometry": "deterministic",
+        "rehearsal": false
+      },
+      "checked": {
+        "exterior": {
+          "sha256": "bfa9d77e35d2dcddb81a378079fe9c65f98e96ac6a4be0fdcb73b11b82454f18",
+          "bytes": 101532
+        },
+        "interior": {
+          "sha256": "f497d318d3a206474105e7bdb243aafac6ccef68920096aca06725e0108beb57",
+          "bytes": 49320
+        },
+        "model": {
+          "sha256": "29cae4ce0963bc4bce172ea39862e3c924ebdac35d1b2005a70e8b4a08668406",
+          "bytes": 25138056
+        },
+        "roof": {
+          "sha256": "443c4b44c57d94f1823293fd74aebabca049f06b8c37e26e417da22be70854c3",
+          "bytes": 1401256
+        },
+        "illumination": {
+          "sha256": "c8bfc770fb6d88b696f0eda6804e10b75f53417e8e7e3f801211391a7cae2fcb",
+          "bytes": 3047619
+        }
+      }
+    },
+    {
+      "geometryHash": "3da8e818c0d4a27240f4662eee098e5c6d8beccdc27ab7a511f3fe62770f0091",
+      "assetVersion": "16f45d737594f1d2d6fb7651dfa40266c7b456c917865c89b6f540e910b41bf7",
+      "checkpoint": {
+        "kind": "learned",
+        "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+        "checkpoint": "pilot-4-a16051a",
+        "seed": 2180576889,
+        "trial": 1,
+        "geometryHash": "3da8e818c0d4a27240f4662eee098e5c6d8beccdc27ab7a511f3fe62770f0091",
+        "decoding": "constrained",
+        "geometry": "deterministic",
+        "rehearsal": false
+      },
+      "checked": {
+        "exterior": {
+          "sha256": "b832a2a12d8c6ed5a756cad24bdb54cc3ea09822898affc2c8ff317166dd839c",
+          "bytes": 102832
+        },
+        "interior": {
+          "sha256": "1e135608948a381d9c9f39714a3c74c690433c3f037c6354f60a2a60edf81008",
+          "bytes": 46102
+        },
+        "model": {
+          "sha256": "87da75f6852f1c7a3f043001a264a9f028c0b420fd822b91398292ac1d732bc8",
+          "bytes": 25068416
+        },
+        "roof": {
+          "sha256": "70f46b5ee54b1390118acfda3337daaba2344091fb08a5403d544db9298c80fb",
+          "bytes": 1401248
+        },
+        "illumination": {
+          "sha256": "382174e904c9f5ae021649744bd6fa35e83ca1974c39d75a8c69b9e39d51b569",
+          "bytes": 3113605
+        }
+      }
+    },
+    {
+      "geometryHash": "fd323e9890efb764681f10c7dfaaa4289412747b22e4ab3a21b74ad674550812",
+      "assetVersion": "90249283b0155c807368696befa58f880c8e9a4022b3780e1dff97194fe41f7c",
+      "checkpoint": {
+        "kind": "learned",
+        "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+        "checkpoint": "pilot-4-a16051a",
+        "seed": 2180576889,
+        "trial": 2,
+        "geometryHash": "fd323e9890efb764681f10c7dfaaa4289412747b22e4ab3a21b74ad674550812",
+        "decoding": "constrained",
+        "geometry": "deterministic",
+        "rehearsal": false
+      },
+      "checked": {
+        "exterior": {
+          "sha256": "165f9df19b40e96a822e507108d81d967978b320909ab4e1a6490e8b34b574aa",
+          "bytes": 102610
+        },
+        "interior": {
+          "sha256": "0630b603c48500506c36ccaf5e9d2af6c237d7760331c9257ce52a6581d8e988",
+          "bytes": 44884
+        },
+        "model": {
+          "sha256": "b0c9b0337bf9a4ff6d4d9a2dcc647dbcb9afceeecc41568ab5681b9a450947d1",
+          "bytes": 25077404
+        },
+        "roof": {
+          "sha256": "6d128d28d468ceba1c6968d30c197fcfbf8af79b78c48870f31839ff166e6abd",
+          "bytes": 1401252
+        },
+        "illumination": {
+          "sha256": "df5ef76e27d54c25d9357ebcf2b0f9b361689c1eb49d460e4d212456e62af837",
+          "bytes": 3094547
+        }
+      }
+    },
+    {
+      "geometryHash": "f7e9898ccf27e374f13e4eaa6402b7539f64c43c6d8deef5f311f4dd11a757ea",
+      "assetVersion": "c2355678d2a8382809823ba786c11da392f96cc90bea256553e8aef1011dc63d",
+      "checkpoint": {
+        "kind": "learned",
+        "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+        "checkpoint": "pilot-4-a16051a",
+        "seed": 2180576889,
+        "trial": 3,
+        "geometryHash": "f7e9898ccf27e374f13e4eaa6402b7539f64c43c6d8deef5f311f4dd11a757ea",
+        "decoding": "constrained",
+        "geometry": "deterministic",
+        "rehearsal": false
+      },
+      "checked": {
+        "exterior": {
+          "sha256": "4ba01a77b52afb83946b8bac8781685919c7f75d63c40704e78d076f8dcc12f7",
+          "bytes": 103080
+        },
+        "interior": {
+          "sha256": "613ce31f6a0593566a34aa168614ba3d76db19bd86a95b5d3fb8a7cc77303d88",
+          "bytes": 47018
+        },
+        "model": {
+          "sha256": "1f247b159c7b25e8e9c8e607d9871ff0530598fa0fbae2b5f2b912992de601aa",
+          "bytes": 25081664
+        },
+        "roof": {
+          "sha256": "286e60e8b76db787547f4495628ebd9bcf3c5a8b4ed6b54c9625c1d5a5c802b7",
+          "bytes": 1401244
+        },
+        "illumination": {
+          "sha256": "0155a5c14d51122424c0ba455a6065b1cba571182b21d025429ac0a7ec58f2e7",
+          "bytes": 3070925
+        }
+      }
+    },
+    {
+      "geometryHash": "d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+      "assetVersion": "e3a0c5ddfc2610bf642542a5388b39a2d9e21ba99704ea642840591c7565dc46",
+      "checkpoint": {
+        "kind": "learned",
+        "checkpointSha256": "4de1eb471efeaf38b8406d9381edac2cf0ff65e5bb1b9d8ed8d9bc7a091e19df",
+        "checkpoint": "pilot-4-a16051a",
+        "seed": 2180576889,
+        "trial": 4,
+        "geometryHash": "d8d8fef028515aa3b65d49759993843dd107a4dfb84e020b7ee4b4e0e7f85dd2",
+        "decoding": "constrained",
+        "geometry": "deterministic",
+        "rehearsal": false
+      },
+      "checked": {
+        "exterior": {
+          "sha256": "d3d951b253c1205d8a527e2a7e25af99310005c473f909ef3dde09b36a2124b9",
+          "bytes": 102286
+        },
+        "interior": {
+          "sha256": "c988d5c3e912dc70dc1acac1fe4f4634bc35096461c5b4e7d2c0b62fcb474bd8",
+          "bytes": 45190
+        },
+        "model": {
+          "sha256": "e49adc1cb7aeefd10000d852cefd8e404a6507f4fb31ccdab9703606649ae4dc",
+          "bytes": 25137604
+        },
+        "roof": {
+          "sha256": "16cbb6bdbb2bbbe228fed903cd21c07f5de4907b65c007744790f1128ccf2245",
+          "bytes": 1390472
+        },
+        "illumination": {
+          "sha256": "f14910cebdcb8116fd9b80aeab9de8f09e3f2c07a802d3d54bff3b4425a44ee5",
+          "bytes": 3143175
+        }
+      }
+    }
+  ]
+}
