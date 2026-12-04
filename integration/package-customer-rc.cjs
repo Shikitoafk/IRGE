@@ -38,13 +38,16 @@ fs.copyFileSync(path.join(__dirname,'start-local.cjs'),path.join(output,'start-l
 
 const site=path.join(output,'release/site');
 const frontend=path.resolve(__dirname,'..');
-for(const name of ['engine.js','panorama-plan.js','integration/capture-house-previews.cjs','viewer/source/contract.cjs']){
+for(const name of ['engine.js','panorama-plan.js','integration/capture-house-previews.cjs','viewer/source/contract.cjs',
+  'viewer/source/site-montage.js','viewer/source/build-site-montage.cjs','viewer/source/package.json','viewer/source/package-lock.json']){
   const file=path.join(output,name);
   fs.mkdirSync(path.dirname(file),{recursive:true});
   fs.copyFileSync(path.join(frontend,name),file);
 }
-const playwright='viewer/source/node_modules/playwright-core';
-fs.cpSync(path.join(frontend,playwright),path.join(output,playwright),{recursive:true});
+for(const name of ['playwright-core','three','esbuild','@esbuild']){
+  const dependency=path.join('viewer/source/node_modules',name);
+  fs.cpSync(path.join(frontend,dependency),path.join(output,dependency),{recursive:true});
+}
 const previews=path.join(output,'prepared-previews');
 fs.mkdirSync(previews);
 if(previewsArg){
