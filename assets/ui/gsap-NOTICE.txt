@@ -1,0 +1,5 @@
+GSAP 3.13.0, original npm browser distribution.
+The GSAP notice is preserved in gsap.min.js.
+Standard No Charge GSAP License: https://gsap.com/community/standard-license/
+npm package: https://registry.npmjs.org/gsap/-/gsap-3.13.0.tgz
+Integrity: sha512-QL7MJ2WMjm1PHWsoFrAQH/J8wUeqZvMtHO58qdekHpCfhvhSL4gSiz6vJf5EeMP0LOn3ZCprL2ki/gjED8ghVw==

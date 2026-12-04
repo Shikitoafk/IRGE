@@ -1,33 +1,32 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IRGE — личная архитектурная студия. Сравните планировки и исследуйте свой будущий дом в 3D."><title>IRGE · Архитектурная студия</title>
-<link rel="stylesheet" href="onboarding.css"></head><body>
+<link rel="preload" href="assets/ui/inter.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="onboarding.css"><link rel="stylesheet" href="architecture.css"></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brandMark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M4 25c12 0 23-8 26-19M10 34c13-1 23-10 25-20M4 15c12 0 23 8 26 19M10 6c13 1 23 10 25 20" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="sendIcon" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><span class="studio-wordmark">Архитектурная студия</span><div class="head-actions"><button type="button" class="plain" id="catalogueOpen" hidden>Каталог</button><a href="?demo=118&amp;view=3d" class="walk-link" id="walkDemoOpen">Демо-дом</a><button type="button" class="plain" id="filmOpen" aria-haspopup="dialog" hidden>Ролик</button><button type="button" class="plain" id="resume" hidden>Мой проект</button><button type="button" class="plain" id="savedProjectsOpen" aria-haspopup="dialog" hidden>Проекты</button></div></header>
 </div>
 <main id="frontDoor" class="front-door">
  <section class="project-intro wrap" aria-labelledby="projectTitle">
+  <figure class="project-feature">
+   <img src="assets/ui/courtyard.webp" srcset="assets/ui/courtyard-640.webp 640w, assets/ui/courtyard.webp 1672w" sizes="(max-width: 550px) 100vw, 94vw" alt="Каменный дом с остеклённой террасой в предгорьях" width="1672" height="941" fetchpriority="high">
+   <figcaption>Архитектурная иллюстрация</figcaption>
+  </figure>
   <div class="project-brief">
-   <h1 id="projectTitle">Дом для <em>вашей жизни.</em></h1>
-   <p>Сравните планировки для вашей семьи, прогуляйтесь по будущему дому и посмотрите, как он впишется в ваш участок.</p>
+   <h1 id="projectTitle">Представьте<br>ваш будущий дом</h1>
+   <p>Сравните проекты для вашей семьи, пройдитесь по комнатам и примерьте дом на своём участке.</p>
    <div class="project-links"><button id="guidedBrief" type="button">Начать проект <span aria-hidden="true">↗</span></button><button id="writtenBrief" type="button" class="plain">Описать дом</button></div>
   </div>
-  <figure class="project-feature">
-   <img src="irge-demo-118.webp" alt="Визуализация фасада демонстрационного дома IRGE площадью 118 м²" width="1200" height="750" fetchpriority="high">
-   <figcaption><div><span>Демонстрационный проект</span><strong>Семейный дом · 118 м²</strong></div><a href="?demo=118&amp;view=3d">Попробовать демо <span aria-hidden="true">↗</span></a></figcaption>
-  </figure>
  </section>
 </main>
 <dialog id="welcome" class="brief-modal" aria-labelledby="introQuestion" aria-describedby="introHint">
- <figure class="consultation-visual" aria-hidden="true"><figcaption>Демо-проект · 118 м²</figcaption></figure>
+ <figure class="consultation-visual"><figcaption>Архитектурная иллюстрация</figcaption></figure>
  <div class="modal-inner">
   <header class="modal-top"><span class="modal-kicker"><svg aria-hidden="true"><use href="#brandMark"/></svg> Консультация IRGE</span><button type="button" id="introClose" class="modal-close" aria-label="Закрыть опрос">×</button></header>
-  <div class="step-meter" id="stepMeter" aria-hidden="true"></div>
+  <div class="consultation-progress"><div class="step-meter" id="stepMeter" aria-hidden="true"></div><div class="progress-row"><progress class="sr" id="introProgress" max="6" value="1" aria-label="Прогресс опроса"></progress><span id="introCount">1 / 6</span></div></div>
   <div class="modal-stage" id="modalStage">
    <p id="introStep" class="intro-step">Этажность</p>
    <h1 tabindex="-1" id="introQuestion">Сколько этажей в вашем доме?</h1>
    <p id="introHint" class="intro-hint">Для одноэтажного дома доступны планировки и прогулка внутри.</p>
   </div>
   <p id="rehearsalNote" class="competition-note" hidden>Репетиция IRGE. Для примера выберите 72 м², 2 спальни, 1 санузел, котельную и габариты 20 × 20 м без поворота. Для этих параметров есть готовые результаты.</p>
-  <div class="progress-row sr"><progress id="introProgress" max="6" value="1" aria-label="Прогресс опроса"></progress><span id="introCount">1 / 6</span></div>
   <form id="wizardForm"><div id="introChoices" class="intro-choices" aria-label="Варианты ответа"></div>
    <label id="introDetailWrap" class="intro-detail" hidden><span id="introDetailLabel">Уточнить</span><input type="number" id="introDetail" step="1"></label>
    <p id="introError" class="intro-error" role="alert"></p>
@@ -58,7 +57,7 @@
     <label for="intakeWishes">Пожелания <small>необязательно</small></label>
     <textarea id="intakeWishes" rows="2" maxlength="400" placeholder="Что важно для вашей семьи?"></textarea>
     <p id="intakeLimitsError" class="intro-error" role="alert"></p>
-    <div class="wizard-controls"><button id="projectIntakeBack" class="back" type="button">Назад</button><button type="submit" class="next">Подобрать планировки</button></div>
+    <div class="wizard-controls"><button id="projectIntakeBack" class="back" type="button">Назад</button><button type="submit" class="next">Подобрать дома</button></div>
    </form>
  </div>
 </dialog>
@@ -71,11 +70,12 @@
   <div class="offer-prep-head">
    <svg class="offer-prep-drawing" viewBox="0 0 160 88" fill="none" aria-hidden="true"><path d="m12 57 69 23 67-25-68-21zm0 0v5l69 23 67-25v-5M27 60V31l54 18 53-19v29M81 49v31M21 31l60-23 60 22-60 23zM42 50v-8l17 6v8zm56 0 17-6v10l-17 6zm25-9 7-3v17l-7 3z"/></svg>
    <div><p id="offerMessage" role="status">Подбираем планировки.</p><progress id="offerProgressBar" aria-label="Готовые 3D-модели"></progress><p id="offerPreviewCount" role="status" hidden></p></div>
-   <button id="offerBrowse" class="plain" type="button" hidden>Смотреть планы</button><button id="offerRetry" type="button" hidden>Повторить подбор</button>
+   <button id="offerRetry" type="button" hidden>Повторить подбор</button>
   </div>
   <ul id="offerStages"></ul>
  </section>
  <section id="offerGallery" class="offer-gallery" aria-label="Сравнение вариантов" hidden>
+  <p id="offerOutcome" class="offer-outcome" role="status" hidden></p>
   <div class="offer-gallery-tools"><div id="offerViewModes" class="preview-modes" role="group" aria-label="Вид карточек"><button type="button" data-preview="exterior" aria-pressed="true">Фасады</button><button type="button" data-preview="interior" aria-pressed="false">Интерьеры</button><button type="button" data-preview="plan" aria-pressed="false">Планы</button></div><button id="offerCompare" class="plain" type="button">Сравнить два <span aria-hidden="true">↗</span></button></div>
   <div id="offerCards" class="offer-cards"></div>
  </section>
@@ -98,7 +98,7 @@
 </header>
 <dialog id="resultViewer" class="result-viewer" aria-label="Просмотр выбранного проекта" open>
 <div id="explorerSurface" class="explorer-surface">
-<div id="explorerHeader" class="explorer-head" hidden><div><strong id="exploreTitle">Ваш дом</strong><span id="exploreType"></span></div><div class="explorer-actions"><button id="assetQuality" type="button" hidden>Базовая 3D</button><button id="fullScene" type="button" aria-pressed="false">Полный экран</button><button id="closeScene" type="button">К проекту</button></div></div>
+<div id="explorerHeader" class="explorer-head" hidden><div><strong id="exploreTitle">Ваш дом</strong><span id="exploreType"></span></div><div class="explorer-actions"><button id="assetQuality" type="button" hidden>Облегчённая 3D</button><button id="fullScene" type="button" aria-label="Полный экран" title="Полный экран" aria-pressed="false"><span>Полный экран</span></button><button id="closeScene" type="button">К проекту</button></div></div>
 <div class="toolbar"><span id="drawingKind" class="kind">Эскиз дома</span><div class="tools"><div id="sceneModes" role="group" aria-label="Вид выбранного дома"><button id="to2d" type="button" aria-pressed="false">2D-план</button><button id="to3d" type="button" aria-pressed="true">Открыть 3D</button><button id="toDollhouse" type="button" aria-pressed="false" hidden>Без крыши</button><button id="toWalk" type="button" aria-pressed="false" hidden>Прогулка</button><button id="toFlight" type="button" aria-pressed="false" hidden>Полёт</button></div><button id="legacySiteOpen" type="button" aria-haspopup="dialog">На участке</button></div></div>
 <div id="sceneAvailability" class="scene-availability" hidden><p id="assetStatus" role="status"></p><button id="assetRetry" type="button" hidden>Проверить снова</button><button id="technicalView" type="button" hidden>Технический вид</button><button id="technicalWalk" type="button" hidden>Открыть техническую прогулку</button></div>
 <div id="sceneLoading" class="scene-loading" hidden>
@@ -265,4 +265,4 @@
 <div class="film-end"><div><p id="filmDescription"><strong>118 м² · 3 спальни · 2 санузла</strong></p><p>25 секунд. Фасад и гостиная в ролике — AI-визуализация. В модели сохранена исходная геометрия.</p></div><button type="button" id="filmHouse">Открыть этот дом в 3D</button></div>
 <details class="film-summary"><summary>Что в ролике</summary><p>У одноэтажного дома плоская крыша, два окна фасада и вход между ними. На плане видно, как из прихожей пройти к трём спальням через отдельный холл. В ролике сопоставлены модель и визуализация гостиной, затем показана спальня. План и модель можно открыть ниже после просмотра.</p></details>
 </dialog>
-<script src="engine.js"></script><script src="fixtures.js"></script><script src="catalogue-engine.js"></script><script src="hybrid-catalogue.js"></script><script src="match-cache.js"></script><script src="unique-offer.js"></script><script src="engineer-pack.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="cinema-demo.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="panorama-plan.js"></script><script src="panorama-assets.js"></script><script src="panorama-motion.js"></script><script src="panorama-view.js"></script><script src="tour.js"></script><script src="catalogue-ui.js"></script><script src="budget.js"></script><script src="budget-ui.js"></script><script src="workspace.js"></script><script src="offer-gallery.js"></script></body></html>
+<script src="engine.js"></script><script src="fixtures.js"></script><script src="catalogue-engine.js"></script><script src="hybrid-catalogue.js"></script><script src="match-cache.js"></script><script src="unique-offer.js"></script><script src="engineer-pack.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="cinema-demo.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="panorama-plan.js"></script><script src="panorama-assets.js"></script><script src="panorama-motion.js"></script><script src="panorama-view.js"></script><script src="tour.js"></script><script src="catalogue-ui.js"></script><script src="budget.js"></script><script src="budget-ui.js"></script><script src="workspace.js"></script><script src="offer-gallery.js"></script><script src="assets/ui/gsap.min.js"></script><script src="architecture-motion.js"></script></body></html>
