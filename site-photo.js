@@ -293,6 +293,7 @@
   overlay.dataset.tool='horizon';
   $('siteHorizonPick').setAttribute('aria-pressed','true');
   status.textContent='Укажите две точки на видимом горизонте.';
+  if(embedded()&&matchMedia('(max-width: 850px)').matches)photo.scrollIntoView({block:'center'});
   drawSoon();
  };
  mask.onchange=()=>{stopHorizon();status.textContent='';drawSoon();};
