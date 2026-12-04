@@ -1,18 +1,18 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IRGE — личная архитектурная студия. Сравните планировки и исследуйте свой будущий дом в 3D."><title>IRGE · Архитектурная студия</title>
 <link rel="stylesheet" href="onboarding.css"></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brandMark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M4 25c12 0 23-8 26-19M10 34c13-1 23-10 25-20M4 15c12 0 23 8 26 19M10 6c13 1 23 10 25 20" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="sendIcon" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
-<div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><div class="head-actions"><button type="button" class="plain" id="catalogueOpen" hidden>Каталог</button><a href="?demo=118&amp;view=3d" class="walk-link" id="walkDemoOpen">Демо-дом</a><button type="button" class="plain" id="filmOpen" aria-haspopup="dialog" hidden>Ролик</button><button type="button" class="plain" id="resume" hidden>Мой проект</button><button type="button" class="plain" id="savedProjectsOpen" aria-haspopup="dialog" hidden>Проекты</button></div></header>
+<div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><span class="studio-wordmark">Архитектурная студия</span><div class="head-actions"><button type="button" class="plain" id="catalogueOpen" hidden>Каталог</button><a href="?demo=118&amp;view=3d" class="walk-link" id="walkDemoOpen">Демо-дом</a><button type="button" class="plain" id="filmOpen" aria-haspopup="dialog" hidden>Ролик</button><button type="button" class="plain" id="resume" hidden>Мой проект</button><button type="button" class="plain" id="savedProjectsOpen" aria-haspopup="dialog" hidden>Проекты</button></div></header>
 </div>
 <main id="frontDoor" class="front-door">
  <section class="project-intro wrap" aria-labelledby="projectTitle">
   <div class="project-brief">
-   <h1 id="projectTitle">Дом начинается с вас</h1>
-   <p>Расскажите о семье и участке. Сравните планировки и исследуйте проект в 3D.</p>
-   <div class="project-links"><button id="guidedBrief" type="button">Начать проект</button><button id="writtenBrief" type="button" class="plain">Описать дом</button></div>
+   <h1 id="projectTitle"><span>Дом</span> <span>начинается</span> <em>с вас.</em></h1>
+   <p>Расскажите о семье и участке. Сравните варианты, прогуляйтесь внутри и примерьте дом на своей земле.</p>
+   <div class="project-links"><button id="guidedBrief" type="button">Начать проект <span aria-hidden="true">↗</span></button><button id="writtenBrief" type="button" class="plain">Описать дом</button></div>
   </div>
   <figure class="project-feature">
    <img src="irge-demo-118.webp" alt="Визуализация фасада демонстрационного дома IRGE площадью 118 м²" width="1200" height="750" fetchpriority="high">
-   <figcaption><div><strong>Семейный дом, 118 м²</strong><span>Визуализация демо-проекта</span></div><a href="?demo=118&amp;view=3d">Попробовать демо <span aria-hidden="true">↗</span></a></figcaption>
+   <figcaption><div><strong>Семейный дом · 118 м²</strong><span>Визуализация демо-проекта</span></div><a href="?demo=118&amp;view=3d">Попробовать демо <span aria-hidden="true">↗</span></a></figcaption>
   </figure>
  </section>
 </main>
@@ -32,8 +32,8 @@
    <div class="wizard-controls"><button id="introBack" class="back" type="button" hidden>Назад</button><button id="introSkip" class="back" type="button">На главную</button><button id="introNext" class="next" type="submit" disabled>Далее</button></div>
   </form>
    <button id="catalogueFromIntro" type="button" hidden>Выбрать дом из каталога</button>
-   <a id="walkDemoFromIntro" class="walk-link film-intro-link" href="?demo=118&amp;view=3d">Попробовать демо</a><button id="filmFromIntro" type="button" hidden>Ролик</button>
-   <button id="describeOpen" type="button" aria-expanded="false" aria-controls="describeForm">Описать дом одной фразой</button>
+   <div class="consultation-links"><a id="walkDemoFromIntro" class="walk-link film-intro-link" href="?demo=118&amp;view=3d">Попробовать демо</a><button id="filmFromIntro" type="button" hidden>Ролик</button>
+   <button id="describeOpen" type="button" aria-expanded="false" aria-controls="describeForm">Описать дом одной фразой</button></div>
    <form id="describeForm" hidden>
     <label for="houseDescription">Ваш дом в нескольких словах</label>
     <textarea id="houseDescription" rows="3" maxlength="400" placeholder="Нас четверо, 120 м², 3 спальни, 2 санузла, без котельной." aria-describedby="describeHelp describeError"></textarea>
