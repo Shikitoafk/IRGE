@@ -3,12 +3,15 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
+const {createHash}=require('node:crypto');
 const {chromium,webkit}=require(process.env.IRGE_PLAYWRIGHT||'../viewer/source/node_modules/playwright-core');
+const {canonical}=require('../panorama-plan.js');
 const {manifest:{geometryHash:demoHash}}=require('./graphics-manifests.json').find(item=>item.area===118);
 
 const [origin='http://127.0.0.1:19062',output='dist/customer-3d-evidence']=process.argv.slice(2);
 const real=process.argv.includes('--real');
 const offlineWorker=process.argv.includes('--offline-worker');
+const checkOfferStatus=process.argv.includes('--offer-status');
 const mobileWebKit=process.argv.includes('--webkit');
 const timeout={timeout:60000};
 const generationTimeout=Number(process.env.IRGE_TEST_GENERATION_TIMEOUT_MS||180000);
@@ -172,6 +175,48 @@ async function workerUnavailable(page,label){
   console.log(`${label}: real backend reports inactive worker, explicit technical view and exact 2D remain available`);
 }
 
+async function offerStatus(page,label){
+  let expected=0,readyIndex,target,foreign,advance=false;
+  const jobs=new Map(),requests=[];
+  page.on('request',request=>{if(assetRequest(request))requests.push(request);});
+  await page.route('**/api/plans/match',async route=>{
+    const response=await route.fetch();
+    const matched=await response.json();
+    expected=matched.rows.length;
+    assert(expected>=3&&expected<=5);
+    readyIndex=matched.rows.findIndex(row=>row.id==='house-'+demoHash);
+    assert(readyIndex>=0);
+    const other=matched.rows.map((_,i)=>i).filter(i=>i!==readyIndex);
+    [target,foreign]=other;
+    const houseJobs=matched.rows.map((row,i)=>{
+      const geometryHash=createHash('sha256').update(canonical(row.plan)).digest('hex');
+      if(i===readyIndex)return {planId:row.id,geometryHash,status:'asset'};
+      const job={id:jobId.slice(0,-1)+i,geometryHash,status:'queued',stage:'queued',attempt:0,workerOnline:true,canRetry:false,pollAfterMs:1000};
+      jobs.set(job.id,{job,index:i});
+      return {planId:row.id,geometryHash,status:'generation_queued',job};
+    });
+    await route.fulfill({response,json:{...matched,houseJobs}});
+  });
+  await page.route('**/api/house-jobs/**',async route=>{
+    const {job,index}=jobs.get(new URL(route.request().url()).pathname.split('/').at(-1));
+    if(advance&&index===target)return route.fulfill({json:{job:{...job,status:'ready',stage:'ready'}}});
+    if(advance&&index===foreign)return route.fulfill({json:{job:{...job,geometryHash:'b'.repeat(64),status:'ready',stage:'ready'}}});
+    await route.fulfill({json:{job}});
+  });
+  await match(page,'Нас четверо, 118 м², 3 спальни, 2 санузла, без котельной.');
+  const badge=index=>page.locator(`#variants [data-v="${index}"]`);
+  await badge(readyIndex).getByText('3D готово',{exact:true}).waitFor(timeout);
+  await badge(target).getByText('В очереди на 3D',{exact:true}).waitFor(timeout);
+  assert.equal(await page.locator('#offer3dCount').textContent(),`3D готово у 1 из ${expected} вариантов`);
+  advance=true;
+  await badge(target).getByText('3D готово',{exact:true}).waitFor(timeout);
+  await badge(foreign).getByText('Уточняем статус 3D',{exact:true}).waitFor(timeout);
+  assert.equal(await page.locator('#offer3dCount').textContent(),`3D готово у 2 из ${expected} вариантов`);
+  assert.deepEqual(requests,[],'Browsing status does not download house asset files');
+  await capture(page,label+'-offer-status');
+  console.log(`${label}: ${expected} alternatives, per-card status and ready count updated; foreign job rejected without fetching assets`);
+}
+
 async function demo(page,label){
   const jobRequests=[];
   page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/house-jobs/'))jobRequests.push(request);});
@@ -198,7 +243,12 @@ async function main(){
       const page=await browser.newPage({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile});
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
-      try{if(real)await realGeneration(page,label);else if(offlineWorker)await workerUnavailable(page,label);else await simulated(page,label);}finally{await page.close();}
+      try{
+        if(real)await realGeneration(page,label);
+        else if(offlineWorker)await workerUnavailable(page,label);
+        else if(checkOfferStatus)await offerStatus(page,label);
+        else await simulated(page,label);
+      }finally{await page.close();}
       const demoPage=await browser.newPage({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile});
       try{demoPage.on('pageerror',error=>errors.push(error.message));await demo(demoPage,label);}finally{await demoPage.close();}
       assert.deepEqual(errors,[]);
