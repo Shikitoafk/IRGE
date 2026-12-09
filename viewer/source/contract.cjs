@@ -6,6 +6,7 @@ const Engine = require('../../engine.js');
 const SPEC_SCHEMA = 'irge.house-spec/1';
 const ASSET_SCHEMA = 'irge.house-assets/1';
 const HASH = /^[a-f0-9]{64}$/;
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const files = {model:'baked.glb',roof:'roof.glb',illumination:'illumination.png'};
 const coords = ['name','x','y','z','w','d','h'];
 
@@ -50,25 +51,41 @@ function inspectGLB(bytes) {
   return gltf;
 }
 
-async function readSelection(selection, expected, signal, fetchFile=fetch, onTransfer) {
+async function readSelection(selection, expected, signal, fetchFile=fetch, onTransfer, expectedVersion) {
   if (selection?.status!=='asset' || selection.geometryVersion!==Plan.version ||
       selection.geometryHash!==expected || selection.asset?.schema!==ASSET_SCHEMA) {
     throw Error('No compatible 3D bundle for this selection');
   }
   const house=await verifySpec(selection.houseSpec,expected);
+  const {offerId,jobId,assetVersion}=selection;
+  const modelUrl=selection.asset.model?.url;
+  const scoped=offerId!==undefined || (typeof modelUrl==='string' && modelUrl.startsWith('/api/pilot/'));
+  if(scoped&&!(typeof offerId==='string'&&UUID.test(offerId)&&typeof jobId==='string'&&UUID.test(jobId)&&
+      typeof assetVersion==='string'&&HASH.test(assetVersion)&&assetVersion===expectedVersion)) {
+    throw Error('Invalid private scene identity');
+  }
+  const assetRoot=scoped?'/api/pilot/offers/'+offerId+'/jobs/'+jobId+'/assets/'+assetVersion:'/api/house-assets/'+expected;
   const descriptors=Object.entries(files).map(([role,name])=>{
     const file=selection.asset[role];
-    if (!file || file.url!==`/api/house-assets/${expected}/${name}` || !HASH.test(file.sha256||'') ||
+    if (!file || file.url!==assetRoot+'/'+name || !HASH.test(file.sha256||'') ||
         !Number.isInteger(file.byteLength) || file.byteLength<8 || file.byteLength>64*1024*1024) {
       throw Error('Invalid 3D asset descriptor');
     }
     return [role,file];
   });
+  if (expectedVersion!==undefined || assetVersion!==undefined) {
+    const identity=await sha256(new TextEncoder().encode(JSON.stringify([
+      'irge.pbr-bundle/1',expected,...descriptors.map(([,file])=>file.sha256)
+    ])));
+    if (assetVersion!==identity || (expectedVersion!==undefined && expectedVersion!==identity)) {
+      throw Error('Detailed scene asset version mismatch');
+    }
+  }
   const total=descriptors.reduce((sum,[,file])=>sum+file.byteLength,0);
   let received=0;
   onTransfer?.(received,total);
   const loaded=await Promise.all(descriptors.map(async ([role,file])=>{
-    const response=await fetchFile(file.url,{signal,redirect:'error'});
+    const response=await fetchFile(file.url,{signal,redirect:'error',credentials:'same-origin'});
     if(!response.ok) throw Error(`Asset unavailable: ${role}`);
     let bytes;
     if(onTransfer&&response.body?.getReader) {
@@ -101,7 +118,7 @@ async function readSelection(selection, expected, signal, fetchFile=fetch, onTra
     }
     return [role,bytes];
   }));
-  return {house,...Object.fromEntries(loaded)};
+  return {house,...(assetVersion&&{assetVersion}),...Object.fromEntries(loaded)};
 }
 
 module.exports={SPEC_SCHEMA,ASSET_SCHEMA,HASH,readSelection,verifySpec,inspectGLB,sha256};

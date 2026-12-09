@@ -9,8 +9,10 @@ const canvas=$('screen');
 const loading=$('loading');
 const retryScene=$('retry-scene');
 const parentOrigin=window.parent!==window&&/^https?:$/.test(location.protocol)?location.origin:null;
-const expected=new URLSearchParams(location.search).get('hash');
-const referenceAssets=new URLSearchParams(location.search).get('assets')==='reference';
+const query=new URLSearchParams(location.search);
+const expected=query.get('hash');
+const expectedAssetVersion=query.get('assetVersion')??undefined;
+const referenceAssets=query.get('assets')==='reference';
 const mobile=matchMedia('(pointer: coarse)').matches;
 const materialTextureLimit=768;
 const roomProbeLimit=mobile?3:Infinity;
@@ -19,6 +21,7 @@ const waitMessage='Открываю 3D-сцену…';
 const failedMessage='3D-сцена недоступна. Откройте технический вид или попробуйте ещё раз.';
 const clockStart=performance.now();
 let sourceHash=null;
+let detailedVersion;
 let controls=null;
 let requestedMode=null;
 
@@ -31,7 +34,8 @@ function failScene() {
 retryScene.onclick=()=>location.reload();
 
 function report(state) {
-  if(parentOrigin) window.parent.postMessage({type:'irge-view-status',state,hash:sourceHash},parentOrigin);
+  if(parentOrigin) window.parent.postMessage({type:'irge-view-status',state,hash:sourceHash,
+    ...(state==='ready'&&detailedVersion?{assetVersion:detailedVersion}:{})},parentOrigin);
 }
 
 function progress(phase,loaded,total) {
@@ -97,7 +101,7 @@ async function input() {
     let timer=setTimeout(stop,25000);
     let lastReport=-Infinity;
     try {
-      return await Contract.readSelection(selection,expected,transfer.signal,fetchAsset,(loaded,total)=>{
+      const bundle=await Contract.readSelection(selection,expected,transfer.signal,fetchAsset,(loaded,total)=>{
         clearTimeout(timer);
         timer=setTimeout(stop,25000);
         const now=performance.now();
@@ -105,7 +109,9 @@ async function input() {
           lastReport=now;
           progress('model',loaded,total);
         }
-      });
+      },expectedAssetVersion);
+      detailedVersion=bundle.assetVersion;
+      return bundle;
     } finally {
       clearTimeout(timer);
       stop();
@@ -817,6 +823,7 @@ function createViewer(renderer,scene,spec,{roof,colliders,lightmapped,native,sky
   });
   window.__irgeView=()=>({mode,position:[...pos],yaw,pitch,room:nav.roomAt(pos),roofVisible:roof.visible,
     ready,source:spec.hash,frames,firstFrameMs,camera:camera.position.toArray(),colliderCount:colliders?.length??0,
+    ...(detailedVersion&&{assetVersion:detailedVersion}),
     lightmapped:Boolean(lightmapped),probes:probes.size,probeRooms:lightmapped&&sky?.map?plan.rooms.length:0,exposure:renderer.toneMappingExposure,memory:{...renderer.info.memory},
     mobile,flightSpeed,materialTextureLimit:mobile&&lightmapped?materialTextureLimit:null,estimatedTextureMiB:textures,estimatedProbeMiB:Math.round([...probes.values()].reduce((sum,{surface})=>sum+8*surface.width*surface.height,0)/1048576),
     drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
