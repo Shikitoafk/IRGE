@@ -894,7 +894,8 @@ function setupResultViews(){
   if(!offerKey||planId!==event.detail||document.documentElement.dataset.offerPreview)return;
   const tracked=offerProgress?.key===offerKey&&offerProgress.entries.get(planId)?.state==='available';
   const listed=matchHouseJobs.some(item=>item.planId===planId&&item.status==='asset');
-  if(tracked||listed||binding&&['available','ready'].includes(state))entry.click();
+  const privateReady=window.IRGEHostedPilot?.hasAsset(offerKey,planId);
+  if(privateReady||tracked||listed||binding&&['available','ready'].includes(state))entry.click();
  });
  controls.exterior.onclick=()=>selectView('exterior');
  controls.dollhouse.onclick=()=>selectView('dollhouse');
