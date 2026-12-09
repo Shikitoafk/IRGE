@@ -1,0 +1,28 @@
+#localeDialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:22px;border:1px solid var(--project-line);border-radius:21px;color:var(--ink);background:var(--light);box-shadow:var(--float-shadow)}
+#localeDialog::backdrop{background:#25324d83;backdrop-filter:blur(7px)}
+#localeDialog header,.consultation-settings{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#localeDialog h2{font-size:23px;letter-spacing:-.045em;margin:0}
+#localeDialog button{min-height:44px;border-radius:10px}
+#localeForm{display:grid;gap:11px;margin-top:12px}
+#localeForm label{display:grid;gap:5px;font-size:13px;font-weight:650}
+#localeForm select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--project-line);border-radius:10px;color:var(--ink);background:var(--paper)}
+#localeForm p{font-size:13px;color:var(--muted);margin:0}
+#welcome .consultation-settings .locale-button{min-height:44px;border-radius:9px;background:var(--paper);color:var(--ink);padding-inline:9px;font-size:12px}
+#welcome .consultation-settings .modal-close{margin:0}
+#frontDoor .project-brief p.concept-note{margin:17px 0 0;font-size:12px;line-height:1.4;max-width:47ch;color:#fff}
+#intakeRegionField{display:grid;gap:5px;margin-top:10px;max-width:30ch}
+#localeDialog select:focus-visible,#localeDialog button:focus-visible,.locale-button:focus-visible{outline:2px solid var(--project-accent);outline-offset:3px}
+#projectHistoryList button[aria-current="true"]{background:var(--project-selected);color:var(--project-accent)}
+#compareDialog .pair-table td,#compareDialog .pair-table th{overflow-wrap:anywhere}
+html[data-locale=en] #costEstimate #budgetReport{background:var(--project-selected);border-radius:12px}
+html[data-locale=en] #budgetForm button[type=submit]{background:var(--project-accent);color:white}
+html[data-locale=en] #compareDialog input[type=checkbox]{accent-color:var(--project-accent)}
+html[data-locale=en] #projectTitle{font-size:clamp(42px,5.3vw,83px)}
+html[data-locale=en] :is(.offer-card-actions button,#sceneModes button){white-space:normal}
+@media(max-width:620px){
+  html[data-locale=en] #projectTitle{font-size:clamp(34px,10vw,52px)}
+  html[data-locale=en] #compareDialog .pair-table{table-layout:fixed;width:100%;font-size:11px}
+  html[data-locale=en] #compareDialog .pair-table th:first-child{width:38%}
+  html[data-locale=en] #compareDialog .pair-table :is(td,th){padding-inline:3px}
+  #workspaceDock #assistantOpen span{overflow-wrap:anywhere}
+}

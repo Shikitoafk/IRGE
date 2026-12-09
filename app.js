@@ -3,6 +3,9 @@ const $=x=>document.getElementById(x), canvas=$('view'), ctx=canvas.getContext('
 let matchRows=[],matchHouseJobs=[],matchOfferKey=null,matchRequestId=null,preferLive=false;
 let options=[],selected=0,mode='3d',roof=false,yaw=-2.38,elevation=.67,zoom=1,active=null;
 const fmt=(v)=>new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(v);
+const displayArea=v=>globalThis.IRGELocale?.area(v)??fmt(v)+' м²';
+const displayLength=v=>globalThis.IRGELocale?.length(v)??fmt(v)+' м';
+const displayDimensions=(w,d)=>globalThis.IRGELocale?.dimensions(w,d)??fmt(w)+' × '+fmt(d)+' м';
 const activePbrVersions=new Map();
 const pbrVersionKey=(key,id,hash)=>JSON.stringify([key,id,hash]);
 async function confirmPbrVersion(key,id,hash,result,expected){
@@ -52,13 +55,13 @@ function renderAlternatives(){
   const name=b.querySelector('strong');if(name)name.textContent=variantName(i);
   const beds=p.rooms.filter(r=>r.t==='bed');
   b.querySelector('.mini-plan').innerHTML=planThumbnail(p,maxW,maxD,122,94);
-  b.querySelector('.variant-measures').textContent=fmt(p.width)+' × '+fmt(p.depth)+'\u00a0м';
+  b.querySelector('.variant-measures').textContent=displayDimensions(p.width,p.depth);
   const together=beds.length>1&&beds.every(r=>r.x===beds[0].x);
   const largest=l===Math.max(...livingAreas)&&Math.max(...livingAreas)-Math.min(...livingAreas)>=1;
   const row=matchRows[i],source=b.querySelector('.variant-source');
   if(source)source.textContent=['learned','procedural'].includes(row?.generation?.kind)?'По вашему запросу':
    /^house-[a-f0-9]{64}$/.test(row?.id||'')?'Детальный 3D':'';
-  b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest?'Гостиная '+fmt(l)+'\u00a0м²':together?'Спальни рядом':'Гостиная '+fmt(l)+'\u00a0м²';
+  b.querySelector('.variant-benefit').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':largest||!together?'Гостиная '+displayArea(l):'Спальни рядом';
  }
 }
 function variantName(i){if(matchRows[i]?.source==='film')return 'План из ролика';return matchRows.length?'Вариант '+(i+1):['Компактный','Широкий','Вытянутый'][i]||'Вариант '+(i+1);}
@@ -77,10 +80,10 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
 }
 (function setupCompare(){
  const dialog=$('compareDialog'),left=$('pairLeft'),right=$('pairRight');
- const m2=v=>fmt(v)+' м²',byType=(p,t)=>p.rooms.filter(r=>r.t===t).map(r=>r.area);
+ const m2=displayArea,byType=(p,t)=>p.rooms.filter(r=>r.t===t).map(r=>r.area);
  const least=(p,t)=>{const a=byType(p,t);return a.length?m2(Math.min(...a)):'—';};
  const rows=[
-  ['Габариты',p=>fmt(p.width)+' × '+fmt(p.depth)+' м'],
+  ['Габариты',p=>displayDimensions(p.width,p.depth)],
   ['Площадь по контуру',p=>m2(p.width*p.depth)],
   ['Гостиная',p=>least(p,'living')],
   ['Кухня',p=>least(p,'kitchen')],
@@ -88,33 +91,36 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   ['Санузлы, площади',p=>byType(p,'bath').map(m2).join(' / ')||'—'],
   ['Прихожая и коридор',p=>m2(byType(p,'hall').reduce((a,b)=>a+b,0))]
  ];
- let indices=[0,1],budgetData=null,offerRate=null,pairMode='plan';
+ let indices=[0,1],budgetData=null,offerRate=null,offerCurrency='KZT',pairMode='plan';
  const pairModes=$('pairViewModes');
  const budgetMoney=new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:0});
- const cash=n=>budgetMoney.format(n)+' ₸';
+ const cash=(n,currency='KZT')=>globalThis.IRGELocale?.money(n,currency)??budgetMoney.format(n)+' ₸';
  const budgetFit={within:'В пределах лимита',overlap:'Может выйти за лимит',over:'Выше лимита'};
  document.addEventListener('irge:budget-change',e=>{
   budgetData=e.detail;
   if(dialog.open)drawPair();
  });
- document.addEventListener('irge:offer-budget',e=>{offerRate=e.detail;});
+ document.addEventListener('irge:offer-budget',e=>{offerRate=e.detail.rate;offerCurrency=e.detail.currency;});
  function drawPairBudget(a,b){
   const block=$('pairBudget'), summary=$('pairBudgetSummary'), values=$('pairBudgetValues'), cap=$('pairBudgetCap');
-  const quote=!document.documentElement.dataset.offerPreview&&budgetData?[a,b].map(p=>IRGEBudget.estimate(budgetData,p)):null;
+  const currency=budgetData?.currency??'KZT';
+  const quote=!document.documentElement.dataset.offerPreview&&budgetData?[a,b].map(p=>IRGEBudget.estimate(budgetData,p,currency)):null;
   block.hidden=!quote?.every(e=>e.status==='quoted');
   summary.replaceChildren();values.replaceChildren();cap.textContent='';
   if(block.hidden)return;
   const amounts=quote.map(e=>e.total.map((n,i)=>i?Math.ceil(n-1e-6):Math.floor(n+1e-6)));
   const same=amounts[0].every((v,i)=>v===amounts[1][i])&&quote[0].within===quote[1].within;
   const item=(place,i)=>{
-   const amount=document.createElement('strong');amount.textContent=budgetMoney.format(amounts[i][0])+'–'+cash(amounts[i][1]);
+   const amount=document.createElement('strong');amount.textContent=amounts[i].map(n=>cash(n,currency)).join(' – ');
    place.append(amount);
    const label=budgetFit[quote[i].within];if(!label)return;
    const tag=document.createElement('span');tag.className='pair-budget-fit';tag.dataset.fit=quote[i].within;tag.textContent=label;place.append(tag);
   };
   if(same){item(summary,0);cap.textContent='Для обоих планов. ';}
   else for(const i of [0,1]){const part=document.createElement('div'),name=document.createElement('span');name.textContent=variantName(indices[i]);part.append(name);item(part,i);values.append(part);}
-  cap.textContent+=(quote[0].ceiling===null?'':'Лимит: '+cash(quote[0].ceiling)+'. ')+'По площади планов и вашим ставкам. Не смета.';
+  const ui=globalThis.IRGELocale;
+  cap.textContent+=(quote[0].ceiling===null?'':(ui?.t('Лимит: ','Budget limit: ')??'Лимит: ')+cash(quote[0].ceiling,currency)+'. ')+
+   (ui?.t('По площади планов и вашим ставкам. Не смета.','Preliminary estimate based on the footprints and your local rates.')??'По площади планов и вашим ставкам. Не смета.');
   summary.hidden=!same;values.hidden=same;
  }
  function compareMedia(){
@@ -149,7 +155,7 @@ function planThumbnail(p,maxW,maxD,w=104,h=62,withLabels=false){
   }
   const names=indices.map(variantName);
   $('pairLeftHead').textContent=names[0];$('pairRightHead').textContent=names[1];
-  const estimate=plan=>{const total=IRGEBudget.areaEstimate(offerRate,plan);return total===null?'Ставка не указана':'≈ '+cash(total);};
+  const estimate=plan=>{const total=IRGEBudget.areaEstimate(offerRate,plan,offerCurrency);return total===null?'Ставка не указана':'≈ '+cash(total,offerCurrency);};
   const comparison=document.documentElement.dataset.offerPreview?[...rows,['По вашей ставке',estimate]]:rows;
   $('pairStats').replaceChildren(...comparison.map(([label,get])=>{
    const tr=document.createElement('tr'),values=[label,get(a),get(b)];tr.dataset.different=String(values[1]!==values[2]);
@@ -206,27 +212,28 @@ function planFurniture(r,x,y,w,d){
  return '<g aria-hidden="true" transform="translate('+fn(x+w/2-21*k)+' '+fn(y+d*.12)+') scale('+fn(k)+')" fill="none" stroke="#2f2c24" stroke-width="1" opacity=".34">'+icon+'</g>';
 }
 function svg(p,hero=false,screen=false){
+ const tr=value=>globalThis.IRGELocale?.translate(value)??value;
  const M=screen?39:hero?44:55,S=Math.min(46,650/Math.max(p.width,p.depth)),w=p.width*S,d=p.depth*S;
  const X=x=>fn(M+x*S),Y=y=>fn(M+y*S);
- let t='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+fn(w+2*M)+' '+fn(d+2*M+(hero?0:screen?12:24))+'" role="img" aria-label="2D концепция дома">';
+ let t='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+fn(w+2*M)+' '+fn(d+2*M+(hero?0:screen?12:24))+'" role="img" aria-label="'+tr('2D концепция дома')+'">';
  if(!hero&&!screen)t+='<rect width="100%" height="100%" fill="#f7f8f4"/>';
  t+='<g font-family="Arial, sans-serif" fill="#172e29" text-anchor="middle">';
- if(!hero&&!screen)t+='<text x="'+X(p.width/2)+'" y="26" font-size="15" font-weight="700">'+(screen?'': 'IRGE · ')+fmt(p.width)+' × '+fmt(p.depth)+' м</text>';
+ if(!hero&&!screen)t+='<text x="'+X(p.width/2)+'" y="26" font-size="15" font-weight="700">IRGE · '+displayDimensions(p.width,p.depth)+'</text>';
  for(const r of p.rooms){
   t+='<rect x="'+X(r.x)+'" y="'+Y(r.y)+'" width="'+fn(r.w*S)+'" height="'+fn(r.d*S)+'" fill="'+r.color+'" stroke="'+((hero||screen)?'#33372e':'#6c6357')+'" stroke-width="'+((hero||screen)?'3':'2')+'"/>';
   t+=planFurniture(r,+X(r.x),+Y(r.y),r.w*S,r.d*S);
-  const x=X(r.x+r.w/2),y=Y(r.y+r.d*(r.w*S>=90&&r.d*S>=65?.70:.5)),tiny=r.d*S<45;
-  if(r.t==='hall'&&p.layout==='cross-hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" font-size="'+(r.w>3?screen?16:12:screen?12:9)+'"'+(r.w<=3?' transform="rotate(-90 '+x+' '+cy+')"':'')+' font-weight="700">'+r.n+' · '+fmt(r.area)+' м²</text>';}
-  else if(r.t==='hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" transform="rotate(-90 '+x+' '+cy+')" font-size="'+(screen?15:13)+'" font-weight="700">Коридор · '+fmt(r.area)+' м²</text>';}
+  const x=X(r.x+r.w/2),y=Y(r.y+r.d*(r.w*S>=90&&r.d*S>=65?.70:.5)),tiny=r.d*S<45,label=tr(r.n);
+  if(r.t==='hall'&&p.layout==='cross-hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" font-size="'+(r.w>3?screen?16:12:screen?12:9)+'"'+(r.w<=3?' transform="rotate(-90 '+x+' '+cy+')"':'')+' font-weight="700">'+label+' · '+displayArea(r.area)+'</text>';}
+  else if(r.t==='hall'){const cy=Y(r.y+r.d/2);t+='<text x="'+x+'" y="'+cy+'" transform="rotate(-90 '+x+' '+cy+')" font-size="'+(screen?15:13)+'" font-weight="700">'+tr('Коридор')+' · '+displayArea(r.area)+'</text>';}
   else if(screen){
-   const lines=r.t==='bath'&&r.w*S<125?r.n.split(' '):[r.n];
+   const lines=r.t==='bath'&&r.w*S<125?label.split(' '):[label];
    const longest=Math.max(...lines.map(line=>line.length));
    const size=Math.max(9,Math.min(18,(r.w*S-8)/(longest*.58+1)));
    const height=r.d*S,labelY=Number(Y(r.y+r.d*(r.w*S>=90&&height>=95?.65:.48)));
    const firstY=labelY-(lines.length-1)*size/2-(tiny?0:6);
    t+=lines.map((line,i)=>'<text x="'+x+'" y="'+fn(firstY+i*size)+'" font-size="'+fn(size)+'" font-weight="700">'+line+'</text>').join('');
    if(!tiny){
-    const area=fmt(r.area)+' м²',measure=fmt(r.w)+' × '+fmt(r.d)+' м';
+    const area=displayArea(r.area),measure=displayDimensions(r.w,r.d);
     const separate=height>=78;
     const detailY=firstY+(lines.length-1)*size+15;
     const caption=separate?area:area+' · '+measure;
@@ -235,12 +242,12 @@ function svg(p,hero=false,screen=false){
     if(separate)t+='<text x="'+x+'" y="'+fn(detailY+15)+'" font-size="12" fill="#4d6156">'+measure+'</text>';
    }
   }
-  else{const size=Math.max(9,Math.min(15,r.w*S/(r.n.length*.57+1)));t+='<text x="'+x+'" y="'+fn(Number(y)-(tiny?0:3))+'" font-size="'+size+'" font-weight="700">'+r.n+'</text>';if(!tiny)t+='<text x="'+x+'" y="'+fn(Number(y)+14)+'" font-size="11">'+fmt(r.area)+' м²'+(hero?'':' · '+fmt(r.w)+' × '+fmt(r.d)+' м')+'</text>';}
+  else{const size=Math.max(9,Math.min(15,r.w*S/(label.length*.57+1)));t+='<text x="'+x+'" y="'+fn(Number(y)-(tiny?0:3))+'" font-size="'+size+'" font-weight="700">'+label+'</text>';if(!tiny)t+='<text x="'+x+'" y="'+fn(Number(y)+14)+'" font-size="11">'+displayArea(r.area)+(hero?'':' · '+displayDimensions(r.w,r.d))+'</text>';}
  }
  for(const op of p.openings){
   const path=op.axis==='x'?'M'+X(op.from)+' '+Y(op.fixed)+'H'+X(op.to):'M'+X(op.fixed)+' '+Y(op.from)+'V'+Y(op.to);
   t+='<path d="'+path+'" stroke="'+(hero?'#faf8f3':op.kind==='entrance'?'#f7f8f4':'#fffaf3')+'" stroke-width="5"/>';
-  if(!hero&&!screen&&op.kind==='entrance')t+='<text x="'+X((op.from+op.to)/2)+'" y="44" font-size="11">вход</text>';
+  if(!hero&&!screen&&op.kind==='entrance')t+='<text x="'+X((op.from+op.to)/2)+'" y="44" font-size="11">'+tr('Вход')+'</text>';
  }
  if(!hero)for(const b of mesh(p,false).filter(b=>b.name==='window-glass')){
   if(b.w>b.d){const y=Y(b.y+b.d/2);t+='<path d="M'+X(b.x)+' '+y+'H'+X(b.x+b.w)+'" stroke="#568381" stroke-width="5"/>';continue;}
@@ -250,14 +257,14 @@ function svg(p,hero=false,screen=false){
   const xd=fn(M+w+19),ym=fn(M+d/2),yt=Y(0),yb=Y(p.depth);
   t+='<path d="M'+xd+' '+yt+'V'+yb+'" stroke="#6e6556" stroke-width="1.5"/>';
   for(const yy of [yt,yb])t+='<path d="M'+fn(M+w+12)+' '+yy+'h14" stroke="#6e6556" stroke-width="1.5"/>';
-  t+='<g transform="translate('+xd+' '+ym+') rotate(-90)"><rect x="-28" y="-9" width="56" height="18" fill="#faf8f3"/><text y="5" font-size="15" font-weight="700">'+fmt(p.depth)+' м</text></g>';
+  t+='<g transform="translate('+xd+' '+ym+') rotate(-90)"><rect x="-38" y="-9" width="76" height="18" fill="#faf8f3"/><text y="5" font-size="15" font-weight="700">'+displayLength(p.depth)+'</text></g>';
   const inDoor=p.openings.find(o=>o.kind==='entrance');
-  if(inDoor){const ix=X((inDoor.from+inDoor.to)/2),iy=Y(inDoor.fixed);t+='<path d="M'+ix+' '+fn(Number(iy)-7)+'l-5 -8h10z" fill="#9d3813"/><text x="'+ix+'" y="'+fn(Number(iy)-21)+'" font-size="13" font-weight="700">Вход</text>';}
+  if(inDoor){const ix=X((inDoor.from+inDoor.to)/2),iy=Y(inDoor.fixed);t+='<path d="M'+ix+' '+fn(Number(iy)-7)+'l-5 -8h10z" fill="#9d3813"/><text x="'+ix+'" y="'+fn(Number(iy)-21)+'" font-size="13" font-weight="700">'+tr('Вход')+'</text>';}
   const xm=X(p.width/2),y=fn(M+d+17),xr=X(p.width),xl=X(0);
   t+='<path d="M'+xl+' '+y+'H'+xr+'" fill="none" stroke="#5d5549" stroke-width="1.5"/>';
   for(const xx of [xl,xr])t+='<path d="M'+xx+' '+fn(M+d+10)+'v14" stroke="#5d5549" stroke-width="1.5"/>';
-  t+='<rect x="'+fn(Number(xm)-30)+'" y="'+fn(M+d+7)+'" width="60" height="20" fill="#faf8f3"/><text x="'+xm+'" y="'+fn(M+d+22)+'" font-size="16" font-weight="700">'+fmt(p.width)+' м</text>';
- }else t+='<text x="'+X(p.width/2)+'" y="'+fn(d+2*M)+'" font-size="11" fill="#52695f">Эскиз. Не для строительства.</text>';
+  t+='<rect x="'+fn(Number(xm)-38)+'" y="'+fn(M+d+7)+'" width="76" height="20" fill="#faf8f3"/><text x="'+xm+'" y="'+fn(M+d+22)+'" font-size="16" font-weight="700">'+displayLength(p.width)+'</text>';
+ }else t+='<text x="'+X(p.width/2)+'" y="'+fn(d+2*M)+'" font-size="11" fill="#52695f">'+tr('Эскиз. Не для строительства.')+'</text>';
  return t+'</g></svg>';
 }
 let revealTimer=0,revealFrame=0;
@@ -319,12 +326,12 @@ function render(){
  const beds=p.rooms.filter(r=>r.t==='bed'),baths=p.rooms.filter(r=>r.t==='bath');
  const living=p.rooms.find(r=>r.t==='living'),small=p.rooms.some(r=>r.t!=='hall'&&(r.d<1.35||r.w<1.35));
  $('chosenPlanIndex').textContent=variantName(selected);
- $('chosenPlanTitle').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':living?'Гостиная '+fmt(living.area)+' м²':'Выбранный эскиз';
+ $('chosenPlanTitle').textContent=p.layout==='cross-hall'?'Спальни отдельной зоной':living?'Гостиная '+displayArea(living.area):'Выбранный эскиз';
  const notes=document.documentElement.dataset.workspaceTools?[]:[beds.length+' '+(beds.length===1?'спальня':beds.length<5?'спальни':'спален'),baths.length+' '+(baths.length===1?'санузел':'санузла')];
  if(p.layout==='cross-hall')notes.push('Спальни доступны из прихожей, минуя гостиную.');
  if(small)notes.push('Проверьте узкие помещения на плане.');
  $('chosenPlanNote').textContent=notes.join(' · ');
- $('summary').innerHTML='<div><dt>Площадь по контуру</dt><dd>'+fmt(p.area)+' м²</dd></div><div><dt>Габариты дома</dt><dd>'+fmt(p.width)+' × '+fmt(p.depth)+' м</dd></div>';
+ $('summary').innerHTML='<div><dt>Площадь по контуру</dt><dd>'+displayArea(p.area)+'</dd></div><div><dt>Габариты дома</dt><dd>'+displayDimensions(p.width,p.depth)+'</dd></div>';
  const real=mode==='3d'&&matchedVisual()&&!preferLive;
  $('viewReal').hidden=!real;
  $('viewSwitch').hidden=mode!=='3d'||!matchedVisual();
@@ -344,14 +351,15 @@ $('to2d').onclick=()=>selectMode('2d');$('to3d').onclick=()=>selectMode('3d');$(
 $('roof').onclick=()=>{stopReveal();setRoof(!roof);render();};
 $('reset').onclick=()=>{stopReveal();yaw=-2.38;elevation=.67;zoom=1;render();};
 $('svg').onclick=()=>download(svg(options[selected]),'irge-'+(selected+1)+'.svg','image/svg+xml');
-$('roomSchedule').onclick=()=>{const p=options[selected];if(p)download(IRGEPack.csv(p),'irge-rooms.csv','text/csv;charset=utf-8');};
+const roomLabel=room=>globalThis.IRGELocale?.translate(room.n)??room.n;
+$('roomSchedule').onclick=()=>{const p=options[selected];if(p)download(IRGEPack.csv(p,globalThis.IRGELocale?.lang,roomLabel),'irge-rooms.csv','text/csv;charset=utf-8');};
 const engineerDialog=$('engineerDialog');
 let engineerSelection=null;
 $('engineerPreview').onclick=()=>{
  const p=options[selected];if(!p||engineerDialog.open)return;
  engineerSelection={p,index:selected};
  $('engineerVariant').textContent=variantName(selected);
- $('engineerMetrics').textContent=fmt(p.area)+' м² по контуру · '+fmt(p.width)+' × '+fmt(p.depth)+' м';
+ $('engineerMetrics').textContent=displayArea(p.area)+' · '+displayDimensions(p.width,p.depth);
  $('engineerSketch').innerHTML=planThumbnail(p,p.width,p.depth,230,148);
  engineerDialog.showModal();
 };
@@ -359,7 +367,7 @@ engineerDialog.addEventListener('close',()=>{if(!engineerDialog.open)engineerSel
 $('engineerPack').onclick=()=>{
  if(!engineerDialog.open||!engineerSelection)return;
  const {p,index}=engineerSelection;
- const files=IRGEPack.files(p,{drawing:svg(p),model:obj(p,false)});
+ const files=IRGEPack.files(p,{drawing:svg(p),model:obj(p,false),language:globalThis.IRGELocale?.lang,roomName:roomLabel});
  download(IRGEPack.zip(files),'IRGE-plan-'+(index+1)+'-engineer.zip','application/zip');
 };
 $('obj').onclick=()=>download(obj(options[selected],roof),'irge-'+(selected+1)+'.obj','text/plain');
@@ -615,7 +623,10 @@ function setupResultViews(){
   controls.exterior.textContent=inExplorer?'Снаружи':canExplore||verifiedOnly?'Открыть 3D':'Технический 3D';
   controls.exterior.classList.toggle('explore-primary',!inExplorer&&canExplore);
   entry.setAttribute('aria-label',canExplore?'Открыть интерактивную 3D-модель':verifiedOnly||state==='checking'?'Открыть 3D':'Открыть техническую 3D-модель');
-  if(plan)$('exploreTitle').textContent=(matchRows[selected]?.source==='film'?'Демо-дом ':'Дом ')+fmt(plan.area)+' м²';
+  if(plan){
+   const L=globalThis.IRGELocale,demo=matchRows[selected]?.source==='film';
+   $('exploreTitle').textContent=(demo?(L?.t('Демо-дом','Demo home','Демо үй')??'Демо-дом'):(L?.t('Дом','Home','Үй')??'Дом'))+' · '+displayArea(plan.area);
+  }
   planTools.hidden=selectedView!=='plan'||(!inExplorer&&!document.documentElement.dataset.workspaceTools);
   $('planZoomOut').disabled=planZoom<=1;
   const busy=inExplorer&&selectedView!=='plan'&&(['available','loading','checking','idle'].includes(state)||generationStates.has(state));
@@ -718,7 +729,8 @@ function setupResultViews(){
      if(load!==request)return;
      if(next==='failed'){fail();return;}
      frame=child;frame.id='liveHouse';
-     if(next==='ready')clearTimeout(timeout);
+     if(next==='loading')child.addEventListener('load',()=>globalThis.IRGELocale?.localize(child.contentDocument),{once:true});
+     if(next==='ready'){clearTimeout(timeout);globalThis.IRGELocale?.localize(child.contentDocument);}
      state=next;show();
     }
    });

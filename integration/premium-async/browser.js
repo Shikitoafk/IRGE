@@ -69,9 +69,12 @@ window.IRGEPremium = (() => {
 
   function render(status) {
     const { blender, capture } = status.health;
-    panel.health.textContent = status.state === 'ready' ? 'Все модели и кадры проверены.' :
+    const health = status.state === 'ready' ? 'Все модели и кадры проверены.' :
       !blender ? 'Подготовка домов приостановлена. Предложение и задания сохранены.' :
       !capture ? 'Подготовка кадров недоступна. Предложение сохранено.' : '';
+    const shown = window.IRGELocale?.translate(health) ?? health;
+    if (panel.health.textContent !== shown) panel.health.textContent = shown;
+    panel.check.hidden = true;
     panel.time.textContent = status.eta ? `Примерно ${Math.ceil(status.eta.typicalSeconds / 60)}–${Math.ceil(status.eta.slowSeconds / 60)} мин по замерам очереди.` : '';
     const progress = document.getElementById('offerProgressBar');
     const counters = document.getElementById('offerMessage');
@@ -80,15 +83,21 @@ window.IRGEPremium = (() => {
     progress.value = status.ready;
     const count = `${status.ready} из ${status.total} домов готовы` +
       (status.blocked ? `. Требуют внимания: ${status.blocked}.` : ' с фасадом и интерьером.');
-    if(counters.textContent!==count)counters.textContent=count;
+    const shownCount = window.IRGELocale?.translate(count) ?? count;
+    if(counters.textContent!==shownCount)counters.textContent=shownCount;
     const browse = document.getElementById('offerBrowse');
     if (browse) browse.hidden = true;
     document.getElementById('offerStages').hidden = true;
-    panel.jobs.replaceChildren(...status.jobs.map((job,index) => {
+    const focused = panel.jobs.contains(document.activeElement) ? document.activeElement.dataset.jobId : null;
+    const jobSignature = JSON.stringify(status.jobs.map(({jobId,stage,canRetry})=>[jobId,stage,canRetry]));
+    if (panel.jobs.dataset.signature !== jobSignature) {
+      panel.jobs.dataset.signature = jobSignature;
+      panel.jobs.replaceChildren(...status.jobs.map((job,index) => {
       const row = node('li',`Вариант ${index + 1} · ${stages[job.stage] ?? 'Проверка'}`);
       if (job.canRetry && job.jobId) {
         const retry = node('button','Повторить');
         retry.type = 'button';
+        retry.dataset.jobId = job.jobId;
         retry.onclick = async () => {
           retry.disabled = true;
           try {
@@ -100,10 +109,14 @@ window.IRGEPremium = (() => {
         };
         row.append(' ',retry);
       }
+      return row;
+      }));
+      if (focused) Array.from(panel.jobs.querySelectorAll('button')).find(button=>button.dataset.jobId===focused)?.focus();
+    }
+    status.jobs.forEach((job,index)=>{
       const card = document.querySelector(`[data-offer-index="${index}"]`);
       card?.querySelectorAll('.offer-explore,.offer-approve').forEach(button => { button.disabled = job.stage !== 'ready'; });
-      return row;
-    }));
+    });
     panel.open.hidden = !(status.ready && (status.state === 'ready' || status.blocked));
     panel.open.onclick = () => IRGEOfferGallery.openReady(status);
     if (status.state === 'ready') IRGEOfferGallery.openReady(status);
@@ -117,10 +130,15 @@ window.IRGEPremium = (() => {
     const base = node('section');
     base.id = 'premiumGeneration';
     const health = node('p'), time = node('p'), jobs = node('ol');
+    health.setAttribute('role','status');
+    const check = node('button','Проверить состояние');
+    check.type = 'button';
+    check.hidden = true;
+    check.onclick = () => { void poll(token); };
     const open = node('button','Показать готовые варианты');
     open.type = 'button';
     const link = node('a','Ссылка для повторного открытия');
-    link.href = '/#resume=' + token;
+    link.href = location.pathname + location.search + '#resume=' + token;
     const form = node('form'), label = node('label','Email для уведомления '), input = node('input');
     input.type = 'email'; input.required = true; input.autocomplete = 'email'; input.maxLength = 254;
     label.append(input);
@@ -141,9 +159,9 @@ window.IRGEPremium = (() => {
       } catch { note.textContent = 'Не удалось сохранить согласие. Повторите попытку.'; }
       finally { submit.disabled = false; }
     };
-    base.append(health,time,jobs,open,link,form,note);
+    base.append(health,check,time,jobs,open,link,form,note);
     document.getElementById('offerPreparation').append(base);
-    return {base,health,time,jobs,open,form,note};
+    return {base,health,check,time,jobs,open,form,note};
   }
 
   async function poll(token) {
@@ -158,7 +176,10 @@ window.IRGEPremium = (() => {
       render(offer.premium);
       if (offer.premium.state === 'ready' && offer.premium.notification !== 'subscribed') return;
     } catch {
-      if (active === token) panel.health.textContent = 'Связь восстановится автоматически. Предложение сохранено.';
+      if (active === token) {
+        panel.health.textContent = 'Связь восстановится автоматически. Предложение сохранено.';
+        panel.check.hidden = false;
+      }
     } finally { if (pending === token) pending = null; }
     if (active === token) timer = setTimeout(() => poll(token),3500);
   }

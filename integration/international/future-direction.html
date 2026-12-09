@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRGE V1 · Interface studies</title>
+<style>
+@font-face{font-family:Inter;src:url(../../assets/ui/inter.woff) format('woff');font-display:swap}
+:root{font:16px Inter,system-ui,sans-serif;color:#22283a;background:#f3f5fa}
+*{box-sizing:border-box}body{max-width:1130px;margin:auto;padding:clamp(20px,5vw,58px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.065em}h2{letter-spacing:-.045em;margin-bottom:20px}h3{letter-spacing:-.02em}
+p{line-height:1.48;color:#526078}header p{margin-top:8px}.studies{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.card{display:grid;gap:16px;background:#fff;border:1px solid #dce2ef;border-radius:22px;padding:clamp(18px,3vw,28px);min-height:300px}
+.field,.proposal{padding:14px 16px;border:1px solid #dce2ef;border-radius:12px;background:#f7f8fb}.field{min-height:48px;font-size:14px}
+.field span,.context{display:block;color:#54617b;font-size:13px}.proposal p{margin-top:6px;font-size:14px}.actions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.primary,.secondary{padding:11px 15px;border-radius:10px;font-size:14px;font-weight:650}.primary{color:#fff;background:#4b55cf}.secondary{border:1px solid #dce2ef}
+.dependency{margin-top:14px;font-size:14px}@media(max-width:720px){.studies{grid-template-columns:1fr}.card{min-height:0}}
+</style>
+<header><h1>IRGE V1 interface studies</h1><p>Design review only. These screens are outside the customer application.</p></header>
+<main class="studies">
+  <section>
+    <h2>Pilot access</h2>
+    <div class="card">
+      <h3>Access your IRGE pilot</h3>
+      <p>Enter the invitation code provided by your pilot coordinator.</p>
+      <div class="field"><span>Invitation code</span>Enter your code</div>
+      <div class="actions"><span class="primary">Continue</span></div>
+    </div>
+    <p class="dependency">After access is confirmed, open Saved projects or start a new brief. Keep expired invite, connection loss, and permission errors beside the code field.</p>
+  </section>
+  <section>
+    <h2>AI Architect</h2>
+    <div class="card">
+      <h3>Review a proposed change</h3>
+      <p class="context">Option 4 · Current project version</p>
+      <div class="field"><span>Your request</span>Can the kitchen be larger?</div>
+      <div class="proposal"><h3>Proposed kitchen adjustment</h3><p>Show the affected rooms, footprint changes, and any constraints returned by the project service.</p></div>
+      <div class="actions"><span class="primary">Apply as new version</span><span class="secondary">Dismiss</span></div>
+    </div>
+    <p class="dependency">Show Apply only for a supported, validated proposal. Open the new project version only after the service confirms the change and its exact geometry.</p>
+  </section>
+</main>
+</html>
