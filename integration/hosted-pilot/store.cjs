@@ -35,6 +35,8 @@ function openStore(directory,now=Date.now) {
       bundle TEXT, finished_lease TEXT, changed INTEGER NOT NULL, UNIQUE(customer,geometry));
     CREATE TABLE IF NOT EXISTS variants(offer TEXT NOT NULL REFERENCES offers(id), position INTEGER NOT NULL,
       job TEXT NOT NULL REFERENCES jobs(id), plan TEXT NOT NULL, PRIMARY KEY(offer,position), UNIQUE(offer,job));
+    CREATE TABLE IF NOT EXISTS offer_selections(offer TEXT PRIMARY KEY, job TEXT NOT NULL, version TEXT NOT NULL,
+      FOREIGN KEY(offer,job) REFERENCES variants(offer,job));
     CREATE INDEX IF NOT EXISTS job_queue ON jobs(state,created,id);
     CREATE INDEX IF NOT EXISTS worker_active ON jobs(worker,state);
     CREATE INDEX IF NOT EXISTS variants_job ON variants(job);
@@ -143,13 +145,24 @@ function openStore(directory,now=Date.now) {
   function offer(customer,id) {
     recover();
     const record = ownership(customer,id);
-    return {record,jobs:variants.all(id)};
+    const selection = sql(`SELECT s.job AS jobId,s.version AS assetVersion,jobs.geometry AS geometryHash
+      FROM offer_selections s JOIN jobs ON jobs.id=s.job WHERE s.offer=?`).get(id) ?? null;
+    return {record,jobs:variants.all(id),selection};
   }
   function offerJob(customer,offerId,id) {
     ownership(customer,offerId);
     const job = variants.all(offerId).find(row => row.id===id);
     if (!job) reject(404,'job_not_found');
     return job;
+  }
+  function saveSelection(customer,offerId,id,version) {
+    return transaction(() => {
+      const job = offerJob(customer,offerId,id);
+      if (job.state!=='built' || JSON.parse(job.bundle).version!==version) reject(409,'selection_unavailable');
+      sql(`INSERT INTO offer_selections VALUES(?,?,?)
+        ON CONFLICT(offer) DO UPDATE SET job=excluded.job,version=excluded.version`).run(offerId,id,version);
+      return {jobId:id,assetVersion:version,geometryHash:job.geometry};
+    });
   }
   function claim(id) {
     return transaction(() => {
@@ -221,7 +234,7 @@ function openStore(directory,now=Date.now) {
       sql('DELETE FROM invites WHERE customer=? AND used IS NULL').run(id);
     });
   }
-  return { db, addInvite, redeem, session, endSession, addWorker, revokeWorker, revokeCustomerSessions, worker, heartbeat, available, createOffer, offer, offerJob,
+  return { db, addInvite, redeem, session, endSession, addWorker, revokeWorker, revokeCustomerSessions, worker, heartbeat, available, createOffer, offer, offerJob, saveSelection,
     claim, advance, active, completed, finish, fail, retry, currentTime:now,
     hasActiveLease:id=>Boolean(sql("SELECT 1 FROM jobs WHERE lease=? AND state='running' AND expires>?").get(id,now())),
     close:()=>db.close() };

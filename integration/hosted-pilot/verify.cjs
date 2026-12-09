@@ -14,6 +14,7 @@ const { createPilot } = require('./server.cjs');
 const { openStore } = require('./store.cjs');
 const { transport } = require('./worker.cjs');
 const { hardware,checkpoint,limits,sha } = require('./runtime.cjs');
+const { customerWeb } = require('./customer-web.cjs');
 
 const [root,q72,a85,data,manifestDigest] = process.argv.slice(2).map((arg,index) => index<4?path.resolve(arg):arg);
 assert(root && q72 && a85 && data && manifestDigest,'Usage: verify.cjs <CORE release> <synthetic Q72 data> <synthetic 85 data> <new scratch directory> <CORE manifest digest>');
@@ -27,6 +28,8 @@ let clock = Date.now();
 let server, proxy;
 const now=()=>clock;
 const proof = {fixtureBytes:true,blenderLaunched:false,offers:[],workerRecovery:{},checks:[]};
+const integrated = process.env.IRGE_TEST_CUSTOMER_UI==='1';
+const customerSite = integrated?customerWeb(path.resolve(__dirname,'../..'),root):undefined;
 
 function fixture(directory,requestFile) {
   const {request}=parse(path.join(directory,'evidence',requestFile));
@@ -43,7 +46,7 @@ function fixture(directory,requestFile) {
   return {request,byHash};
 }
 async function start(verified) {
-  server=createPilot({root,data,publicOrigin:origin,manifestDigest:verified?manifestDigest:undefined,viewerRoot,now});
+  server=createPilot({root,data,publicOrigin:origin,manifestDigest:verified?manifestDigest:undefined,viewerRoot,now,customerSite});
   server.listen(tlsKey?0:Number(new URL(origin).port),'127.0.0.1');
   await once(server,'listening');
   if (tlsKey) {
@@ -186,9 +189,23 @@ async function main() {
     assert.deepEqual(await nextWorker(leaseRoute(assignment,'complete'),binding),published);
   }
   assert.equal((await nextWorker('lease')).assignment,null);
+  const savedOffer = offers+'/'+samples[0].offer.offerId;
+  const first = (await call(savedOffer,{cookie:cookies[0]})).value.rows[0];
+  const confirmation = {jobId:first.jobId,assetVersion:first.assetVersion};
+  const savedSelection = {...confirmation,geometryHash:first.geometryHash};
+  await call(savedOffer+'/export',{cookie:cookies[0],expected:409});
+  await call(savedOffer+'/selection',{cookie:cookies[1],body:confirmation,expected:404});
+  await call(savedOffer+'/selection',{cookie:cookies[0],body:{...confirmation,assetVersion:'0'.repeat(64)},expected:409});
+  assert.deepEqual((await call(savedOffer+'/selection',{cookie:cookies[0],body:confirmation})).value,savedSelection);
   clock+=46000;
   await stop();
   await start(false);
+  assert.deepEqual((await call(savedOffer,{cookie:cookies[0]})).value.selection,savedSelection);
+  await call(savedOffer+'/export',{cookie:cookies[1],expected:404});
+  const exported = (await call(savedOffer+'/export',{cookie:cookies[0]})).value;
+  assert.equal(exported.schema,'irge.pilot-export/1');
+  for (const key of ['jobId','planId','geometryHash','assetVersion','houseSpec','asset','preview']) assert.deepEqual(exported[key],first[key]);
+  proof.checks.push('owner-only exact selection and export identity persisted after restart');
   for (const [index,sample] of samples.entries()) {
     const outcome=(await call(offers+'/'+sample.offer.offerId,{cookie:cookies[index]})).value;
     assert.equal(outcome.state,'ready');
@@ -234,9 +251,22 @@ async function main() {
     assert.equal(changed.ready,4);
     assert.equal(changed.rows[0].status,'asset_unverified');
     assert.equal(changed.rows[0].preview,undefined);
+    await call(savedOffer+'/selection',{cookie:cookies[0],body:confirmation,expected:409});
+    await call(savedOffer+'/export',{cookie:cookies[0],expected:409});
   } finally { fs.writeFileSync(previewFile,original); }
   proof.checks.push('stored corruption drops ready count and hides unverified preview');
-  if (process.env.IRGE_TEST_BROWSER==='1') {
+  if (integrated) {
+    const { verifyCustomer } = require('./verify-customer.cjs');
+    const originStore = openStore(data,now);
+    let entry, fresh;
+    try {
+      entry = [alice,bob].map(({customer})=>originStore.addInvite(undefined,customer).code);
+      fresh = originStore.addInvite(1).code;
+    } finally { originStore.close(); }
+    proof.customerBrowser = await verifyCustomer({origin,root,data,entry,fresh,samples,
+      makeWorkerAvailable:()=>nextWorker('heartbeat',{body:hardware})});
+    proof.checks.push('English browser redeemed invitations, reopened owner offers and exported confirmed identity');
+  } else if (process.env.IRGE_TEST_BROWSER==='1') {
     const { chromium }=require(path.join(root,'viewer/source/node_modules/playwright-core'));
     const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     try {
