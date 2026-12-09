@@ -37,11 +37,7 @@ async function openScene(offerId,row) {
     }).catch(error=>{viewerScript=null;throw error;});
     await viewerScript;
     if (!dialog.open) return;
-    const asset={schema:exact.asset.schema};
-    for (const [role,name] of Object.entries({model:'baked.glb',roof:'roof.glb',illumination:'illumination.png'})) {
-      asset[role]={...exact.asset[role],url:`/api/house-assets/${row.geometryHash}/${name}`};
-    }
-    viewer=window.IRGEViewerHost.mount(get('viewer'),{...exact,asset},{expectedHash:row.geometryHash,
+    viewer=window.IRGEViewerHost.mount(get('viewer'),{...exact,offerId},{expectedHash:row.geometryHash,
       onStatus:value=>{status.textContent=value==='ready'?'Детальная модель готова.':
         value==='failed'?'Модель пока не открылась. Повторите попытку.':'Загружаем детальную модель.';},
       onExit:()=>dialog.close()});

@@ -16,10 +16,22 @@ const previews = { exterior:'poster-exterior.webp', interior:'poster-interior.we
 const types = { 'baked.glb':'model/gltf-binary', 'roof.glb':'model/gltf-binary', 'illumination.png':'image/png',
   'poster-exterior.webp':'image/webp', 'poster-interior.webp':'image/webp' };
 const metadata = ['house-spec.json','house-assets.json','house-preview.json','build-report.json'];
+const viewerDigests = {
+  'irge.html':'fa125e1efcd7646f8fbeed2c18fddfa3b680794d84f39e2fc905a58b891e8ab9',
+  'irge-host.js':'7adbecc89b3ad667681511160c0e1257da9d6a22f0464f88ac79058764a232df'
+};
 const limits = new Map([...Object.entries(types).map(([name,type]) => [name,type === 'image/webp' ? 512*1024 : 64*1024*1024]),
   ...metadata.map(name => [name,128*1024])]);
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const parse = file => JSON.parse(fs.readFileSync(file,'utf8'));
+
+function versionedViewer(directory) {
+  return Object.fromEntries(Object.entries(viewerDigests).map(([name,digest]) => {
+    const bytes = fs.readFileSync(path.join(directory,name));
+    assert.equal(sha(bytes),digest,'Unexpected viewer companion: '+name);
+    return [name,bytes];
+  }));
+}
 
 function pinned(root, verify) {
   root = path.resolve(root);
@@ -147,4 +159,4 @@ function contract(root) {
   };
 }
 
-module.exports = { baseline, checkpoint, renderer, hardware, scene, previews, types, limits, sha, pinned, makePlanner, contract };
+module.exports = { baseline, checkpoint, renderer, hardware, scene, previews, types, limits, sha, pinned, makePlanner, contract, versionedViewer };

@@ -8,7 +8,7 @@ const { pipeline } = require('node:stream/promises');
 const { Transform } = require('node:stream');
 const { isDeepStrictEqual } = require('node:util');
 const { openStore,reject,maxAttempts } = require('./store.cjs');
-const { pinned,makePlanner,contract,hardware,scene,previews,types,limits,sha } = require('./runtime.cjs');
+const { pinned,makePlanner,contract,hardware,scene,previews,types,limits,sha,versionedViewer } = require('./runtime.cjs');
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const failureCodes = ['render_failed','capture_failed','upload_unverified','interrupted'];
@@ -16,7 +16,7 @@ const baseHeaders = {'Cache-Control':'private, no-store','X-Content-Type-Options
   'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
 const csp = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; img-src 'self'; style-src 'self'";
 const viewerCsp = "default-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'unsafe-inline' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'";
-const legacyScene = /^\/api\/house-assets\/([a-f0-9]{64})\/(baked\.glb|roof\.glb|illumination\.png)$/;
+const packedViewer = /^\/viewer\/irge\.html\?hash=([a-f0-9]{64})&assetVersion=([a-f0-9]{64})$/;
 const web = new Map([['/',['index.html','text/html; charset=utf-8']],['/client.js',['client.js','text/javascript; charset=utf-8']],
   ['/pilot.css',['pilot.css','text/css; charset=utf-8']]]);
 
@@ -71,8 +71,9 @@ function privateFile(res,req,filename,entry,type) {
   file.pipe(res);
 }
 
-function createPilot({root,data,publicOrigin,manifestDigest,now}) {
+function createPilot({root,data,publicOrigin,manifestDigest,viewerRoot,now}) {
   root = pinned(root,manifestDigest);
+  const companion = versionedViewer(viewerRoot);
   data = path.resolve(data);
   const origin = new URL(publicOrigin);
   if (origin.href!==origin.origin+'/' || origin.username || origin.password) throw Error('Use an exact pilot origin');
@@ -201,16 +202,20 @@ function createPilot({root,data,publicOrigin,manifestDigest,now}) {
       const method = req.method;
       if (!route?.startsWith('/') || route.startsWith('//') || req.headers.host!==origin.host) reject(400,'invalid_origin');
       const parts = route.split('/');
-      if (method==='GET' && (route==='/viewer/irge-host.js' || /^\/viewer\/irge\.html\?hash=[a-f0-9]{64}$/.test(route))) {
-        if (!store.session(customerToken(req))) reject(401,'customer_auth_required');
-        const html = route.includes('.html?');
-        if (html) {
+      const viewerRequest = method==='GET' && packedViewer.exec(route);
+      if (method==='GET' && (route==='/viewer/irge-host.js' || viewerRequest)) {
+        const customer = store.session(customerToken(req));
+        if (!customer) reject(401,'customer_auth_required');
+        if (viewerRequest) {
+          const [,geometry,version] = viewerRequest;
+          const job = store.db.prepare("SELECT bundle FROM jobs WHERE customer=? AND geometry=? AND state='built'").get(customer,geometry);
+          if (!job || JSON.parse(job.bundle).version!==version) reject(404,'asset_not_found');
           res.setHeader('X-Frame-Options','SAMEORIGIN');
           res.setHeader('Content-Security-Policy',viewerCsp);
         }
-        const file = path.join(root,'release/site/viewer',html?'irge.html':'irge-host.js');
-        res.writeHead(200,{'Content-Type':html?'text/html; charset=utf-8':'text/javascript; charset=utf-8'});
-        await pipeline(fs.createReadStream(file),res);return;
+        const name = viewerRequest?'irge.html':'irge-host.js';
+        res.writeHead(200,{'Content-Type':viewerRequest?'text/html; charset=utf-8':'text/javascript; charset=utf-8'}).end(companion[name]);
+        return;
       }
       if (method==='GET' && web.has(route)) {
         const [file,type] = web.get(route);
@@ -256,16 +261,6 @@ function createPilot({root,data,publicOrigin,manifestDigest,now}) {
         const token = store.redeem((await requestJSON(req)).code);
         res.setHeader('Set-Cookie',cookie(token,7*86400));
         json(res,201,{authenticated:true});return;
-      }
-      const sceneRequest = ['GET','HEAD'].includes(method) && legacyScene.exec(route);
-      if (sceneRequest) {
-        const customer = store.session(customerToken(req));
-        if (!customer) reject(401,'customer_auth_required');
-        const [,geometry,name] = sceneRequest;
-        const job = store.db.prepare("SELECT * FROM jobs WHERE customer=? AND geometry=? AND state='built'").get(customer,geometry);
-        const entry = job && readyBundle(job)?.files[name];
-        if (!entry) reject(404,'asset_not_found');
-        privateFile(res,req,checkFile(job,name,entry),entry,types[name]);return;
       }
       if (parts[1]!=='api' || parts[2]!=='pilot') reject(404,'route_not_found');
       const token = customerToken(req), customer = store.session(token);
@@ -320,9 +315,10 @@ function createPilot({root,data,publicOrigin,manifestDigest,now}) {
 }
 
 if (require.main===module) {
-  const {IRGE_PILOT_BASELINE:root,IRGE_PILOT_DATA:data,IRGE_PILOT_ORIGIN:publicOrigin,IRGE_PILOT_BASELINE_MANIFEST:manifestDigest}=process.env;
-  if (!root || !data || !publicOrigin || !manifestDigest) throw Error('Set the four pilot runtime variables. See README.');
-  const server = createPilot({root,data,publicOrigin,manifestDigest});
+  const {IRGE_PILOT_BASELINE:root,IRGE_PILOT_DATA:data,IRGE_PILOT_ORIGIN:publicOrigin,IRGE_PILOT_BASELINE_MANIFEST:manifestDigest,
+    IRGE_PILOT_VIEWER:viewerRoot}=process.env;
+  if (!root || !data || !publicOrigin || !manifestDigest || !viewerRoot) throw Error('Set the pilot runtime variables. See README.');
+  const server = createPilot({root,data,publicOrigin,manifestDigest,viewerRoot});
   const host = process.env.IRGE_PILOT_BIND || '127.0.0.1';
   if (host!=='127.0.0.1' && !(publicOrigin.startsWith('https://') && process.env.IRGE_PILOT_TRUST_TLS_PROXY==='1')) throw Error('Explicit HTTPS proxy configuration required');
   const port = Number(process.env.PORT || new URL(publicOrigin).port || 18796);

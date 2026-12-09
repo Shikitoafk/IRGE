@@ -17,6 +17,8 @@ const { hardware,checkpoint,limits,sha } = require('./runtime.cjs');
 
 const [root,q72,a85,data,manifestDigest] = process.argv.slice(2).map((arg,index) => index<4?path.resolve(arg):arg);
 assert(root && q72 && a85 && data && manifestDigest,'Usage: verify.cjs <CORE release> <synthetic Q72 data> <synthetic 85 data> <new scratch directory> <CORE manifest digest>');
+const viewerRoot=process.env.IRGE_PILOT_VIEWER;
+assert(viewerRoot,'Build the versioned viewer pair and set IRGE_PILOT_VIEWER');
 const {IRGE_TEST_TLS_KEY:tlsKey,IRGE_TEST_TLS_CERT:tlsCert}=process.env;
 assert.equal(Boolean(tlsKey),Boolean(tlsCert));
 const origin = (tlsKey?'https:':'http:')+'//127.0.0.1:'+String(process.env.IRGE_TEST_PORT || 18896);
@@ -41,7 +43,7 @@ function fixture(directory,requestFile) {
   return {request,byHash};
 }
 async function start(verified) {
-  server=createPilot({root,data,publicOrigin:origin,manifestDigest:verified?manifestDigest:undefined,now});
+  server=createPilot({root,data,publicOrigin:origin,manifestDigest:verified?manifestDigest:undefined,viewerRoot,now});
   server.listen(tlsKey?0:Number(new URL(origin).port),'127.0.0.1');
   await once(server,'listening');
   if (tlsKey) {
@@ -208,7 +210,11 @@ async function main() {
       }
       const range=await fetch(origin+row.asset.model.url,{headers:{cookie:cookies[index],range:'bytes=0-3'}});
       assert.equal(range.status,206);assert.equal(await range.text(),'glTF');
-      await call('/api/house-assets/'+row.geometryHash+'/baked.glb',{cookie:cookies[1-index],expected:404});
+      await call('/api/house-assets/'+row.geometryHash+'/baked.glb',{cookie:cookies[index],expected:404});
+      const viewer='/viewer/irge.html?hash='+row.geometryHash+'&assetVersion='+row.assetVersion;
+      await call(viewer,{cookie:cookies[1-index],expected:404});
+      await call(viewer,{expected:401});
+      await call(viewer.replace(row.assetVersion,'0'.repeat(64)),{cookie:cookies[index],expected:404});
       await call(row.asset.model.url.replace(row.assetVersion,'0'.repeat(64)),{cookie:cookies[index],expected:404});
     }
   }
@@ -239,16 +245,24 @@ async function main() {
         const split=cookies[index].indexOf('=');
         await ctx.addCookies([{name:cookies[index].slice(0,split),value:cookies[index].slice(split+1),url:origin,
           secure:Boolean(tlsKey),httpOnly:true,sameSite:'Strict'}]);
-        const page=await ctx.newPage(), errors=[];
+        const page=await ctx.newPage(), errors=[], modelRequests=[];
         page.on('pageerror',error=>errors.push(error.message));
+        page.on('request',req=>{
+          const {pathname}=new URL(req.url());
+          if (/\.(glb|png)$/.test(pathname) && pathname.startsWith('/api/')) modelRequests.push(pathname);
+        });
         await page.goto(origin);
         const card=page.locator('#variants article').first();
         await page.getByText('5 из 5 готовы.').waitFor();
         await card.getByRole('button',{name:'Открыть 3D'}).click();
         await page.getByText('Детальная модель готова.').waitFor({timeout:60000});
         const frame=page.frames().find(item=>new URL(item.url()).pathname==='/viewer/irge.html');
-        await frame.waitForFunction(hash=>window.__irgeView?.()?.source===hash&&window.__irgeView().lightmapped,
-          samples[index].offer.rows[0].geometryHash,{timeout:60000});
+        const offer=(await call(offers+'/'+samples[index].offer.offerId,{cookie:cookies[index]})).value;
+        const row=offer.rows[0];
+        await frame.waitForFunction(({hash,version})=>window.__irgeView?.()?.source===hash&&
+          window.__irgeView().assetVersion===version&&window.__irgeView().lightmapped,
+          {hash:row.geometryHash,version:row.assetVersion},{timeout:60000});
+        assert.deepEqual(modelRequests.sort(),Object.values(row.asset).filter(entry=>entry.url).map(entry=>entry.url).sort());
         await page.getByRole('button',{name:'Прогулка',exact:true}).press('Enter',{timeout:60000});
         await frame.waitForFunction(()=>window.__irgeView?.()?.mode==='walk',null,{timeout:60000});
         await page.screenshot({path:path.join(data,`verified-walk-${width}.png`)});
@@ -256,7 +270,7 @@ async function main() {
         await ctx.close();
       }
     } finally { await browser.close(); }
-    proof.checks.push('desktop and touch Chromium opened the exact lightmapped private walk');
+    proof.checks.push('desktop and touch Chromium fetched the three exact owner-only versioned files and opened the lightmapped private walk');
   }
   proof.tls=Boolean(tlsKey);
   await call('/api/pilot/logout',{cookie:cookies[0],body:{}});

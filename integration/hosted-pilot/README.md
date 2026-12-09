@@ -11,8 +11,13 @@ $env:IRGE_PILOT_BASELINE = '<extracted CORE release>'
 $env:IRGE_PILOT_BASELINE_MANIFEST = 'd1ac29edbae8af4f40093b3e09f26f0c626558d58c8f3f735e8b2e113ad441f9'
 $env:IRGE_PILOT_DATA = '<new isolated pilot directory>'
 $env:IRGE_PILOT_ORIGIN = 'http://127.0.0.1:18796'
+$env:IRGE_PILOT_VIEWER = '<separate versioned viewer directory>'
+$env:NODE_PATH = Join-Path $env:IRGE_PILOT_BASELINE 'viewer/source/node_modules'
+node viewer/source/package-viewer.cjs hosted-pair - $env:IRGE_PILOT_VIEWER
 node integration/hosted-pilot/server.cjs
 ```
+
+Build the paired adapter and iframe from Engine `fc93c1b6454760c697358306801121a9a4cc07e5`, included in this branch. The pilot checks both SHA-256 values at startup. Expected HTML SHA-256 is `fa125e1efcd7646f8fbeed2c18fddfa3b680794d84f39e2fc905a58b891e8ab9` and adapter SHA-256 is `7adbecc89b3ad667681511160c0e1257da9d6a22f0464f88ac79058764a232df`. Keep the pair alongside the frozen package. Copy an already verified pair to Linux, or build there using `npm ci --prefix viewer/source` without the Windows dependency path. If a checkout changes JavaScript line endings, check out the adapter with LF before building.
 
 The operator runs `node integration/hosted-pilot/admin.cjs invite 2` from an authorized shell against that private directory. The command emits a one-use, 24-hour invite and a customer ID. Share the code through an approved private channel. Enter it at `/`. The new browser session lasts seven days. `reinvite <customer ID>` creates a new invitation for the same saved projects. `revoke-sessions <customer ID>` closes outstanding sessions and unused invite codes. The cookie has HttpOnly and SameSite=Strict. HTTPS adds Secure and the `__Host-` prefix. Mutations require the exact Origin. Credentials are stored by SHA-256 digest.
 
@@ -32,7 +37,9 @@ All API paths are same-origin. Lengths use bytes, dimensions use metres, timesta
 | List and reopen | `GET /api/pilot/offers` and `GET /api/pilot/offers/<offerId>` | Only owned requests. Detail includes counts `ready,total,failed`, `workerAvailable`, `state`, and `rows`. |
 | Choose detailed 3D | `GET /api/pilot/offers/<offerId>/jobs/<jobId>` | Exact `planId,jobId,houseSpec,geometryHash,geometryVersion,source,generation,status,stage`. Ready results add `assetVersion,asset,preview`. |
 | Retry same job | `POST /api/pilot/offers/<offerId>/jobs/<jobId>/retry` with `{}` | Current offer. A repeated retry leaves the job ID unchanged. Offline returns 503. Exhausted attempts return 409. |
-| Files | `GET` or `HEAD` under `/api/pilot/offers/<offerId>/jobs/<jobId>/assets/<assetVersion>/<file>` | Owner-only 200, 206, or conditional 304; wrong owner or version 404. Bearer-free URLs still require the cookie. The frozen viewer uses a separate owner-scoped read-only compatibility route and verifies asset hashes before displaying. |
+| Files | `GET` or `HEAD` under `/api/pilot/offers/<offerId>/jobs/<jobId>/assets/<assetVersion>/<file>` | Owner-only 200, 206, or conditional 304. Wrong owner or version returns 404. The browser cookie is required. The paired viewer fetches these same three versioned URLs and verifies every digest before rendering. |
+
+The parent mounts `{...exact,offerId}` with the original resolver descriptors, without rewriting the URLs. The owner-only iframe loads from `/viewer/irge.html?hash=<geometryHash>&assetVersion=<assetVersion>`, recomputes bundle identity and returns the exact version in its ready message. An anonymous, cross-owner, or wrong-version iframe request is rejected. The immutable competition app still uses its own viewer and endpoints.
 
 Offers show `pending`, `paused`, `needs_attention`, or `ready`. A ready row includes both verified previews and all three exact scene files with lengths and digests. The version is the accepted `irge.pbr-bundle/1` hash over exact geometry and ordered scene digests. Missing or corrupted bytes become `asset_unverified`. The operator should restore the exact committed files from private backup. No technical scene is substituted.
 
@@ -46,6 +53,6 @@ Worker HTTP routes are `POST /api/worker/heartbeat` with the compatibility tuple
 node integration/hosted-pilot/verify.cjs <CORE-software> <synthetic-Q72-data> <synthetic-85-data> <new-scratch> d1ac29edbae8af4f40093b3e09f26f0c626558d58c8f3f735e8b2e113ad441f9
 ```
 
-The local test reruns genuine planning for both synthetic fixtures, then uses their previously verified detailed files to exercise worker transport. It does not launch Blender. For the local HTTPS variant provide a test certificate/key via `IRGE_TEST_TLS_CERT` and `IRGE_TEST_TLS_KEY`, add that test certificate to Node with `NODE_EXTRA_CA_CERTS`, and set `IRGE_TEST_BROWSER=1` for desktop and mobile-size Chromium. Use a new scratch directory per run. Scratch test state contains synthetic sessions and credentials and stays outside source control.
+Set `IRGE_PILOT_VIEWER` to the paired build before running the test. The local test reruns genuine planning for both synthetic fixtures, then uses their previously verified detailed files to exercise worker transport. It does not launch Blender. For the local HTTPS variant provide a test certificate/key via `IRGE_TEST_TLS_CERT` and `IRGE_TEST_TLS_KEY`, add that test certificate to Node with `NODE_EXTRA_CA_CERTS`, and set `IRGE_TEST_BROWSER=1` for desktop and mobile-size Chromium. Use a new scratch directory per run. Scratch test state contains synthetic sessions and credentials and stays outside source control.
 
 Real release acceptance still needs an authorized single GPU slot for two independent cold questionnaires, with one deliberate interruption, exact model and preview validation, time and bytes recorded, and reopening from a second network. Use synthetic input until the data owner approves managed retention and the hosting region. Limit the first invitation group, back up the SQLite database via the SQLite backup API and preserve the corresponding immutable object folders. Test restore before customer data. Retain service and worker logs without tokens, cookies, briefs or signed object URLs. See [the hosting and cost assessment](HOSTING.md) and [local acceptance evidence](RESULTS.md).
