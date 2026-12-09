@@ -15,6 +15,11 @@ window.IRGEViewerHost=Object.freeze({
     frame.title='Интерактивная 3D-модель выбранного дома';
     frame.allow='fullscreen';
     url.searchParams.set('hash',expectedHash);
+    const assetVersion=selection.assetVersion;
+    if(assetVersion!==undefined){
+      if(typeof assetVersion!=='string'||!/^[a-f0-9]{64}$/.test(assetVersion)) throw new Error('Invalid scene asset version');
+      url.searchParams.set('assetVersion',assetVersion);
+    }
     frame.src=url.href;
     let mode=initialMode,disposed=false,state='loading';
     let timeout;
@@ -72,6 +77,7 @@ window.IRGEViewerHost=Object.freeze({
       if(data.type==='irge-view-status') {
         if(data.state==='failed'){fail();return;}
         if(data.state!=='ready'||state!=='loading') return;
+        if(assetVersion!==undefined&&data.assetVersion!==assetVersion){fail();return;}
         state='ready';clearTimeout(timeout);
         send({type:'irge-view-mode',mode});
         onStatus('ready',frame);
