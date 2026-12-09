@@ -76,9 +76,9 @@
      <div class="intake-fields"><label><span id="intakeWidthLabel">Ширина дома до, м</span><input type="number" id="intakeWidth" min="1" max="100" step=".1"></label><label><span id="intakeDepthLabel">Глубина дома до, м</span><input type="number" id="intakeDepth" min="1" max="100" step=".1"></label></div>
      <p id="imperialLotHint" class="intake-note" hidden>Введите десятичные футы или футы и дюймы, например 65.62 или 65′ 7″.</p>
      <label><input type="checkbox" id="intakeRotate"> Допустим поворот дома на 90°</label>
-     <label>Ориентация въезда<select id="intakeOrientation"><option value="">Не указана</option><option>Север</option><option>Восток</option><option>Юг</option><option>Запад</option></select></label>
+     <label id="intakeOrientationLabel">Ориентация въезда<select id="intakeOrientation"><option value="">Не указана</option><option>Север</option><option>Восток</option><option>Юг</option><option>Запад</option></select></label>
      <label for="intakePhoto">Фото участка <small>JPG, PNG или WebP до 15 МБ</small></label><input type="file" id="intakePhoto" accept="image/jpeg,image/png,image/webp">
-     <p class="intake-note">Габариты участвуют в подборе. Фото используется для примерки в этой вкладке.</p>
+     <p id="intakePhotoHint" class="intake-note">Габариты участвуют в подборе. Фото используется для примерки в этой вкладке.</p>
     </details>
     <label for="intakeWishes">Пожелания <small>необязательно</small></label>
     <textarea id="intakeWishes" rows="2" maxlength="400" placeholder="Что важно для вашей семьи?"></textarea>

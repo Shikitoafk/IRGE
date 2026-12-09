@@ -51,3 +51,13 @@ node integration/international/verify-status.cjs 'http://127.0.0.1:19152' 'C:/pa
 ```
 
 The journey verifier supports 390 and 320 px touch emulation. Controlled preparation status responses in `verify-status.cjs` exercise the existing browser API contract without dispatching any jobs.
+
+## Private hosted client
+
+For the separate private build, serve the international frontend with `data-hosted-pilot="true"`, `data-plan-server="enabled"` and `data-asset-variants="enabled"` on `html`. Load `pilot-client.js` immediately before `app.js`. Omit the competition, old premium browser, and standalone catalogue scripts. CORE owns the hosted server, selected-version export, CSP, static allowlist, and packaged pair. Keep that packager's versioned viewer `HEAD` and `GET` available to a signed-in owner.
+
+The hosted client uses a same-origin invitation and an HttpOnly session. Saved offers come from the owner-scoped list. Opening an offer restores its server-confirmed identity when available. Approving an option waits for `POST /api/pilot/offers/:offerId/selection` to confirm the exact job ID, asset version and geometry before opening the personal workspace. The current offer ID is carried in the URL. The current browser tab keeps budget inputs in memory. They are not in the saved offer or the export. Hosted custom footprint entries can retain decimal square metres. Imperial input converts at the UI boundary using the exact international foot, rounded to four decimal places in m².
+
+The older montage library only accepts competition asset URLs. Hosted Land photo inputs and the montage tool are gated. Enable `data-hosted-lot="true"` only with an independently verified private montage bundle using the exact scoped profile and bundle version. Footprint limits and rotation remain available in the hosted questionnaire. The competition keeps its existing Land workflow.
+
+`verify-hosted.cjs` exercises a separate loopback server with the CORE private implementation, frozen release, verified viewer pair, and two previously approved synthetic five-house offers. It copies the input database and asset tree into a new output directory. Use only synthetic acceptance inputs, and share the screenshots and summary rather than the private QA store.
