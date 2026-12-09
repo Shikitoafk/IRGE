@@ -5,11 +5,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const { once } = require('node:events');
+const { performance } = require('node:perf_hooks');
 const { setTimeout: delay } = require('node:timers/promises');
 const { hardware,pinned,contract,limits,previews } = require('./runtime.cjs');
 
 async function captureHealth(root) {
-  const {chromium} = require(path.join(root,'viewer/source/node_modules/playwright-core'));
+  const {chromium} = require(process.env.IRGE_PLAYWRIGHT || path.join(root,'viewer/source/node_modules/playwright-core'));
   const browser = await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
     const page = await browser.newPage();
@@ -79,7 +80,9 @@ async function build({root,base,blender,spec,report,signal}) {
     if (!failed) await exit;
   }
   const bundle = path.join(factory,'bundles',status.artifactId,'house-'+spec.hash);
+  const render = JSON.parse(fs.readFileSync(path.join(bundle,'build-report.json')));
   await report('capturing');
+  const captureStart = performance.now();
   const capture = spawn(process.execPath,[path.join(root,'integration/capture-house-previews.cjs'),
     path.join(root,'release/site'),posters,bundle],{cwd:root,env,windowsHide:true,stdio:['ignore','inherit','inherit'],signal});
   const [code] = await once(capture,'close').catch(error => {throw Object.assign(error,{stage:'capture_failed'});});
@@ -88,13 +91,23 @@ async function build({root,base,blender,spec,report,signal}) {
   const preview = path.join(posters,spec.hash,reportFile.houses.find(h => h.geometryHash===spec.hash).assetVersion);
   for (const name of ['house-preview.json',...Object.values(previews)]) fs.copyFileSync(path.join(preview,name),path.join(bundle,name));
   contract(root)(bundle,spec);
-  return bundle;
+  return {bundle,render,captureMs:Math.round(performance.now()-captureStart)};
+}
+
+function metric(event,data) {
+  console.log(JSON.stringify({schema:'irge.pilot-worker-event/1',event,at:new Date().toISOString(),...data}));
 }
 
 async function run({root,base,blender,origin,token,manifestDigest}) {
   root = pinned(root,manifestDigest);
   const binary = path.resolve(blender);
   assert(/^Blender 4\.3\.2\b/m.test(execFileSync(binary,['--version'],{encoding:'utf8',timeout:10000,windowsHide:true})));
+  if (process.env.IRGE_PILOT_REQUIRE_OPTIX==='1') {
+    const probe = "import bpy; p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='OPTIX'; p.refresh_devices(); assert any(d.type=='OPTIX' for d in p.devices), 'No OptiX device'; print('IRGE_OPTIX_READY')";
+    const output = execFileSync(binary,['-b','--factory-startup','--python-exit-code','1','--python-expr',probe],
+      {encoding:'utf8',timeout:45000,windowsHide:true});
+    assert(output.includes('IRGE_OPTIX_READY'),'Blender did not confirm an OptiX device');
+  }
   await captureHealth(root);
   base = path.resolve(base);
   fs.mkdirSync(base,{recursive:true,mode:0o700});
@@ -110,6 +123,8 @@ async function run({root,base,blender,origin,token,manifestDigest}) {
       if (!assignment) { await delay(2000);continue; }
       const {jobId,lease,houseSpec:spec} = assignment;
       assert(/^[0-9a-f-]{36}$/.test(jobId));
+      const started = performance.now();
+      metric('claimed',{jobId});
       const prefix = 'jobs/'+jobId+'/';
       const active = new AbortController();
       const signal = AbortSignal.any([shutdown.signal,active.signal,AbortSignal.timeout(30*60000)]);
@@ -118,6 +133,7 @@ async function run({root,base,blender,origin,token,manifestDigest}) {
         if (stage===lastStage) return;
         await send(prefix+'advance',{lease,body:{stage}});
         lastStage=stage;
+        metric('stage',{jobId,stage,elapsedMs:Math.round(performance.now()-started)});
       }
       let renewing = false;
       const heartbeat = setInterval(async () => {
@@ -133,18 +149,26 @@ async function run({root,base,blender,origin,token,manifestDigest}) {
       let scratch;
       try {
         scratch=fs.mkdtempSync(path.join(base,'r-'));
-        const bundle = await build({root,base:scratch,blender:binary,spec,report,signal});
+        const {bundle,render,captureMs} = await build({root,base:scratch,blender:binary,spec,report,signal});
+        if (process.env.IRGE_PILOT_REQUIRE_OPTIX==='1') assert.equal(render.device,'OPTIX','Worker did not render with OptiX');
         await report('uploading');
+        const uploadStart = performance.now();
+        let uploadBytes = 0;
         for (const name of limits.keys()) {
           signal.throwIfAborted();
-          await send(prefix+'files/'+name,{lease,file:path.join(bundle,name)});
+          const file=path.join(bundle,name);
+          await send(prefix+'files/'+name,{lease,file});
+          uploadBytes+=fs.statSync(file).size;
         }
-        await send(prefix+'complete',{lease});
-        console.log('Published '+jobId);
+        const uploadMs=Math.round(performance.now()-uploadStart), publishStart=performance.now();
+        const {assetVersion}=await send(prefix+'complete',{lease});
+        metric('published',{jobId,assetVersion,device:render.device,samples:render.samples,atlas:render.atlas,
+          textureProfile:render.textureProfile,renderMs:render.totalMs,bakeMs:render.bakeMs,captureMs,uploadMs,uploadBytes,
+          publishMs:Math.round(performance.now()-publishStart),totalMs:Math.round(performance.now()-started)});
       } catch (error) {
         const code = signal.aborted ? 'interrupted' : lastStage==='uploading' ? 'upload_unverified' : error.stage ?? 'render_failed';
         if (!shutdown.signal.aborted) await send(prefix+'fail',{lease,body:{code}}).catch(()=>{});
-        console.error('Pilot worker job ended',jobId,code);
+        metric('ended',{jobId,code,elapsedMs:Math.round(performance.now()-started)});
       } finally {
         clearInterval(heartbeat);
         if (scratch && path.dirname(path.resolve(scratch))===base) {

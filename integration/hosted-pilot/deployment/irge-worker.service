@@ -1,0 +1,25 @@
+[Unit]
+Description=IRGE V1 single outbound OptiX worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=irge-worker
+Group=irge-worker
+EnvironmentFile=/etc/irge/worker.env
+LoadCredential=worker-token:/etc/irge/worker-token
+ExecStart=/bin/sh /opt/irge/source/integration/hosted-pilot/deployment/worker-start.sh
+StateDirectory=irge-worker
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/irge-worker
+Environment=XDG_CACHE_HOME=/var/lib/irge-worker/cache
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+TimeoutStopSec=30
+KillMode=mixed
+Restart=no
