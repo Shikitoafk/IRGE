@@ -9,12 +9,12 @@ const modes={ plan:'plan-mode', scene:'scene-mode' };
 const operations={moveDoor:'Дверь',resizePartition:'Размер',swapAdjacentRooms:'Комнаты',changeExterior:'Фасад'};
 const presetNames={reference:'Минеральная штукатурка · плоская крыша','timber-gable':'Дерево · двускатная крыша',
   'mineral-mono':'Минеральная отделка и камень · односкатная крыша'};
-let current,presets,view='plan',frame;
+let current,presets,view='plan',frame,pendingProposal,mutating=false,interpreting=false;
 
 async function request(path,data){
   const response=await fetch(path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const payload=await response.json();
-  if(!response.ok) throw new Error(payload.message);
+  if(!response.ok) throw Object.assign(new Error(payload.message),{code:payload.code,details:payload.details});
   return payload;
 }
 function message(text,error=false){
@@ -30,19 +30,21 @@ function svgElement(tag,properties,text){
   if(text) node.textContent=text;
   return node;
 }
-function plan(edition){
+function plan(edition,container=el('plan'),changedRooms=new Set(),changedOpenings=new Set()){
   const {width,depth,rooms,openings}=edition.plan2d.plan;
   const svg=svgElement('svg',{viewBox:`-.4 -.4 ${width+.8} ${depth+.8}`,role:'img','aria-label':'План текущей версии',
     'data-geometry-hash':edition.geometryHash,'data-revision':edition.id});
-  for(const room of rooms){
-    svg.append(svgElement('rect',{x:room.x,y:room.y,width:room.w,height:room.d,fill:room.color,stroke:'#202433','stroke-width':.055}));
+  for(const [i,room] of rooms.entries()){
+    svg.append(svgElement('rect',{x:room.x,y:room.y,width:room.w,height:room.d,fill:room.color,
+      stroke:changedRooms.has(i)?'#4859da':'#202433','stroke-width':changedRooms.has(i)?.12:.055}));
     svg.append(svgElement('text',{x:room.x+room.w/2,y:room.y+room.d/2,'text-anchor':'middle','font-size':Math.min(.28,room.w/9)},room.n));
   }
-  for(const o of openings){
+  for(const [i,o] of openings.entries()){
     const [x1,y1,x2,y2]=o.axis==='x'?[o.from,o.fixed,o.to,o.fixed]:[o.fixed,o.from,o.fixed,o.to];
-    svg.append(svgElement('line',{x1,y1,x2,y2,stroke:'#4859da','stroke-width':.075}));
+    svg.append(svgElement('line',{x1,y1,x2,y2,stroke:changedOpenings.has(i)?'#a33612':'#4859da',
+      'stroke-width':changedOpenings.has(i)?.15:.075}));
   }
-  el('plan').replaceChildren(svg);
+  container.replaceChildren(svg);
 }
 function budget(edition){
   const {status,q,total,facade,roof}=edition.budget;
@@ -140,6 +142,7 @@ function setActive(snapshot){
     throw new Error('План, смета и 3D принадлежат разным версиям проекта.');
   }
   current=snapshot;
+  discardProposal();
   frame?.remove(); frame=null;
   plan(revision); budget(revision); parameters();
   el('version').textContent=`Версия ${revision.id.slice(0,8)} · ${presetNames[revision.appearance.preset]}`;
@@ -151,14 +154,99 @@ function setActive(snapshot){
   show(view);
 }
 async function mutate(action,data){
+  if(mutating) return;
+  mutating=true;
   const submit=el('edit').querySelector('[type=submit]');
-  submit.disabled=true; el('restore').disabled=true; el('history').disabled=true;
+  submit.disabled=true; el('restore').disabled=true; el('history').disabled=true; el('confirm-proposal').disabled=true;
   try{
     setActive(await request(`${api}/${current.id}/${action}`,{baseRevision:current.head,...data}));
-    message(action==='edit'?'Новая версия сохранена.':'Версия восстановлена.');
-  }catch(error){message(error.message,true);}
-  finally{submit.disabled=false;el('history').disabled=false;el('restore').disabled=el('history').value===current.head;}
+    if(action==='confirm') architectStatus('Правка подтверждена. Новая версия сохранена.');
+    message(action==='restore'?'Версия восстановлена.':'Новая версия сохранена.');
+  }catch(error){
+    if(error.code==='stale_revision'){
+      try{setActive(await request(`${api}/${current.id}`));}catch{discardProposal();}
+    }
+    if(action==='confirm'){
+      if(error.code==='stale_proposal') discardProposal();
+      architectStatus(error.message,true);
+    }
+    message(error.message,true);
+  }
+  finally{
+    mutating=false;
+    submit.disabled=false;el('history').disabled=false;el('confirm-proposal').disabled=false;
+    el('restore').disabled=el('history').value===current.head;
+  }
 }
+function architectStatus(text,error=false){
+  const status=el('architect-status');
+  status.textContent=text;
+  status.dataset.error=error;
+}
+function discardProposal(){
+  pendingProposal=null;
+  el('proposal').hidden=true;
+}
+function displayProposal(proposal){
+  const {rooms,openings,appearance,budget}=proposal.changes;
+  const changedRooms=new Set(rooms.map(r=>r.index)),changedOpenings=new Set(openings.map(o=>o.index));
+  plan(current.revision,el('proposal-before'),changedRooms,changedOpenings);
+  plan({geometryHash:proposal.geometryHash,id:proposal.proposedRevision,plan2d:proposal.plan2d},
+    el('proposal-after'),changedRooms,changedOpenings);
+  const metrics={
+    footprint:['Площадь','м²'],netFacadeM2:['Фасады','м²'],roofCoverM2:['Крыша','м²'],partitionRunM:['Перегородки','м'],
+  };
+  const lines=rooms.map(({before,after})=>before.n!==after.n?`${before.n} → ${after.n}`:
+    `${before.n}: ${number.format(before.w)} × ${format(before.d,'м')} → ${number.format(after.w)} × ${format(after.d,'м')}`);
+  for(const {index,before,after} of openings){
+    const axis=o=>o.axis==='x'?'X':'Y';
+    const center=o=>format((o.from+o.to)/2,'м');
+    lines.push(`Дверь №${index+1}: центр по оси ${axis(before)} ${center(before)} → ${center(after)}; стена ${format(before.fixed,'м')} → ${format(after.fixed,'м')}`);
+  }
+  if(appearance.before.preset!==appearance.after.preset) lines.push(presetNames[appearance.before.preset]+' → '+presetNames[appearance.after.preset]);
+  for(const [key,[label,unit]] of Object.entries(metrics)){
+    if(Math.abs(budget.before.q[key]-budget.after.q[key])>.001) lines.push(`${label}: ${format(budget.before.q[key],unit)} → ${format(budget.after.q[key],unit)}`);
+  }
+  if(budget.after.status==='quoted'){
+    const range=values=>values.map(value=>format(value,'₸')).join(' – ');
+    lines.push(`Смета по ставкам: ${range(budget.before.total)} → ${range(budget.after.total)}`);
+  }
+  el('proposal-changes').replaceChildren(...lines.map(line=>{
+    const item=document.createElement('li');item.textContent=line;return item;
+  }));
+  pendingProposal=proposal;
+  el('proposal').hidden=false;
+  el('proposal').scrollIntoView({block:'nearest'});
+}
+el('architect').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(interpreting||mutating) return;
+  interpreting=true;
+  discardProposal();
+  const submit=event.currentTarget.querySelector('[type=submit]'), baseRevision=current.head;
+  const input=el('architect-text'), text=input.value;
+  submit.disabled=true;
+  architectStatus('Проверяем правку…');
+  try{
+    const proposal=await request(`${api}/${current.id}/proposals`,{baseRevision,text});
+    if(current.head!==proposal.baseRevision||input.value!==text){
+      architectStatus('Запрос или проект изменился. Получите новый предпросмотр.',true);
+      return;
+    }
+    displayProposal(proposal);
+    architectStatus('Проверьте изменения рядом с текущим планом.');
+  }catch(error){
+    if(error.code==='stale_revision'){
+      try{setActive(await request(`${api}/${current.id}`));}catch{discardProposal();}
+    }
+    architectStatus(error.message,true);
+  }finally{interpreting=false;submit.disabled=false;}
+});
+el('architect-text').oninput=()=>{discardProposal();architectStatus('');};
+el('discard-proposal').onclick=()=>{discardProposal();architectStatus('Предложение отменено.');};
+el('confirm-proposal').onclick=()=>{
+  if(pendingProposal?.baseRevision===current.head) void mutate('confirm',{proposalId:pendingProposal.id});
+};
 el('edit').addEventListener('submit',event=>{
   event.preventDefault();
   const params=Object.fromEntries([...new FormData(event.currentTarget)].map(([key,value])=>[key,key==='preset'?value:Number(value)]));
@@ -188,6 +276,13 @@ el('project').onchange=()=>location.assign('/?'+new URLSearchParams({project:el(
 (async()=>{
   const initial=await request(api);
   presets=initial.presets;
+  const examples=initial.architect.examples.map(text=>{
+    const item=document.createElement('button');
+    item.type='button';item.textContent=text;
+    item.onclick=()=>{el('architect-text').value=text;el('architect-text').oninput();el('architect-text').focus();};
+    return item;
+  });
+  el('architect-examples').replaceChildren(...examples);
   const list=initial.projects, selected=list.find(p=>p.id===projectId)??list[0];
   if(!selected){message('В этом рабочем пространстве ещё нет импортированных HouseSpec.');return;}
   el('project').replaceChildren(...list.map(p=>option(p.id,p.name)));

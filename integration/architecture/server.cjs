@@ -6,18 +6,20 @@ const path = require('node:path');
 const { createEditor, EditError, fields, requireEdit, presets } = require('./edit.cjs');
 const { openStore } = require('./store.cjs');
 const { preparePreview, renderPreview } = require('./preview.cjs');
+const { createArchitect, factoryRequest } = require('./architect.cjs');
 
 const assets = Object.fromEntries([
   ['/', 'index.html', 'text/html'],
   ['/editor.js', 'editor.js', 'text/javascript'],
   ['/editor.css', 'editor.css', 'text/css'],
+  ['/architecture-command.schema.json', 'command.schema.json', 'application/schema+json'],
   ['/assets/ui/inter.woff', '../../assets/ui/inter.woff', 'font/woff'],
 ].map(([route,file,type]) => [route,{type,file:path.resolve(__dirname,file)}]));
 const hash = '[0-9a-f]{64}';
-const projectRoute = /^\/api\/architecture\/projects\/([0-9a-f-]{36})(?:\/(edit|restore))?$/;
+const projectRoute = /^\/api\/architecture\/projects\/([0-9a-f-]{36})(?:\/(edit|restore|proposals|confirm|factory-request))?$/;
 const previewRoute = new RegExp('^/architecture/([0-9a-f-]{36})/('+hash+')/('+hash+')\\.html$');
 const budgetClient = path.resolve(__dirname,'../../budget.js');
-const STALE = 'stale_revision';
+const STALE = new Set(['stale_revision','stale_proposal']);
 const urlFor = (id, preview) => `/architecture/${id}/${preview.revisionId}/${preview.assetVersion}.html`;
 function bytes(res,status,data,type,additional={}) {
   res.writeHead(status,{
@@ -40,7 +42,8 @@ async function body(req) {
   try {return JSON.parse(Buffer.concat(chunks));}
   catch {throw new EditError('bad_json','Данные запроса не являются корректным JSON.');}
 }
-function createServer(store) {
+function createServer(store, {provider}={}) {
+  const architect=createArchitect(store,provider);
   const cache=new Map();
   function entry(revision) {
     if(cache.has(revision.id)) return cache.get(revision.id);
@@ -65,11 +68,12 @@ function createServer(store) {
       }
       if(req.method==='GET'&&url.pathname==='/budget.js') return bytes(res,200,fs.readFileSync(budgetClient),'text/javascript');
       if(url.pathname==='/api/architecture/projects'){
-        if(req.method==='GET') return json(res,200,{projects:store.list(),presets});
+        if(req.method==='GET') return json(res,200,{projects:store.list(),presets,architect:{examples:architect.examples}});
         if(req.method==='POST'){
           const input=await body(req);
-          requireEdit(fields(input,['name','houseSpec','rates']),'bad_parameters','Укажите название, исходный HouseSpec и тарифы.');
-          return json(res,201,project(store.create(input.name,input.houseSpec,input.rates)));
+          requireEdit(fields(input,['name','houseSpec','rates'])||fields(input,['name','houseSpec','rates','generation']),
+            'bad_parameters','Укажите название, исходный HouseSpec и тарифы.');
+          return json(res,201,project(store.create(input.name,input.houseSpec,input.rates,input.generation)));
         }
       }
       const match=url.pathname.match(projectRoute);
@@ -78,9 +82,22 @@ function createServer(store) {
         if(req.method==='GET'&&!operation) return json(res,200,project(id));
         if(req.method==='POST'&&operation){
           const input=await body(req);
-          requireEdit(fields(input,['baseRevision',operation==='edit'?'command':'targetRevision']) &&
+          const parameter={edit:'command',restore:'targetRevision',proposals:'text',confirm:'proposalId','factory-request':'exporterRevision'}[operation];
+          requireEdit(fields(input,['baseRevision',parameter]) &&
             typeof input.baseRevision==='string' && /^[0-9a-f]{64}$/.test(input.baseRevision),
-          'bad_parameters','Укажите текущую версию и команду или версию для восстановления.');
+          'bad_parameters','Укажите текущую версию и параметры операции.');
+          if(operation==='proposals') return json(res,200,await architect.propose(id,input.baseRevision,input.text));
+          if(operation==='confirm'){
+            requireEdit(typeof input.proposalId==='string'&&/^[0-9a-f-]{36}$/.test(input.proposalId),
+              'bad_parameters','Укажите идентификатор предложения.');
+            store.confirm(id,input.baseRevision,input.proposalId);
+            return json(res,200,project(id));
+          }
+          if(operation==='factory-request'){
+            const revision=store.current(id,input.baseRevision);
+            requireEdit(revision.parent!==null,'unchanged_project','Сохраните изменение перед подготовкой нового задания.');
+            return json(res,200,factoryRequest(revision,input.exporterRevision));
+          }
           if(operation==='edit') store.edit(id,input.baseRevision,input.command);
           else {
             requireEdit(typeof input.targetRevision==='string'&&/^[0-9a-f]{64}$/.test(input.targetRevision),
@@ -103,7 +120,7 @@ function createServer(store) {
       return json(res,404,{code:'not_found',message:'Страница не найдена.'});
     } catch(error){
       if(error instanceof EditError){
-        const status=error.code===STALE?409:error.code==='wrong_origin'?403:error.code.endsWith('not_found')?404:422;
+        const status=STALE.has(error.code)?409:error.code==='wrong_origin'?403:error.code.endsWith('not_found')?404:422;
         return json(res,status,{code:error.code,message:error.message,details:error.details});
       }
       console.error(error);
@@ -120,8 +137,9 @@ if(require.main===module){
   const store=openStore(path.resolve(filename),editor);
   if(!store.list().length){
     seedFiles.forEach((file,i)=>{
-      const spec=JSON.parse(fs.readFileSync(file,'utf8'));
-      store.create(`Дом ${i+1} · ${spec.brief.area} м²`,spec);
+      const input=JSON.parse(fs.readFileSync(file,'utf8'));
+      const spec=input.houseSpec??input;
+      store.create(`Дом ${i+1} · ${spec.brief.area} м²`,spec,{},input.generation);
     });
   }
   const port=Number(process.env.IRGE_ARCH_PORT??19165);

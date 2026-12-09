@@ -5,6 +5,9 @@ const { crossBorder } = require('../../engine.js');
 const Budget = require('../../budget.js');
 const Plan = require('../../panorama-plan.js');
 const { createNavigation } = require('../../viewer/source/navigation.cjs');
+const Ajv = require('ajv/dist/2020').default;
+const commandSchema = require('./command.schema.json');
+const validCommand = new Ajv({strict:true}).compile(commandSchema);
 
 const COMMAND = 'irge.architecture-edit/1';
 const REVISION = 'irge.architecture-revision/1';
@@ -137,6 +140,9 @@ function validateCommand(command) {
   requireEdit(typeof command.type === 'string' && Object.hasOwn(operations, command.type), 'unsupported_operation',
     'Эта операция пока не поддерживается.');
   requireEdit(fields(command.params, operations[command.type]), 'bad_parameters', 'Параметры команды неполные или содержат лишние поля.');
+  if(command.type==='changeExterior') requireEdit(typeof command.params.preset==='string'&&Object.hasOwn(presets,command.params.preset),
+    'unsupported_exterior','Выберите один из поддерживаемых комплектов фасада и крыши.');
+  requireEdit(validCommand(command),'bad_parameters','Проверьте номера комнат и дверей, единицы и диапазон размеров.');
 }
 function auditNavigation(spec) {
   const nav = createNavigation(spec, [], { roomFraming: true, legacyFurniture: false });
@@ -201,8 +207,6 @@ function createEditor(House) {
         p = { ...p, openings: p.openings.map(o => o === door ? moved : o) };
       }
       if (type === 'changeExterior') {
-        requireEdit(typeof params.preset === 'string' && Object.hasOwn(presets, params.preset), 'unsupported_exterior',
-          'Выберите один из поддерживаемых комплектов фасада и крыши.');
         preset = params.preset;
       }
       requireEdit(preset !== base.appearance.preset || Plan.canonical(p) !== Plan.canonical(base.houseSpec.p),

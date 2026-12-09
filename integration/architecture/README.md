@@ -8,6 +8,7 @@ Use Node 22 and a local extraction of the accepted competition package. Keep the
 
 ```powershell
 npm ci --prefix viewer/source
+npm ci --prefix integration/architecture
 node integration/architecture/server.cjs <competition-package>/release/backend <local-data>/architecture.sqlite <input1>/house-spec.json <input2>/house-spec.json <input3>/house-spec.json
 ```
 
@@ -49,6 +50,31 @@ The editor validates existing plan constraints and bath zoning, recalculates wal
 
 Future natural-language clients can resolve room or opening names against the active plan, propose a schema-conforming command, and submit that same command after confirmation. Geometry is produced by the deterministic editor. Raw vertices, arbitrary parameters and free-form geometry mutation are unsupported.
 
+## AI Architect prototype
+
+The loopback UI accepts one request in Russian or English. The built-in deterministic provider recognizes the documented forms below and resolves room labels in the active plan. A provider is an object with `interpret(text,{rooms,openings})`, returning one `irge.architecture-edit/1` object. Async providers are supported. The API gives the provider only copied room names, types and indexes plus opening indexes, kinds and room links. AJV validates the returned command against `command.schema.json` and the existing engine checks dimensions, connectivity, fixtures and navigation. There is no external language service.
+
+| Request | Example |
+| --- | --- |
+| Absolute door center along the wall | `Передвинь дверь №1 на отметку 4,566 м` |
+| Partition move by resulting room dimension | `Измени размер комнаты «Гостевой санузел» рядом с «Кухня» до 2,154 м` |
+| Exchange eligible adjacent rooms | `Поменяй местами «Спальня 2» и «Спальня 3»` |
+| Select a supported appearance pair | `Выбери деревянный фасад и двускатную крышу` |
+
+User-facing room references and door numbers start at one. Exact room names and `#1` room references inside quotes are supported. The API maps those references to zero-based indexes. English commands use `Move door #1 to … m`, `Resize room "…" next to "…" to … m`, `Swap "…" and "…"`, or `Use timber facade and gable roof`. A unique entrance can also be addressed by name, e.g. `Move the entrance door to 5.24 m`. Missing references, competing instructions, unsupported commands and infeasible geometry return an explanation without saving a revision.
+
+| Method and suffix under `/api/architecture/projects/:id` | Body | Result |
+| --- | --- | --- |
+| POST `/proposals` | `{baseRevision,text}` | `irge.architecture-proposal/1`, a validated command, proposed revision ID, exact proposed plan, before/after rooms, openings, appearance and budget. The saved head and history stay on the base. |
+| POST `/confirm` | `{baseRevision,proposalId}` | Revalidates the saved command in a database transaction, checks the exact predicted revision and advances the head. A caller may only confirm the current, most recent proposal for its project. |
+| POST `/factory-request` | `{baseRevision,exporterRevision}` | `irge.architecture-factory-request/1`, an independent detailed-render key and exact renderer input for the committed current revision. This route prepares the request without enqueuing a render. |
+
+Proposals expire after 15 minutes. Saving or restoring another version invalidates them. Stale base revisions and superseded proposals return HTTP 409 with `stale_revision` or `stale_proposal`. Raw prompts are never written to SQLite. Undo uses the existing history and restore endpoint.
+
+Optionally supply existing `generation` provenance with the original HouseSpec during import. The CLI accepts a JSON object with `houseSpec` and `generation` as an input file. Existing root files work as before. The project stores original geometry hash, original HouseSpec digest and unchanged source generation together. Model metadata continues to describe the original generated geometry after editing.
+
+For Factory, the independent key is SHA-256 of the schema, geometry version and hash, appearance key, SHA-256 of `JSON.stringify(houseSpec)`, exact exporter revision and frozen render settings. Use all of them in the worker scope. Appearance-only revisions get a different Factory key even when the geometry hash is unchanged. Never serve the original geometry-only cache entry for an edited appearance. On actual completion, publish a separate assetVersion from the delivered checksums and verify both identities. The hosted pilot and its Factory queue are outside this prototype.
+
 ## Binding for Frontend, Backend and ML Research
 
 - The envelope is `irge.architecture-revision/1`. `geometryHash` remains the canonical plan hash used by existing HouseSpec, Backend and ML. `id` is the revision and identifies its parent, command, budget rates and appearance. Floor plan and estimate both identify the exact revision and geometry. Restoring an old version restores those outputs together.
@@ -64,6 +90,7 @@ Future natural-language clients can resolve room or opening names against the ac
 node --test viewer/source/navigation.test.cjs viewer/source/contract.test.cjs
 node integration/architecture/verify.cjs <competition-package>/release/backend <fresh-output> <96-m2-spec> <118-m2-spec> <160-m2-spec>
 node integration/architecture/verify-pbr-handshake.cjs <rebuilt-hosted-html> <accepted-Q72-bundle> <output>
+node integration/architecture/verify-architect.cjs <competition-package>/release/backend <fresh-output>
 ```
 
 The browser harness selects real shipped 96, 118 and 160 m² HouseSpecs, checks each edit and rejected command, walks, switches room and camera, restores the originals, and opens one edited standalone HTML with networking disabled. The PBR harness uses an already accepted Q72 bundle to check the versioned iframe handshake, rollback without a version, a mismatched version and a wrong ready message. Renderer QA for new edited PBR versions and physical devices requires a separate coordinated run. The competition archive remains available unchanged.

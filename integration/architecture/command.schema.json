@@ -15,6 +15,7 @@
       "properties": {
         "type": {"const": "resizePartition"},
         "params": {
+          "type": "object",
           "additionalProperties": false,
           "required": ["roomIndex", "neighborIndex", "sizeM"],
           "properties": {
@@ -29,6 +30,7 @@
       "properties": {
         "type": {"const": "moveDoor"},
         "params": {
+          "type": "object",
           "additionalProperties": false,
           "required": ["openingIndex", "centerM"],
           "properties": {
@@ -42,6 +44,7 @@
       "properties": {
         "type": {"const": "swapAdjacentRooms"},
         "params": {
+          "type": "object",
           "additionalProperties": false,
           "required": ["roomIndex", "neighborIndex"],
           "properties": {
@@ -55,6 +58,7 @@
       "properties": {
         "type": {"const": "changeExterior"},
         "params": {
+          "type": "object",
           "additionalProperties": false,
           "required": ["preset"],
           "properties": {

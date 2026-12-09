@@ -13,6 +13,18 @@
   </section>
   <div class="editor" id="editor" hidden>
     <aside>
+      <form id="architect">
+        <h2>AI-архитектор</h2>
+        <label>Что изменить?
+          <textarea id="architect-text" required maxlength="400" rows="3" placeholder="Опишите одну правку"></textarea>
+        </label>
+        <details>
+          <summary>Примеры запросов</summary>
+          <div id="architect-examples"></div>
+        </details>
+        <button class="primary" type="submit">Предложить изменение</button>
+        <p id="architect-status" role="status"></p>
+      </form>
       <form id="edit">
         <h2>Изменение</h2>
         <label>Операция <select id="operation">
@@ -42,6 +54,18 @@
         <a id="offline" hidden>Скачать 3D для офлайн</a>
       </div>
       <p id="version" class="muted"></p>
+      <section id="proposal" hidden aria-labelledby="proposal-title">
+        <h2 id="proposal-title">Предлагаемое изменение</h2>
+        <div id="proposal-compare">
+          <div><h3>Текущий план</h3><div id="proposal-before"></div></div>
+          <div><h3>После правки</h3><div id="proposal-after"></div></div>
+        </div>
+        <ul id="proposal-changes"></ul>
+        <div class="tabs">
+          <button class="primary" id="confirm-proposal" type="button">Подтвердить правку</button>
+          <button id="discard-proposal" type="button">Отменить предложение</button>
+        </div>
+      </section>
       <div id="plan"></div>
       <div id="scene" hidden>
         <div class="tabs" role="group" aria-label="Камера 3D">
