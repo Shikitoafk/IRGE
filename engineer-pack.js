@@ -16,12 +16,17 @@ const IRGEPack=(()=>{
   return out;
  }
  const n=x=>Number(x.toFixed(3));
- function csv(p){
+ function csv(p,language='ru',roomName=r=>r.n){
   const f=x=>x.toFixed(2).replace('.',',');
+  if(language==='en'){
+   const escape=value=>'"'+String(value).replaceAll('"','""')+'"';
+   const rows=[['Room','Concept width, m','Concept depth, m','Concept area, m²'],...p.rooms.map(r=>[roomName(r),r.w.toFixed(2),r.d.toFixed(2),r.area.toFixed(2)])];
+   return '\ufeff'+rows.map(row=>row.map(escape).join(',')).join('\r\n')+'\r\n';
+  }
   const rows=[['Помещение','Условный размер X, м','Условный размер Y, м','Площадь эскиза, м²'],...p.rooms.map(r=>[r.n,f(r.w),f(r.d),f(r.area)])];
   return '\ufeff'+rows.map(row=>row.join(';')).join('\r\n')+'\r\n';
  }
- function files(p,{drawing,model}){
+ function files(p,{drawing,model,language='ru',roomName}){
   const structure={schema:'irge.concept-handoff/1',unit:'m',status:'concept-not-for-construction',levels:1,geometry:{width:n(p.width),depth:n(p.depth),height:n(p.height),conceptFootprintSqM:n(p.area)},rooms:p.rooms.map(({t,n:name,x,y,w,d,area})=>({type:t,name,x:n(x),y:n(y),width:n(w),depth:n(d),conceptAreaSqM:n(area)})),openings:p.openings.map(({kind,axis,fixed,from,to,height,rooms})=>({kind,axis,fixed:n(fixed),from:n(from),to:n(to),height:n(height),roomIndices:[...rooms]}))};
   const readme=[
    'IRGE · концепция для обсуждения с инженером',
@@ -32,7 +37,15 @@ const IRGEPack=(()=>{
    'Смету и объёмы материалов подтвердить отдельно: учитывать конструкцию, проёмы, кровлю, грунт и фундамент, доставку, работы, наружные сети и подключения.',
    'Фото участка, контактные данные, история переписки, введённый город, бюджет и ставки не входят в архив.'
   ].join('\n\n');
-  return [['00-readme.txt',readme],['01-plan.svg',drawing],['02-model.obj',model],['03-rooms.csv',csv(p)],['04-concept.json',JSON.stringify(structure,null,2)]];
+  const englishNotes=[
+   'IRGE · Preliminary concept for professional review',
+   'This package describes one selected single-story concept. It is not a certified construction drawing set. Do not use it for construction, permit applications, or purchasing without verification by a qualified local professional.',
+   '01-plan.svg shows the layout and openings. 02-model.obj contains the roof-off geometry. 03-rooms.csv lists preliminary room measurements in metric units. 04-concept.json uses meters, with zero-based room indices.',
+   'Concept footprint: '+p.area.toFixed(2)+' m² measured at the outside of the concept. This is not measured livable floor area or lot area.',
+   'Confirm the site survey, setbacks, structure, foundations, utilities, accessibility, and construction requirements with a qualified local professional.',
+   'Your lot photo, conversation, contact information, region, budget, and rates are excluded.'
+  ].join('\n\n');
+  return [['00-readme.txt',language==='en'?englishNotes:readme],['01-plan.svg',drawing],['02-model.obj',model],['03-rooms.csv',csv(p,language,roomName)],['04-concept.json',JSON.stringify(structure,null,2)]];
  }
  return Object.freeze({zip,files,csv});
 })();

@@ -120,7 +120,9 @@ window.IRGEOfferGallery=(()=>{
  function erase(){nodes.forEach(clearImages);nodes.clear();cards.replaceChildren();stages.replaceChildren();}
  function loading(project){
   place();erase();offer=null;brief=project;title.textContent='Подбираем дома';
-  $('offerBrief').textContent=`${fmt(project.area)} м² · спален ${project.bed} · санузлов ${project.bath}`;
+  const ui=globalThis.IRGELocale;
+  $('offerBrief').textContent=[displayArea(project.area),ui?.t('спален '+project.bed,project.bed+(project.bed===1?' bedroom':' bedrooms'),project.bed+' жатын бөлме')??'спален '+project.bed,
+   ui?.t('санузлов '+project.bath,project.bath+(project.bath===1?' bathroom':' bathrooms'),project.bath+' жуыну бөлмесі')??'санузлов '+project.bath].join(' · ');
   $('offerCompetitionNote').hidden=true;
   preparation.hidden=false;stages.hidden=false;gallery.hidden=true;retry.hidden=true;outcome.hidden=true;$('offerPreviewCount').hidden=true;
   progress.hidden=false;progress.removeAttribute('value');announce('Подбираем планировки по параметрам вашего дома.');
@@ -148,10 +150,16 @@ window.IRGEOfferGallery=(()=>{
   const status=make('span','offer-card-status');
   status.textContent='Проверяем готовность';
   const body=make('div','offer-card-body');
-  const facts=make('p','offer-card-facts',`${fmt(plan.area)} м² · ${fmt(plan.width)} × ${fmt(plan.depth)} м`);
-  const cost=IRGEBudget.areaEstimate(brief.rate,plan);
-  const costLabel=make('p','offer-card-cost',cost===null?'':`≈ ${money.format(cost)} ₸ по вашей ставке`);
-  if(cost!==null&&brief.budget){costLabel.dataset.over=String(cost>brief.budget);costLabel.textContent+=' · '+(cost>brief.budget?'выше лимита':'в пределах лимита');}
+  const facts=make('p','offer-card-facts',displayArea(plan.area)+' · '+displayDimensions(plan.width,plan.depth));
+  const ui=globalThis.IRGELocale,currency=brief.rateCurrency??'KZT';
+  const cost=!ui||ui.currency===currency?IRGEBudget.areaEstimate(brief.rate,plan,currency):null;
+  const rateLabel=ui?.t('по вашей ставке','using your rate','сіздің ставкаңыз бойынша')??'по вашей ставке';
+  const costLabel=make('p','offer-card-cost',cost===null?'':'≈ '+(ui?.money(cost,currency)??money.format(cost)+' ₸')+' '+rateLabel);
+  if(cost!==null&&brief.rateRegion)costLabel.append(' · '+brief.rateRegion);
+  if(cost!==null&&brief.budget){
+   const over=cost>brief.budget;costLabel.dataset.over=String(over);
+   costLabel.append(' · '+(over?(ui?.t('выше лимита','over budget','бюджеттен жоғары')??'выше лимита'):(ui?.t('в пределах лимита','within budget','бюджет аясында')??'в пределах лимита')));
+  }
   const actions=make('div','offer-card-actions');
   const explore=button('offer-explore','Открыть 3D',()=>choosePreview(index),`Открыть 3D · ${label}`);
   const approve=button('offer-approve','Выбрать этот дом',()=>document.dispatchEvent(new CustomEvent('irge:offer-confirm',{detail:index})),`Выбрать этот дом · ${label}`);
@@ -223,7 +231,9 @@ window.IRGEOfferGallery=(()=>{
   $('offerCompetitionNote').hidden=!project.competitionReused;
   const rows=match.rows;
   cards.replaceChildren(...rows.map((row,index)=>renderCard({...row,plan:match.plans[index]},index)));
-  document.dispatchEvent(new CustomEvent('irge:offer-budget',{detail:project.rate??null}));
+  const currency=project.rateCurrency??'KZT';
+  const rate=!globalThis.IRGELocale||IRGELocale.currency===currency?project.rate??null:null;
+  document.dispatchEvent(new CustomEvent('irge:offer-budget',{detail:{rate,currency}}));
   $('offerCompare').hidden=rows.length<2;
   page.dataset.phase='preparing';page.dataset.preview='exterior';
   $('offerViewModes').querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.preview==='exterior')));

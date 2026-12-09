@@ -1,8 +1,18 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IRGE — личная архитектурная студия. Сравните планировки и исследуйте свой будущий дом в 3D."><title>IRGE · Архитектурная студия</title>
-<link rel="preload" href="assets/ui/inter.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="onboarding.css"><link rel="stylesheet" href="architecture.css"></head><body>
+<link rel="preload" href="assets/ui/inter.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="onboarding.css"><link rel="stylesheet" href="architecture.css"><link rel="stylesheet" href="international.css"></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brandMark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M4 25c12 0 23-8 26-19M10 34c13-1 23-10 25-20M4 15c12 0 23 8 26 19M10 6c13 1 23 10 25 20" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol><symbol id="sendIcon" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
-<div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><span class="studio-wordmark">Архитектурная студия</span><div class="head-actions"><button type="button" class="plain" id="catalogueOpen" hidden>Каталог</button><a href="?demo=118&amp;view=3d" class="walk-link" id="walkDemoOpen">Демо-дом</a><button type="button" class="plain" id="filmOpen" aria-haspopup="dialog" hidden>Ролик</button><button type="button" class="plain" id="resume" hidden>Мой проект</button><button type="button" class="plain" id="savedProjectsOpen" aria-haspopup="dialog" hidden>Проекты</button></div></header>
+<div class="welcome-shell"><header class="wrap"><a id="brandHome" class="brand" href="#"><svg aria-hidden="true"><use href="#brandMark"/></svg>IRGE</a><span class="studio-wordmark">Архитектурная студия</span><div class="head-actions"><button type="button" class="plain" id="catalogueOpen" hidden>Каталог</button><a href="?demo=118&amp;view=3d" class="walk-link" id="walkDemoOpen">Демо-дом</a><button type="button" class="plain" id="filmOpen" aria-haspopup="dialog" hidden>Ролик</button><button type="button" class="plain" id="resume" hidden>Мой проект</button><button type="button" class="plain" id="savedProjectsOpen" aria-haspopup="dialog" hidden>Проекты</button><button type="button" class="plain locale-button" data-open-locale aria-haspopup="dialog">Язык и единицы</button></div></header>
 </div>
+<dialog id="localeDialog" aria-labelledby="localeTitle">
+ <header><h2 id="localeTitle">Настройки отображения</h2><form method="dialog"><button type="submit" class="plain" aria-label="Закрыть">×</button></form></header>
+ <form id="localeForm">
+  <label>Язык<select name="language"><option value="en" lang="en">English (US)</option><option value="ru" lang="ru">Русский</option><option value="kk" lang="kk">Қазақша · ішінара</option></select></label>
+  <label>Единицы<select name="units"><option value="imperial">Футы и дюймы</option><option value="metric">Метры</option></select></label>
+  <label>Валюта бюджета<select name="currency"><option value="USD">USD · $</option><option value="KZT">KZT · ₸</option></select></label>
+  <p>Ставки USD и KZT хранятся отдельно. Автоматического обмена валют нет.</p>
+  <button type="submit">Применить</button>
+ </form>
+</dialog>
 <main id="frontDoor" class="front-door">
  <section class="project-intro wrap" aria-labelledby="projectTitle">
   <figure class="project-feature">
@@ -13,13 +23,14 @@
    <h1 id="projectTitle">Представьте<br>ваш будущий дом</h1>
    <p>Сравните проекты для вашей семьи, пройдитесь по комнатам и примерьте дом на своём участке.</p>
    <div class="project-links"><button id="guidedBrief" type="button">Начать проект <span aria-hidden="true">↗</span></button><button id="writtenBrief" type="button" class="plain">Описать дом</button></div>
+   <p class="concept-note">Предварительные концепции. Для строительства нужны проверка специалиста и утверждённая документация.</p>
   </div>
  </section>
 </main>
 <dialog id="welcome" class="brief-modal" aria-labelledby="introQuestion" aria-describedby="introHint">
  <figure class="consultation-visual"><figcaption>Архитектурная иллюстрация</figcaption></figure>
  <div class="modal-inner">
-  <header class="modal-top"><span class="modal-kicker"><svg aria-hidden="true"><use href="#brandMark"/></svg> Консультация IRGE</span><button type="button" id="introClose" class="modal-close" aria-label="Закрыть опрос">×</button></header>
+  <header class="modal-top"><span class="modal-kicker"><svg aria-hidden="true"><use href="#brandMark"/></svg> Консультация IRGE</span><div class="consultation-settings"><button type="button" class="plain locale-button" data-open-locale aria-haspopup="dialog">Язык и единицы</button><button type="button" id="introClose" class="modal-close" aria-label="Закрыть опрос">×</button></div></header>
   <div class="consultation-progress"><div class="step-meter" id="stepMeter" aria-hidden="true"></div><div class="progress-row"><progress class="sr" id="introProgress" max="6" value="1" aria-label="Прогресс опроса"></progress><span id="introCount">1 / 6</span></div></div>
   <div class="modal-stage" id="modalStage">
    <p id="introStep" class="intro-step">Этажность</p>
@@ -46,11 +57,14 @@
    </form>
    <form id="projectIntake" hidden novalidate>
     <fieldset class="intake-budget"><legend>Бюджет <small>необязательно</small></legend>
-     <div class="intake-fields"><label>Лимит, ₸<input type="number" id="intakeBudget" inputmode="numeric" min="1" max="100000000000" step="1"></label><label>Ваша ставка, ₸/м²<input type="number" id="intakeRate" inputmode="numeric" min="1" max="100000000" step="1"></label></div>
+    <div class="intake-fields"><label><span id="intakeBudgetLabel">Лимит, ₸</span><input type="number" id="intakeBudget" inputmode="numeric" min="1" max="100000000000" step="1"></label><label><span id="intakeRateLabel">Ваша ставка, ₸/м²</span><input type="number" id="intakeRate" inputmode="numeric" min="1" max="100000000" step="1"></label></div>
      <p class="intake-note">Укажите свою ставку, чтобы увидеть ориентир по стоимости для каждого дома.</p>
+     <label id="intakeRegionField" hidden>Город или регион<input type="text" id="intakeRegion" maxlength="80" placeholder="Например, Астана"></label>
+     <p id="intakeRegionalNote" class="intake-note" hidden>Оценка в USD использует вашу местную ставку за квадратный фут площади по контуру дома.</p>
     </fieldset>
     <details id="intakeLimits"><summary>Участок <small>необязательно</small></summary>
-     <div class="intake-fields"><label>Ширина дома до, м<input type="number" id="intakeWidth" min="1" max="100" step=".1"></label><label>Глубина дома до, м<input type="number" id="intakeDepth" min="1" max="100" step=".1"></label></div>
+     <div class="intake-fields"><label><span id="intakeWidthLabel">Ширина дома до, м</span><input type="number" id="intakeWidth" min="1" max="100" step=".1"></label><label><span id="intakeDepthLabel">Глубина дома до, м</span><input type="number" id="intakeDepth" min="1" max="100" step=".1"></label></div>
+     <p id="imperialLotHint" class="intake-note" hidden>Введите десятичные футы или футы и дюймы, например 65.62 или 65′ 7″.</p>
      <label><input type="checkbox" id="intakeRotate"> Допустим поворот дома на 90°</label>
      <label>Ориентация въезда<select id="intakeOrientation"><option value="">Не указана</option><option>Север</option><option>Восток</option><option>Юг</option><option>Запад</option></select></label>
      <label for="intakePhoto">Фото участка <small>JPG, PNG или WebP до 15 МБ</small></label><input type="file" id="intakePhoto" accept="image/jpeg,image/png,image/webp">
@@ -130,12 +144,12 @@
  <div id="budgetGeometry" hidden><dl class="cost-rows"><dt>Площадь по контуру</dt><dd id="budgetFootprint"></dd><dt>Периметр</dt><dd id="budgetPerimeter"></dd><dt>Наружные стены, грубо</dt><dd id="budgetFacade"></dd></dl></div>
  <form id="budgetForm" autocomplete="off">
   <div class="cost-inputs">
-   <label>Лимит, ₸<input name="ceiling" type="number" inputmode="numeric" min="1" max="100000000000" step="1" placeholder="Не задан"></label>
+   <label><span id="budgetCeilingLabel">Лимит, ₸</span><input name="ceiling" type="number" inputmode="numeric" min="1" max="100000000000" step="1" placeholder="Не задан"></label>
    <label>Город или регион<input name="city" maxlength="80" placeholder="Например, Астана"></label>
    <label>Состав работ<select name="scope"><option value="">Не выбран</option><option value="shell">Коробка</option><option value="warm-shell">Тёплый контур</option><option value="turnkey">Под ключ по вашей смете</option></select></label>
    <label>Тип наружных стен<select name="material"><option value="">Не выбран</option><option value="brick">Кирпич</option><option value="gasblock">Газоблок</option><option value="block">Другие блоки</option><option value="frame">Каркас</option><option value="other">Другой или смешанный</option></select></label>
   </div>
-  <fieldset class="cost-rates" aria-describedby="budgetRateHint"><legend>Ваши ставки, ₸ за м² площади по контуру</legend>
+  <fieldset class="cost-rates" aria-describedby="budgetRateHint"><legend id="budgetRateLegend">Ваши ставки, ₸ за м² площади по контуру</legend>
    <p id="budgetRateHint">Все четыре числа должны относиться к одному городу, материалу и составу работ. Если предложение дано за м² полезной площади, здесь его нельзя использовать напрямую.</p>
    <div class="cost-inputs"><label>Материалы, от<input name="materialsLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Материалы, до<input name="materialsHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Работы, от<input name="laborLow" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label><label>Работы, до<input name="laborHigh" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label></div>
   </fieldset>
@@ -267,4 +281,4 @@
 <div class="film-end"><div><p id="filmDescription"><strong>118 м² · 3 спальни · 2 санузла</strong></p><p>25 секунд. Фасад и гостиная в ролике — AI-визуализация. В модели сохранена исходная геометрия.</p></div><button type="button" id="filmHouse">Открыть этот дом в 3D</button></div>
 <details class="film-summary"><summary>Что в ролике</summary><p>У одноэтажного дома плоская крыша, два окна фасада и вход между ними. На плане видно, как из прихожей пройти к трём спальням через отдельный холл. В ролике сопоставлены модель и визуализация гостиной, затем показана спальня. План и модель можно открыть ниже после просмотра.</p></details>
 </dialog>
-<script src="engine.js"></script><script src="fixtures.js"></script><script src="catalogue-engine.js"></script><script src="hybrid-catalogue.js"></script><script src="match-cache.js"></script><script src="unique-offer.js"></script><script src="engineer-pack.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="cinema-demo.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="panorama-plan.js"></script><script src="panorama-assets.js"></script><script src="panorama-motion.js"></script><script src="panorama-view.js"></script><script src="tour.js"></script><script src="catalogue-ui.js"></script><script src="budget.js"></script><script src="budget-ui.js"></script><script src="workspace.js"></script><script src="offer-gallery.js"></script><script src="assets/ui/gsap.min.js"></script><script src="architecture-motion.js"></script></body></html>
+<script src="locale-copy.js"></script><script src="locale-patterns.js"></script><script src="locale.js"></script><script src="engine.js"></script><script src="fixtures.js"></script><script src="catalogue-engine.js"></script><script src="hybrid-catalogue.js"></script><script src="match-cache.js"></script><script src="unique-offer.js"></script><script src="engineer-pack.js"></script><script src="app.js"></script><script src="brief.js"></script><script src="cinema-demo.js"></script><script src="assistant.js"></script><script src="onboarding.js"></script><script src="site-photo.js"></script><script src="tour-route.js"></script><script src="panorama-plan.js"></script><script src="panorama-assets.js"></script><script src="panorama-motion.js"></script><script src="panorama-view.js"></script><script src="tour.js"></script><script src="catalogue-ui.js"></script><script src="budget.js"></script><script src="budget-ui.js"></script><script src="workspace.js"></script><script src="offer-gallery.js"></script><script src="assets/ui/gsap.min.js"></script><script src="architecture-motion.js"></script></body></html>

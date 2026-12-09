@@ -36,6 +36,27 @@ function parseBriefDescription(text){
  const family=s.match(new RegExp('(?:^|[^а-я])нас\\s+'+n+'(?:$|[^а-я0-9])','iu'));
  if(!('family' in out)&&family)out.family=toN(family[1]);
  if(/(?:^|[^0-9])(?:[2-9]|1[0-9])[-– ]?этажн/i.test(s))out.unsupportedFloor=true;
+ const english=parseEnglishBrief(s);
+ for(const [key,value] of Object.entries(english))if(!Object.hasOwn(out,key))out[key]=value;
+ return out;
+}
+function parseEnglishBrief(text){
+ const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+ const count='(\\d{1,2}|'+Object.keys(words).join('|')+')',out={};
+ for(const [key,names] of [['family','people|person|residents?|household members?'],['bed','bedrooms?|beds?'],['bath','bathrooms?|baths?']]){
+  const match=text.match(new RegExp('\\b'+count+'[ -]+(?:'+names+')\\b','i'));
+  if(match)out[key]=words[match[1]]??Number(match[1]);
+ }
+ const area=text.match(/\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(sq\.?\s*ft\.?|square fe(?:et|ot)|ft[²2]|sq\.?\s*m|square meters?|m[²2])(?![a-z0-9])/i);
+ if(area){
+  const value=Number(area[1].replaceAll(',',''));
+  out.area=Math.round(/ft|feet|foot/i.test(area[2])?value*(.3048**2):value);
+ }
+ const floors=text.match(new RegExp('\\b'+count+'[ -]+(?:stories|story|floors?)\\b','i'));
+ if(floors&&(words[floors[1]]??Number(floors[1]))>1)out.unsupportedFloor=true;
+ if(/\b(?:second story|two[- ]story|split[- ]level)\b/.test(text))out.unsupportedFloor=true;
+ const mechanical=/\b(?:mechanical|utility|boiler) room\b/;
+ if(mechanical.test(text))out.utility=!/\b(?:no|without|omit|remove)\s+(?:(?:a|the)\s+)?(?:mechanical|utility|boiler) room\b/.test(text);
  return out;
 }
 function valid(k,v){return k==='utility'||k==='allowRotation'?typeof v==='boolean':k==='width'||k==='depth'?Number.isFinite(v)&&v>=1&&v<=100:Boolean(limits[k]&&Number.isInteger(v)&&v>=limits[k][0]&&v<=limits[k][1]);}

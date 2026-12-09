@@ -30,11 +30,12 @@ const IRGEBudget=(()=>{
   if(!Number.isFinite(p.area)||Math.abs(p.area-footprint)>.005)return null;
   return {footprint,perimeter,height:p.height,grossFacade:perimeter*p.height};
  }
- function estimate(raw,p){
+ function estimate(raw,p,currency='KZT'){
   const data=normalize(raw),q=quantities(p);
   if(!q)return {status:'no-plan',q};
   if(!data.city||!data.scope||!data.material||rateKeys.some(k=>data[k]===null))return {status:'no-rates',q};
-  const range=(low,high)=>[low*q.footprint,high*q.footprint];
+  const area=rateArea(q,currency);
+  const range=(low,high)=>[low*area,high*area];
   const materials=range(data.materialsLow,data.materialsHigh),labor=range(data.laborLow,data.laborHigh);
   const total=[materials[0]+labor[0],materials[1]+labor[1]], ceiling=data.ceiling;
   const within=ceiling===null?'no-ceiling':ceiling>=total[1]-1e-6?'within':ceiling<total[0]-1e-6?'over':'overlap';
@@ -48,9 +49,10 @@ const IRGEBudget=(()=>{
   const data=normalize(raw);try{if(!storage)return false;storage.setItem(key,JSON.stringify({v:1,data}));return true;}catch{return false;}
  }
  function clear(storage){try{if(!storage)return false;storage.removeItem(key);return true;}catch{return false;}}
- function areaEstimate(rate,plan){
+ const rateArea=(q,currency)=>currency==='USD'?q.footprint/(.3048**2):q.footprint;
+ function areaEstimate(rate,plan,currency='KZT'){
   const q=quantities(plan);
-  return q&&Number.isSafeInteger(rate)&&rate>0&&rate<=1e8?Math.round(rate*q.footprint):null;
+  return q&&Number.isSafeInteger(rate)&&rate>0&&rate<=1e8?Math.round(rate*rateArea(q,currency)):null;
  }
  function astanaReference(data){return /^(астана|astana)$/iu.test(data.city)&&data.scope==='warm-shell'&&['brick','gasblock'].includes(data.material);}
  return Object.freeze({key,rateKeys:Object.freeze(rateKeys),labels,blank,normalize,quantities,estimate,areaEstimate,load,save,clear,astanaReference});

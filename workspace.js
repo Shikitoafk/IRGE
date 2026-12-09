@@ -7,7 +7,9 @@
  const architect=$('projectAssistant'),architectHome=architect.parentElement,drawer=$('assistantDrawer'),architectContext=$('architectContext');
  const historyDialog=$('projectHistoryDialog'),historyList=$('projectHistoryList');
  const competition=document.body.dataset.competition==='true';
- const historyKey='irge-project-versions-v1'+(competition?':competition':''),dateFmt=new Intl.DateTimeFormat('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const L=globalThis.IRGELocale;
+ const t=(ru,en,kk)=>L?.t(ru,en,kk)??ru;
+ const historyKey='irge-project-versions-v1'+(competition?':competition':''),dateFmt=new Intl.DateTimeFormat(L?.tag??'ru',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
  let activeProject=null,confirmedProject=false,initialView=false,versions=[];
  try{
   const saved=JSON.parse(localStorage.getItem(historyKey)||'[]');
@@ -37,7 +39,7 @@
  function showArchitectContext(){
   const plan=options[selected];
   if(!plan)return;
-  architectContext.textContent=variantName(selected)+' · '+fmt(plan.area)+' м²';
+  architectContext.textContent=variantName(selected)+' · '+displayArea(plan.area);
   architectContext.hidden=false;
  }
  land.append(plot);
@@ -100,13 +102,16 @@
   }
   for(const records of groups.values()){
    const section=document.createElement('section'),heading=document.createElement('h3'),list=document.createElement('ul');
-   heading.textContent='Дом · '+fmt(records[0].brief.area)+' м²';
+   heading.textContent=t('Дом','Home','Үй')+' · '+displayArea(records[0].brief.area);
    if(!onlyCurrent)section.append(heading);
    for(const record of records){
     const {brief,at}=record;
     const li=document.createElement('li'),button=document.createElement('button'),label=document.createElement('strong'),date=document.createElement('time');
     button.type='button';
-    label.textContent=fmt(brief.area)+' м² · спален '+brief.bed+' · вариант '+(brief.variant+1);
+    const count=brief.bed;
+    label.textContent=[displayArea(brief.area),t('спален '+count,count+(count===1?' bedroom':' bedrooms'),count+' жатын бөлме'),
+     t('вариант '+(brief.variant+1),'Option '+(brief.variant+1),(brief.variant+1)+'-нұсқа')].join(' · ');
+    if(onlyCurrent?record===records[0]:brief.workspaceId===activeProject&&record===records[0])button.setAttribute('aria-current','true');
     date.dateTime=new Date(at).toISOString();date.textContent=dateFmt.format(at);
     button.append(label,date);
     button.onclick=()=>{historyDialog.close();document.dispatchEvent(new CustomEvent('irge:project-open',{detail:brief}));};

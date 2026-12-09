@@ -82,7 +82,7 @@
   const next=current();
   if(!next){clearModel();return;}
   const {plan,planId,key}=next;
-  name.textContent=fmt(plan.area)+' м² · '+fmt(plan.width)+' × '+fmt(plan.depth)+' м';
+  name.textContent=displayArea(plan.area)+' · '+displayDimensions(plan.width,plan.depth);
   if(active?.plan===plan&&active.key===key&&active.planId===planId){drawSoon();return;}
   clearModel();
   active=next;
@@ -359,7 +359,10 @@
   if(workspaceId&&workspaceId!==next)remove();
   workspaceId=next;
   const info=$('siteContext');
-  info.textContent=[orientation&&'Въезд · '+orientation,(width||depth)&&'Предел дома · '+[width&&width+' м шириной',depth&&depth+' м глубиной'].filter(Boolean).join(', ')].filter(Boolean).join('   /   ');
+  const L=globalThis.IRGELocale,t=(ru,en,kk)=>L?.t(ru,en,kk)??ru;
+  info.textContent=[orientation&&t('Въезд · ','Driveway access · ','Кіру · ')+(L?.translate(orientation)??orientation),
+   (width||depth)&&t('Предел дома · ','Building limits · ','Үйдің шектері · ')+
+   [width&&displayLength(width)+t(' шириной',' wide',' ені'),depth&&displayLength(depth)+t(' глубиной',' deep',' тереңдігі')].filter(Boolean).join(', ')].filter(Boolean).join(' / ');
   info.hidden=!info.textContent;
  });
  new ResizeObserver(drawSoon).observe(photo);
