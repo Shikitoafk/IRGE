@@ -58,7 +58,7 @@ async function run() {
         const authenticated=page.waitForResponse(response=>response.url().endsWith('/api/pilot/invitation'),timeout);
         await find('pilotInviteSubmit').click();
         const invitation=await authenticated;
-        assert.equal(invitation.status(),201,await invitation.text());
+        assert.equal(invitation.status(),201);
         await page.locator('#welcome:modal').waitFor(timeout);
         assert((await context.cookies()).some(cookie=>cookie.httpOnly && cookie.sameSite==='Strict'));
         await snap('consultation');
