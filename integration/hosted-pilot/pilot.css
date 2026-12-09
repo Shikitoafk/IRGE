@@ -1,0 +1,27 @@
+:root{color:#20291f;background:#f4f1e8;font:16px/1.45 system-ui,sans-serif}
+body{margin:0}
+main{max-width:62rem;margin:auto;padding:1rem 1.25rem 3rem}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #b2b8a6}
+h1{font-size:2.2rem;letter-spacing:.1em;margin:.3em 0}
+h2{font-size:1.3rem;margin:1.35em 0 .55em}
+form:not([hidden]){display:flex;gap:1rem;flex-wrap:wrap;align-items:end}
+label{display:grid;gap:.25rem}
+label:has(input[type=checkbox]){display:flex;align-items:center}
+input,button{font:inherit;min-height:2.5rem;padding:.25rem .55rem;border:1px solid #72816c;border-radius:.3rem}
+input[type=number]{width:8rem}
+input[type=checkbox]{min-height:auto}
+button{background:#263c2f;color:white;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+a{color:#294f33}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #518457;outline-offset:2px}
+#variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
+article{background:#fffdf7;padding:.85rem;border:1px solid #c2c6b8;border-radius:.6rem}
+article h3{margin:.15em 0 .6em}
+article img{width:100%;height:auto;display:block;margin-bottom:.5rem;border-radius:.3rem}
+article p{margin:.45em 0}
+#offers{display:flex;gap:.6rem;list-style:none;padding:0;flex-wrap:wrap}
+dialog{width:min(94vw,66rem);padding:.8rem;border:1px solid #72816c;border-radius:.6rem}
+dialog::backdrop{background:#20291fc9}
+dialog nav{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0}
+dialog nav form{margin-left:auto}
+#viewer iframe{display:block;width:100%;height:min(66vh,42rem);border:0}
