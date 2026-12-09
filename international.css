@@ -26,3 +26,19 @@ html[data-locale=en] :is(.offer-card-actions button,#sceneModes button){white-sp
   html[data-locale=en] #compareDialog .pair-table :is(td,th){padding-inline:3px}
   #workspaceDock #assistantOpen span{overflow-wrap:anywhere}
 }
+#pilotAccess,#pilotSaved{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:clamp(18px,4vw,28px);border:1px solid var(--project-line);border-radius:21px;color:var(--ink);background:var(--light);box-shadow:var(--float-shadow)}
+#pilotAccess::backdrop,#pilotSaved::backdrop{background:#25324d83;backdrop-filter:blur(7px)}
+#pilotAccess header,#pilotSaved header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pilotAccess h2,#pilotSaved h2{margin:0;line-height:1.1;letter-spacing:-.04em;font-size:clamp(20px,5vw,30px)}
+#pilotAccess p,#pilotSaved p{font-size:.9rem;color:var(--muted)}
+#pilotAccess form,#pilotAccess label,#pilotSaved ul{display:grid;gap:10px}
+#pilotAccess form{margin-top:24px}
+#pilotAccess input,#pilotSaved li button{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--project-line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}
+#pilotAccess button,#pilotSaved button,#pilotProgress button{min-height:44px}
+#pilotSaved ul{list-style:none;padding:0}
+#pilotSaved li button{text-align:left}
+#pilotProgress ol{max-width:45ch;text-align:left;margin-inline:auto;padding-inline-start:24px}
+#pilotProgress li{margin:.55em 0}
+#pilotProgress li button{margin-inline-start:.6em}
+#pilotProgress .pilot-open{margin-inline-start:.6em}
+html[data-hosted-pilot=true] :is(#walkDemoOpen,#walkDemoFromIntro,#filmOpen,#filmFromIntro,#preparedOfferLink,#tourOpen,#siteSaveDetailed,#projectHistoryOpen,#resume,#assistantOpen){display:none!important}

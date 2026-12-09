@@ -33,9 +33,9 @@ window.IRGEOfferGallery=(()=>{
    !sha.test(hash??'')||!sha.test(version??'')||preview.geometryHash!==hash||preview.assetVersion!==version)return null;
   const {exterior,interior}=preview.images??{};
   if(Object.keys(preview.images??{}).length!==2||exterior?.sha256===interior?.sha256)return null;
-  for(const image of [exterior,interior]){
+  for(const [role,image] of Object.entries({exterior,interior})){
    if(!image||!sha.test(image.sha256??'')||image.mimeType!=='image/webp'||
-    image.url!==`/api/house-previews/${hash}/${version}/${image.sha256}.webp`||
+    (window.IRGEHostedPilot?!window.IRGEHostedPilot.isPreview(entry,role,image):image.url!==`/api/house-previews/${hash}/${version}/${image.sha256}.webp`)||
     !Number.isSafeInteger(image.byteLength)||image.byteLength<1||image.byteLength>2*1024*1024||
     ![image.width,image.height].every(value=>Number.isSafeInteger(value)&&value>0&&value<=2400))return null;
   }
@@ -171,7 +171,7 @@ window.IRGEOfferGallery=(()=>{
   const item=make('li','offer-stage');
   const stepName=make('strong',null,label),stepState=make('span',null,'Проверяем готовность');
   item.append(stepName,stepState);stages.append(item);
-  nodes.set(row.id,{status,caption,photo,drawing,placeholder,item,stepState,heading,label,explore,images:{}});
+  nodes.set(row.id,{status,caption,photo,drawing,placeholder,item,stepState,heading,label,explore,approve,images:{}});
   return card;
  }
  function openGallery(focus){
@@ -192,6 +192,7 @@ window.IRGEOfferGallery=(()=>{
    if(finished.has(state))settled++;
    node.item.dataset.state=state??'checking';node.status.dataset.state=state??'checking';
    node.explore.disabled=['unsupported','unavailable'].includes(state);
+   if(window.IRGEHostedPilot)node.explore.disabled=node.approve.disabled=state!=='available';
    node.explore.textContent=state==='pending'?'Запросить 3D':'Открыть 3D';
    node.explore.setAttribute('aria-label',node.explore.textContent+' · '+node.label);
    const manifest=checkedImages(entry);

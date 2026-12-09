@@ -98,10 +98,14 @@
   try{
    const hash=await IRGEPanoramaPlan.hash(plan);
    signal.throwIfAborted();
-   const response=await fetch('/api/houses/resolve',{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({offerKey:key,planId}),signal,cache:'no-store'});
-   if(!response.ok)throw Error('Could not resolve the exact house');
-   const selection=await response.json();
+   const resolve = async()=>{
+    const response=await fetch('/api/houses/resolve',{method:'POST',headers:{'content-type':'application/json'},
+     body:JSON.stringify({offerKey:key,planId}),signal,cache:'no-store'});
+    if(!response.ok)throw Error('Could not resolve the exact house');
+    return response.json();
+   };
+   const selection=window.IRGEHostedPilot?await IRGEHostedPilot.resolve(key,planId,hash,signal):await resolve();
+   if(!selection)throw Error('Could not resolve the exact house');
    if(selection.planId!==planId||selection.geometryHash!==hash||selection.houseSpec?.hash!==hash)throw Error('Wrong house selection');
    if(selection.status!=='asset'){
     if(serial===sequence)state('unavailable','Детальная 3D-сцена ещё не готова. Проверьте её после завершения генерации.',true);

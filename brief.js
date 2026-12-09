@@ -50,7 +50,8 @@ function parseEnglishBrief(text){
  const area=text.match(/\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(sq\.?\s*ft\.?|square fe(?:et|ot)|ft[²2]|sq\.?\s*m|square meters?|m[²2])(?![a-z0-9])/i);
  if(area){
   const value=Number(area[1].replaceAll(',',''));
-  out.area=Math.round(/ft|feet|foot/i.test(area[2])?value*(.3048**2):value);
+  const meters=/ft|feet|foot/i.test(area[2])?value*(.3048**2):value;
+  out.area=globalThis.IRGEHostedPilot ? Number(meters.toFixed(4)) : Math.round(meters);
  }
  const floors=text.match(new RegExp('\\b'+count+'[ -]+(?:stories|story|floors?)\\b','i'));
  if(floors&&(words[floors[1]]??Number(floors[1]))>1)out.unsupportedFloor=true;
@@ -59,7 +60,7 @@ function parseEnglishBrief(text){
  if(mechanical.test(text))out.utility=!/\b(?:no|without|omit|remove)\s+(?:(?:a|the)\s+)?(?:mechanical|utility|boiler) room\b/.test(text);
  return out;
 }
-function valid(k,v){return k==='utility'||k==='allowRotation'?typeof v==='boolean':k==='width'||k==='depth'?Number.isFinite(v)&&v>=1&&v<=100:Boolean(limits[k]&&Number.isInteger(v)&&v>=limits[k][0]&&v<=limits[k][1]);}
+function valid(k,v){return k==='utility'||k==='allowRotation'?typeof v==='boolean':k==='width'||k==='depth'?Number.isFinite(v)&&v>=1&&v<=100:Boolean(limits[k]&&(k==='area'&&globalThis.IRGEHostedPilot?Number.isFinite(v):Number.isInteger(v))&&v>=limits[k][0]&&v<=limits[k][1]);}
 function nextQuestion(p,skipFamily=false){return prompts.find(([k])=>!(skipFamily&&k==='family')&&!valid(k,p[k]))||null;}
 function minArea(p){const e=typeof module!=='undefined'&&module.exports?require('./engine.js').minimumConceptArea:minimumConceptArea;return e(p);}
 function planActions(p){
