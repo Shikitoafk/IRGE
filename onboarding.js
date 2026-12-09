@@ -59,11 +59,17 @@
   e('introDetailWrap').hidden=!showArea&&!showMore;
   e('introDetailLabel').textContent=showArea?t('Точная площадь, ','Custom footprint, ','Нақты аудан, ')+L.areaLabel:'Сколько человек (6–12)';
   detail.min=showArea?footprint(45):6;detail.max=showArea?footprint(240):12;
+  detail.step=showArea&&window.IRGEHostedPilot?'any':'1';
+  if(showArea&&window.IRGEHostedPilot&&L.imperial){
+   detail.min=Math.floor(45/L.M2_PER_SQFT);detail.max=Math.ceil(240/L.M2_PER_SQFT);
+  }
   detail.value=Number.isFinite(raw)?showArea?footprint(raw):showMore?raw:'':'';
   next.disabled=!filled;
   e('walkDemoFromIntro').hidden=step!==0||describing;
  }
- e('introDetail').addEventListener('input',ev=>{const k=steps[step].k,raw=ev.target.valueAsNumber,v=k==='area'?L.areaMeters(raw,L.imperial):raw;answers[k]=v;next.disabled=!valid(k,v)||!ev.target.checkValidity();for(const b of choices.children){const opt=steps[step].opts[[...choices.children].indexOf(b)][0];b.setAttribute('aria-pressed',String(opt==='more'?v>=6:+opt===v));}});
+ e('introDetail').addEventListener('input',ev=>{const k=steps[step].k,raw=ev.target.valueAsNumber;
+  const v=k!=='area'?raw:window.IRGEHostedPilot?(L.imperial?Number((raw*L.M2_PER_SQFT).toFixed(4)):raw):L.areaMeters(raw,L.imperial);
+  answers[k]=v;next.disabled=!valid(k,v)||!ev.target.checkValidity();for(const b of choices.children){const opt=steps[step].opts[[...choices.children].indexOf(b)][0];b.setAttribute('aria-pressed',String(opt==='more'?v>=6:+opt===v));}});
  function animateStep(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   for(const node of [e('modalStage'),choices]){for(const a of node.getAnimations())a.cancel();node.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});}

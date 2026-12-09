@@ -30,7 +30,8 @@
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(prefsKey)) || {}; } catch {}
   const valid = (value, choices) => choices.includes(value) ? value : undefined;
-  const lang = valid(query.get('lang'), Object.keys(langTags)) ?? valid(stored.lang, Object.keys(langTags)) ?? 'ru';
+  const hosted = document.documentElement.dataset.hostedPilot === 'true';
+  const lang = valid(query.get('lang'), Object.keys(langTags)) ?? valid(stored.lang, Object.keys(langTags)) ?? (hosted ? 'en' : 'ru');
   const system = valid(query.get('units'), ['metric','imperial']) ?? valid(stored.system, ['metric','imperial']) ?? (lang === 'en' ? 'imperial' : 'metric');
   const currency = valid(query.get('currency'), ['USD','KZT']) ?? valid(stored.currency, ['USD','KZT']) ?? (lang === 'en' ? 'USD' : 'KZT');
   const tag = langTags[lang], imperial = system === 'imperial';

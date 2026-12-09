@@ -707,6 +707,10 @@ function setupResultViews(){
   state='loading';show();
   timeout=setTimeout(()=>{if(load===request)fail();},15000);
   const sceneUrl=new URL(binding.response?'viewer/irge.html':'viewer/irge-118.html',location.href);
+  if(binding.response?.offerId){
+   sceneUrl.searchParams.set('hash',binding.hash);
+   sceneUrl.searchParams.set('assetVersion',binding.response.assetVersion);
+  }
   if(referenceMode)sceneUrl.searchParams.set('assets','reference');
   try{
    const [response,host]=await Promise.all([fetch(sceneUrl,{method:'HEAD',signal:request.signal}),getViewerHost()]);
@@ -741,6 +745,11 @@ function setupResultViews(){
  async function findAsset(current,key,id,signal,useReference){
   const hash=await IRGEPanoramaPlan.hash(current);
   if(!hash)return {state:'technical'};
+  const pilot=window.IRGEHostedPilot;
+  if(pilot){
+   const response=key&&id&&!useReference?await pilot.resolve(key,id,hash,signal):null;
+   return response?{state:'available',binding:{hash,response},hasReference:false}:{state:'failed'};
+  }
   const preset=!key&&hash===IRGECinema.hash;
   const localDemo={state:'available',binding:{hash}};
   if(!key){

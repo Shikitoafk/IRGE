@@ -7,12 +7,13 @@
  const architect=$('projectAssistant'),architectHome=architect.parentElement,drawer=$('assistantDrawer'),architectContext=$('architectContext');
  const historyDialog=$('projectHistoryDialog'),historyList=$('projectHistoryList');
  const competition=document.body.dataset.competition==='true';
+ const pilot=window.IRGEHostedPilot;
  const L=globalThis.IRGELocale;
  const t=(ru,en,kk)=>L?.t(ru,en,kk)??ru;
  const historyKey='irge-project-versions-v1'+(competition?':competition':''),dateFmt=new Intl.DateTimeFormat(L?.tag??'ru',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
  let activeProject=null,confirmedProject=false,initialView=false,versions=[];
  try{
-  const saved=JSON.parse(localStorage.getItem(historyKey)||'[]');
+  const saved=pilot?[]:JSON.parse(localStorage.getItem(historyKey)||'[]');
   if(Array.isArray(saved))versions=saved.filter(v=>v?.brief?.workspaceId&&v.brief.requestId&&Number.isFinite(v.at)&&
    (competition||v.brief.requestId!==window.IRGECompetitionBrief?.requestId));
  }catch{}
@@ -73,6 +74,7 @@
   if(drawing.dataset.tool==='project')inspectPlan();
  });
  function updateHistoryLinks(){
+  if(pilot)return;
   $('savedProjectsOpen').hidden=!versions.length;
   $('projectHistoryOpen').hidden=!versions.some(v=>v.brief.workspaceId===activeProject);
  }
@@ -83,6 +85,7 @@
    initialView=false;
    document.dispatchEvent(new CustomEvent('irge:workspace-default-view',{detail:brief.planId}));
   }
+  if(pilot)return;
   const index=versions.findIndex(v=>v.brief.workspaceId===brief.workspaceId&&v.brief.requestId===brief.requestId);
   if(index<0)versions.unshift({at:Date.now(),brief});
   else versions[index]={...versions[index],brief};

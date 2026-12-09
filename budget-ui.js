@@ -2,7 +2,11 @@
 (()=>{
  const id=x=>document.getElementById(x),form=id('budgetForm'),panel=id('costEstimate'),error=id('budgetError'),status=id('budgetStatus'),report=id('budgetReport');
  if(!form||!panel||!report)return;
- let storage;try{storage=localStorage;}catch{}
+ let storage;
+ if(window.IRGEHostedPilot){
+  const current=new Map();
+  storage={getItem:key=>current.get(key),setItem:(key,value)=>current.set(key,value),removeItem:key=>current.delete(key)};
+ }else try{storage=localStorage;}catch{}
  const B=IRGEBudget,keys=Object.keys(B.blank()),rateKeys=B.rateKeys;
  const L=globalThis.IRGELocale;
  const currency=L?.currency??'KZT';
