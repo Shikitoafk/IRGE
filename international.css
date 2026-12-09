@@ -35,6 +35,8 @@ html[data-locale=en] :is(.offer-card-actions button,#sceneModes button){white-sp
 #pilotAccess form{margin-top:24px}
 #pilotAccess input,#pilotSaved li button{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--project-line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}
 #pilotAccess button,#pilotSaved button,#pilotProgress button{min-height:44px}
+#pilotInviteSubmit{color:white;background:var(--project-accent);font-weight:650}
+#pilotInviteSubmit:hover:not(:disabled){filter:brightness(.94)}
 #pilotSaved ul{list-style:none;padding:0}
 #pilotSaved li button{text-align:left}
 #pilotProgress ol{max-width:45ch;text-align:left;margin-inline:auto;padding-inline-start:24px}
@@ -42,3 +44,4 @@ html[data-locale=en] :is(.offer-card-actions button,#sceneModes button){white-sp
 #pilotProgress li button{margin-inline-start:.6em}
 #pilotProgress .pilot-open{margin-inline-start:.6em}
 html[data-hosted-pilot=true] :is(#walkDemoOpen,#walkDemoFromIntro,#filmOpen,#filmFromIntro,#preparedOfferLink,#tourOpen,#siteSaveDetailed,#projectHistoryOpen,#resume,#assistantOpen){display:none!important}
+html[data-hosted-pilot=true]:not([data-hosted-lot=true]) :is(#siteOpen,#legacySiteOpen,#intakePhoto,label[for=intakePhoto],#intakePhotoHint,#intakeOrientationLabel){display:none!important}
