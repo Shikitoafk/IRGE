@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const esbuild = require('esbuild');
-const { verifySpec, inspectGLB } = require('./contract.cjs');
+const { verifySpec, inspectGLB, verifyConcept } = require('./contract.cjs');
 
 const uri = (mime,bytes) => `data:${mime};base64,${bytes.toString('base64')}`;
 
@@ -18,6 +18,13 @@ function extract(html,id) {
 }
 
 async function inputs(mode,source) {
+  if(mode==='concept') {
+    const {house,model,roof,identity}=source;
+    const exact = bytes=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+    await verifyConcept(identity,house,exact(model),exact(roof));
+    return {house:JSON.stringify(house),base:uri('model/gltf-binary',model),roof:uri('model/gltf-binary',roof),
+      sky:'',atlas:'',identity:JSON.stringify(identity)};
+  }
   if(mode==='hosted') return {house:'',base:'',roof:'',sky:'',atlas:''};
   if(mode==='html') {
     const html=await fs.readFile(source,'utf8');
@@ -34,8 +41,7 @@ async function inputs(mode,source) {
   throw Error('Use: node package-viewer.cjs <html|factory|hosted> <source path or -> <output.html>');
 }
 
-async function pack(mode,source,output) {
-  if(!output) throw Error('An output HTML path is required');
+async function render(mode,source) {
   const assets=await inputs(mode,source);
   if(assets.house) {
     const spec=JSON.parse(assets.house);
@@ -49,9 +55,15 @@ async function pack(mode,source,output) {
     nodePaths:process.env.NODE_PATH?.split(path.delimiter)||[],format:'iife',legalComments:'inline',platform:'browser',external:['node:crypto'],minify:true,write:false});
   const fragments={HOUSE:assets.house.replaceAll('<','\\u003c'),BASE:assets.base,ROOF:assets.roof,
     SKY:assets.sky,ATLAS:assets.atlas,BAKED:assets.atlas?'data-baked="true"':'',
+    CONCEPT:assets.identity?.replaceAll('<','\\u003c')??'',
     BUNDLE:result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')};
   const template=(await fs.readFile(path.join(__dirname,'template.html'),'utf8')).replaceAll('\r\n','\n');
-  const html=template.replace(/__(HOUSE|BASE|ROOF|SKY|ATLAS|BAKED|BUNDLE)__/g,(_,key)=>fragments[key]);
+  return template.replace(/__(HOUSE|BASE|ROOF|SKY|ATLAS|BAKED|CONCEPT|BUNDLE)__/g,(_,key)=>fragments[key]);
+}
+
+async function pack(mode,source,output) {
+  if(!output) throw Error('An output HTML path is required');
+  const html=await render(mode,source);
   await fs.mkdir(path.dirname(output),{recursive:true});
   await fs.writeFile(output,html);
   return Buffer.byteLength(html);
@@ -63,4 +75,4 @@ if(require.main===module) {
     .catch(error=>{console.error(error);process.exitCode=1;});
 }
 
-module.exports={pack};
+module.exports={pack,render};

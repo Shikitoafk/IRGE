@@ -1,0 +1,32 @@
+@font-face{font-family:Inter;src:url('/assets/ui/inter.woff') format('woff');font-weight:100 900;font-display:swap}
+:root{font-family:Inter,system-ui,sans-serif;color:#202433;background:#f5f6fa;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+header,main{max-width:1280px;margin:auto;padding:18px clamp(14px,4vw,48px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{font-size:24px;letter-spacing:-.04em;font-weight:800;text-decoration:none;color:inherit}
+.heading{margin:10px 0 24px}
+.heading p,.muted{color:#555e73}
+h1{font-size:clamp(26px,4vw,48px);line-height:1;margin:0}
+h2{font-size:17px;margin:0 0 12px}
+.editor{display:grid;grid-template-columns:minmax(220px,305px) minmax(0,1fr);gap:20px;align-items:start}
+aside,.workspace{background:#fff;border:1px solid #dde2ef;border-radius:18px;padding:16px}
+aside section{margin-top:20px;padding-top:17px;border-top:1px solid #dde2ef}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+select,input,button,.tabs a{font:inherit;color:inherit;background:#fff;border:1px solid #b9c4e0;border-radius:10px;padding:8px 10px;min-height:44px}
+select,input{width:100%;display:block;margin-top:5px}
+button,.tabs a{cursor:pointer;font-weight:600}
+button:hover,.tabs a:hover{background:#edf0ff}
+:focus-visible{outline:3px solid #4859da;outline-offset:2px}
+button.primary,button[aria-pressed=true]{color:#fff;background:#4859da;border-color:#4859da}
+button:disabled{opacity:.55;cursor:default}
+.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tabs a{margin-inline-start:auto;text-decoration:none}
+dl div{display:flex;align-items:start;justify-content:space-between;gap:10px;padding:5px 0}
+dt,dd{margin:0;font-size:14px}
+dd{font-weight:650;text-align:right}
+#plan svg{width:100%;height:auto;max-height:600px;background:#fbfcff;border-radius:12px}
+#viewer iframe{width:100%;height:min(66vh,620px);border:0;display:block;margin-top:10px;border-radius:11px;background:#edf0ff}
+#status[data-error=true]{color:#991f35;font-weight:700}
+@media(max-width:720px){.editor{grid-template-columns:1fr}.workspace{grid-row:1}.heading{margin-top:0}}

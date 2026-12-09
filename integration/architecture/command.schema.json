@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:irge:architecture-edit:1",
+  "title": "IRGE Architecture Edit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "type", "params"],
+  "properties": {
+    "schema": {"const": "irge.architecture-edit/1"},
+    "type": {"enum": ["resizePartition", "moveDoor", "swapAdjacentRooms", "changeExterior"]},
+    "params": {"type": "object"}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {"const": "resizePartition"},
+        "params": {
+          "additionalProperties": false,
+          "required": ["roomIndex", "neighborIndex", "sizeM"],
+          "properties": {
+            "roomIndex": {"$ref": "#/$defs/index"},
+            "neighborIndex": {"$ref": "#/$defs/index"},
+            "sizeM": {"$ref": "#/$defs/distance"}
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {"const": "moveDoor"},
+        "params": {
+          "additionalProperties": false,
+          "required": ["openingIndex", "centerM"],
+          "properties": {
+            "openingIndex": {"$ref": "#/$defs/index"},
+            "centerM": {"$ref": "#/$defs/distance"}
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {"const": "swapAdjacentRooms"},
+        "params": {
+          "additionalProperties": false,
+          "required": ["roomIndex", "neighborIndex"],
+          "properties": {
+            "roomIndex": {"$ref": "#/$defs/index"},
+            "neighborIndex": {"$ref": "#/$defs/index"}
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {"const": "changeExterior"},
+        "params": {
+          "additionalProperties": false,
+          "required": ["preset"],
+          "properties": {
+            "preset": {"enum": ["reference", "timber-gable", "mineral-mono"]}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "index": {"type": "integer", "minimum": 0, "maximum": 13},
+    "distance": {"type": "number", "minimum": 0, "maximum": 100}
+  }
+}

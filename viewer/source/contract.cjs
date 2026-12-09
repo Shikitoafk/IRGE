@@ -50,7 +50,27 @@ function inspectGLB(bytes) {
   return gltf;
 }
 
-async function readSelection(selection, expected, signal, fetchFile=fetch, onTransfer) {
+async function verifyConcept(identity, house, model, roof) {
+  const schema='irge.architecture-preview/1';
+  if (identity?.schema!==schema || identity.profile!=='concept' || identity.geometryHash!==house.hash ||
+      ![identity.revisionId,identity.appearanceKey,identity.assetVersion].every(value=>typeof value==='string'&&HASH.test(value))) {
+    throw Error('Invalid architecture preview identity');
+  }
+  for (const [role,bytes] of Object.entries({model,roof})) {
+    const descriptor=identity.files?.[role];
+    const metadata=inspectGLB(bytes).asset?.extras;
+    if (metadata?.schema!==schema || metadata.role!==role || metadata.geometryHash!==house.hash ||
+        metadata.appearanceKey!==identity.appearanceKey || descriptor?.byteLength!==bytes.byteLength ||
+        descriptor.sha256!==await sha256(bytes)) throw Error('Invalid architecture preview asset: '+role);
+  }
+  const version=await sha256(new TextEncoder().encode(JSON.stringify([
+    schema,identity.appearanceKey,identity.files.model.sha256,identity.files.roof.sha256
+  ])));
+  if (version!==identity.assetVersion) throw Error('Architecture preview version mismatch');
+  return identity;
+}
+
+async function readSelection(selection, expected, signal, fetchFile=fetch, onTransfer, expectedVersion) {
   if (selection?.status!=='asset' || selection.geometryVersion!==Plan.version ||
       selection.geometryHash!==expected || selection.asset?.schema!==ASSET_SCHEMA) {
     throw Error('No compatible 3D bundle for this selection');
@@ -64,6 +84,14 @@ async function readSelection(selection, expected, signal, fetchFile=fetch, onTra
     }
     return [role,file];
   });
+  if (expectedVersion!==undefined || selection.assetVersion!==undefined) {
+    const identity=await sha256(new TextEncoder().encode(JSON.stringify([
+      'irge.pbr-bundle/1',expected,...descriptors.map(([,file])=>file.sha256)
+    ])));
+    if (selection.assetVersion!==identity || (expectedVersion!==undefined && expectedVersion!==identity)) {
+      throw Error('Detailed scene asset version mismatch');
+    }
+  }
   const total=descriptors.reduce((sum,[,file])=>sum+file.byteLength,0);
   let received=0;
   onTransfer?.(received,total);
@@ -101,7 +129,7 @@ async function readSelection(selection, expected, signal, fetchFile=fetch, onTra
     }
     return [role,bytes];
   }));
-  return {house,...Object.fromEntries(loaded)};
+  return {house,assetVersion:selection.assetVersion,...Object.fromEntries(loaded)};
 }
 
-module.exports={SPEC_SCHEMA,ASSET_SCHEMA,HASH,readSelection,verifySpec,inspectGLB,sha256};
+module.exports={SPEC_SCHEMA,ASSET_SCHEMA,HASH,readSelection,verifySpec,inspectGLB,verifyConcept,sha256};

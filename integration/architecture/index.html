@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архитектурные версии · IRGE</title>
+<link rel="stylesheet" href="/editor.css">
+<script defer src="/editor.js"></script>
+<header><a href="/" aria-label="IRGE">IRGE</a><label>Проект <select id="project"></select></label></header>
+<main>
+  <section class="heading">
+    <h1>Архитектурные версии</h1>
+    <p>Измените планировку или внешний вид и сохраните исходный проект в истории.</p>
+  </section>
+  <div class="editor" id="editor" hidden>
+    <aside>
+      <form id="edit">
+        <h2>Изменение</h2>
+        <label>Операция <select id="operation">
+          <option value="moveDoor">Сдвинуть дверь</option>
+          <option value="resizePartition">Изменить размер комнаты</option>
+          <option value="swapAdjacentRooms">Поменять комнаты местами</option>
+          <option value="changeExterior">Изменить фасад и крышу</option>
+        </select></label>
+        <div id="parameters"></div>
+        <button class="primary" type="submit">Сохранить новую версию</button>
+      </form>
+      <section>
+        <h2>История</h2>
+        <label>Сохранённая версия <select id="history"></select></label>
+        <button id="restore" type="button">Восстановить</button>
+      </section>
+      <section>
+        <h2>Предварительная смета</h2>
+        <dl id="budget"></dl>
+        <p class="muted" id="budget-note"></p>
+      </section>
+    </aside>
+    <section class="workspace">
+      <div class="tabs" role="group" aria-label="Вид проекта">
+        <button type="button" id="plan-mode" aria-pressed="true">План</button>
+        <button type="button" id="scene-mode" aria-pressed="false">3D-эскиз</button>
+        <a id="offline" hidden>Скачать 3D для офлайн</a>
+      </div>
+      <p id="version" class="muted"></p>
+      <div id="plan"></div>
+      <div id="scene" hidden>
+        <div class="tabs" role="group" aria-label="Камера 3D">
+          <button type="button" data-mode="exterior">Снаружи</button>
+          <button type="button" data-mode="walk">Прогулка</button>
+          <button type="button" data-mode="fly">Полёт</button>
+          <button type="button" data-mode="dollhouse">Без крыши</button>
+        </div>
+        <div id="viewer"></div>
+        <p id="scene-state" aria-live="polite">Собираем 3D-эскиз текущей версии…</p>
+      </div>
+    </section>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+</html>
