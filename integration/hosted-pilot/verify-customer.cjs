@@ -39,8 +39,11 @@ async function verifyCustomer({origin,root,data,entry,fresh,samples,makeWorkerAv
     for (const [i,width] of [1440,390].entries()) {
       const context=await browser.newContext({viewport:{width,height:850},hasTouch:i===1,ignoreHTTPSErrors:origin.startsWith('https:')});
       try {
-        const page=await context.newPage(), errors=[];
+        const page=await context.newPage(), errors=[], failures=[];
         page.on('pageerror',error=>errors.push(error.message));
+        page.on('response',response=>{
+          if (response.status()>=400) failures.push({status:response.status(),path:new URL(response.url()).pathname});
+        });
         const offerId=samples[i].offer.offerId;
         await signIn(page,origin+'/?offer='+offerId,entry[i]);
         const detail=(await (await page.request.get(origin+pilot+'offers/'+offerId)).json());
@@ -58,7 +61,16 @@ async function verifyCustomer({origin,root,data,entry,fresh,samples,makeWorkerAv
         await card.locator('.offer-approve').click();
         assert.deepEqual(await (await confirmed).json(),{jobId:row.jobId,geometryHash:row.geometryHash,assetVersion:row.assetVersion});
         await page.locator('#workspace:visible').waitFor(timeout);
-        await page.locator('#liveHouse[data-visible=true]').waitFor(timeout);
+        const explore=page.locator('#workspaceExplore');
+        if (await explore.getAttribute('aria-pressed')!=='true') await explore.click();
+        try { await page.locator('#liveHouse[data-visible=true]').waitFor(timeout); }
+        catch (cause) {
+          await page.screenshot({path:path.join(data,'customer-scene-failed-'+width+'.png')});
+          const status=await page.locator('#resultViewer').evaluate(el=>({
+            state:el.dataset.assetState,view:el.dataset.viewMode,body:el.innerText.slice(0,500)
+          }));
+          throw Error(JSON.stringify({status,errors,failures}),{cause});
+        }
         const frame=page.frames().find(f=>new URL(f.url()).pathname==='/viewer/irge.html');
         assert(frame);
         const scene = await frame.evaluate(()=>window.__irgeView());
@@ -101,7 +113,7 @@ async function verifyCustomer({origin,root,data,entry,fresh,samples,makeWorkerAv
       const response=await admitted;
       assert.equal(response.status(),201,await response.text());
       const request=response.request().postDataJSON();
-      assert.equal(request.brief.area,88);
+      assert.equal(request.brief.area,Number((947*0.3048**2).toFixed(4)));
       assert.equal(request.options.width,20);
       const offer=await response.json();
       assert.equal(offer.total,5);
@@ -115,7 +127,7 @@ async function verifyCustomer({origin,root,data,entry,fresh,samples,makeWorkerAv
       assert.equal(await page.locator('#offerGallery').isVisible(),false);
       const reopened=await (await page.request.get(origin+pilot+'offers/'+offer.offerId)).json();
       assert.deepEqual(reopened.rows.map(row=>row.jobId),offer.rows.map(row=>row.jobId));
-      result.fresh={area:88,canonicalWidth:20,admitted:5,restoredPending:true};
+      result.fresh={area:request.brief.area,canonicalWidth:20,admitted:5,restoredPending:true};
       await page.screenshot({path:path.join(data,'customer-live-preparation.png')});
     } finally { await context.close(); }
   } finally { await browser.close(); }
