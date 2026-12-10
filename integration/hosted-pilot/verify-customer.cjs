@@ -61,8 +61,6 @@ async function verifyCustomer({origin,root,data,entry,fresh,samples,makeWorkerAv
         await card.locator('.offer-approve').click();
         assert.deepEqual(await (await confirmed).json(),{jobId:row.jobId,geometryHash:row.geometryHash,assetVersion:row.assetVersion});
         await page.locator('#workspace:visible').waitFor(timeout);
-        const explore=page.locator('#workspaceExplore');
-        if (await explore.getAttribute('aria-pressed')!=='true') await explore.click();
         try { await page.locator('#liveHouse[data-visible=true]').waitFor(timeout); }
         catch (cause) {
           await page.screenshot({path:path.join(data,'customer-scene-failed-'+width+'.png')});
@@ -78,6 +76,11 @@ async function verifyCustomer({origin,root,data,entry,fresh,samples,makeWorkerAv
         assert.equal(scene.assetVersion,row.assetVersion);
         await page.reload();
         await page.locator('#workspace:visible').waitFor(timeout);
+        await page.locator('#liveHouse[data-visible=true]').waitFor(timeout);
+        const reopenedFrame=page.frames().find(f=>new URL(f.url()).pathname==='/viewer/irge.html');
+        const reopened=await reopenedFrame.evaluate(()=>window.__irgeView());
+        assert.equal(reopened.source,row.geometryHash);
+        assert.equal(reopened.assetVersion,row.assetVersion);
         await page.locator('#workspaceProject').click();
         await page.locator('#engineerPreview').click();
         const saved=page.waitForEvent('download',timeout);
@@ -90,9 +93,10 @@ async function verifyCustomer({origin,root,data,entry,fresh,samples,makeWorkerAv
         assert.equal(manifest.scene.model.sha256,row.asset.model.sha256);
         assert.equal(manifest.previews.interior.sha256,row.preview.images.interior.sha256);
         assert.deepEqual(errors,[]);
-        result.existing.push({width,privateConfirmed:true,reopened:true,exported:true,geometryHash:manifest.geometryHash,assetVersion:manifest.assetVersion});
+        result.existing.push({width,privateConfirmed:true,automatic3D:true,reopened:true,exported:true,geometryHash:manifest.geometryHash,assetVersion:manifest.assetVersion});
       } finally { await context.close(); }
     }
+    if (!makeWorkerAvailable) return result;
     await makeWorkerAvailable();
     const context=await browser.newContext({ignoreHTTPSErrors:origin.startsWith('https:')});
     try {
