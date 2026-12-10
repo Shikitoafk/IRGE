@@ -94,6 +94,11 @@
       Object.entries(scenes).every(([role,file]) => row.asset[role]?.url === assetPath(offerId,row,file) && sha.test(row.asset[role].sha256));
   }
 
+  function hasAsset(offerId,planId) {
+    const row=byOffer.get(offerId)?.rows.find(row=>row.planId===planId);
+    return Boolean(row && validAsset(offerId,row));
+  }
+
   async function mapOffer(offer) {
     if (!uuid.test(offer?.offerId) || !Array.isArray(offer.rows) || offer.rows.length < 1 || offer.rows.length > 5 || offer.total !== offer.rows.length) throw Error('Invalid pilot offer');
     const seenPlans = new Set(), seenJobs = new Set(), seenHashes = new Set();
@@ -346,7 +351,7 @@
       descriptor.url===assetPath(binding.offerId,{jobId:binding.jobId,assetVersion:entry.assetVersion},images[role]));
   }
 
-  window.IRGEHostedPilot = {boot,match,resolve,isPreview,select,track,stop,address,message,projectFrom,
+  window.IRGEHostedPilot = {boot,match,resolve,isPreview,hasAsset,select,track,stop,address,message,projectFrom,
     usesProgress:offer=>Boolean(offer?.pilotOffer)};
   window.IRGEPremium = window.IRGEHostedPilot;
 })();
